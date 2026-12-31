@@ -44,7 +44,7 @@ async def main():
       await B.keyboard.press('j',delay=40); await A.keyboard.press('j',delay=40); await B.wait_for_timeout(120)
     await A.evaluate("G.F.forEach(f=>{f.dones=[]});G.F[0].x=-500;G.F[0].y=0;G.F[0].cara=1;G.F[0].hp=99;[1,2,3].forEach((i)=>{const f=G.F[i];if(f.muerto||f.fuera){f.fuera=false;f.muerto=0;f.vidas=2}f.hp=99;f.x=-500+130+i*45;f.y=0;f.inv=0;f.est='libre'})"); await A.wait_for_timeout(250); await A.keyboard.down('s'); await A.wait_for_timeout(120); await A.keyboard.press('j',delay=40); await A.wait_for_timeout(420); print('boliche en linea A',await A.evaluate("G.F.map(f=>[f.x|0,f.hp].join(':'))+''"),'B',await B.evaluate("G.F.map(f=>[f.x|0,f.hp].join(':'))+' textos '+G.textos.map(t=>t.s)")); await A.keyboard.up('s')
     await A.keyboard.press('j',delay=40); await B.wait_for_timeout(330); print('fen en B',await B.evaluate('G.fen.length'),'armas',await B.evaluate('G.armas.length')); await B.screenshot(path='n6.png')
-    print('hp A',await A.evaluate("G.extraHP+' '+G.F.map(f=>f.hp+'/'+hpMax(f))"),'| B',await B.evaluate("G.extraHP+' '+G.F.map(f=>f.hp+'/'+hpMax(f))"))
+    print('hp A',await A.evaluate("G.perd+','+G.elim+' '+G.F.map(f=>f.hp+'/'+hpMax(f))"),'| B',await B.evaluate("G.perd+','+G.elim+' '+G.F.map(f=>f.hp+'/'+hpMax(f))"))
     print('max bytes',await A.evaluate('MX'),'envios A',await A.evaluate('NS'),'B',await B.evaluate('NS'))
     print('fps B',await B.evaluate("new Promise(r=>{let n=0,t0=performance.now();const f=()=>{n++;const d=performance.now()-t0;d>2000?r(n/d*1000|0):requestAnimationFrame(f)};f()})"))
     await A.evaluate("G.F.slice(1).forEach(f=>{f.vidas=1});G.F[2].hp=1;"); await D.close(); await A.wait_for_timeout(500); print('D se fue, dev:',await A.evaluate("G.F.map(f=>f.dev)+''"))
