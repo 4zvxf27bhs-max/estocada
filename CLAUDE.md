@@ -84,6 +84,7 @@ De momento hay una sola arena, Ruinas. Si se agrega otra a `ARENAS`, hay que reg
 **Modo Esgrima** (se elige en "Escoger modo")
 - Todo lo de Raw (`G.raw` también es verdadero), más `G.esg`: cada vida aguanta 3 golpes (`ESG_GOLPES`) y cualquier golpe, de espada o puño, quita uno.
 - La guardia se sostiene un segundo menos: unos 2.8 s en vez de 3.8 (`ESG_CUBRIR`). Parar golpes y recargar cuesta lo mismo.
+- No hay espadas repartidas ni caen nuevas (`REGE`), y quien muere no deja la suya. Solo queda en el piso la que alguien lanza o pierde por una parada perfecta, para poder recuperarla.
 - La vida se guarda como golpes (3, 2, 1) con los ajustes `RE`; el HUD muestra 3 cuadros.
 
 **Modo Personalizado** (se elige en "Escoger modo"; se ajusta con el botón "Personalizar")

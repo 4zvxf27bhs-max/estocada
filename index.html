@@ -203,7 +203,7 @@ h2{font:clamp(38px,6vw,72px)/1 var(--display)}
     <li><b>Adrenalina:</b> en tu última vida, al llegar a 20 de vida o menos, pegas el doble y te cubres el doble de tiempo hasta morir.</li>
     <li><b>Último duelo:</b> al quedar dos, la arena se encoge. Si ya te eliminaron, cubrirse pone tu apuesta o la cambia. Es anónima.</li>
     <li><b>Reliquias</b> (con 4 combatientes o más): curan toda tu vida y dan un poder. Se acumulan, pero solo duran una vida.</li>
-    <li><b>Modo Esgrima:</b> como Raw, pero cada vida aguanta 3 golpes, de espada o puño, y te cubres un segundo menos.</li>
+    <li><b>Modo Esgrima:</b> como Raw, pero cada vida aguanta 3 golpes, de espada o puño, y te cubres un segundo menos. No hay espadas tiradas: cuida la tuya.</li>
     <li><b>Modo Personalizado:</b> tú decides las reglas y los ajustes de cada jugador. Se guardan en este navegador.</li>
     <li><b>Metas de daño:</b> a los 50, 120, 200, 300 y 400 ganas una mejora para toda la partida.</li>
     <li><b>Fantasmas</b> (opción): si te eliminan, vuelas y molestas como pared, viento o trampa. Atacar la usa y saltar cambia de forma. Cubrirse resiste el viento.</li>
@@ -413,7 +413,7 @@ const OP={total:6,vidas:3,nivel:1,arena:0,modo:'normal',fantasma:false};
 const MODOS={
   normal:{n:'Normal',d:'El último en pie gana.'},
   raw:{n:'Raw',d:'Pura esgrima: sin reliquias, mejoras, vida extra, adrenalina ni fantasmas.'},
-  esgrima:{n:'Esgrima',d:'Como Raw, pero cada vida aguanta solo 3 golpes y te cubres un segundo menos.'},
+  esgrima:{n:'Esgrima',d:'Como Raw, pero cada vida aguanta solo 3 golpes, te cubres un segundo menos y no hay espadas tiradas.'},
   personal:{n:'Personalizado',d:'Tú pones las reglas: vida, daño, ataques y reliquias de cada jugador.'},
   practica:{n:'Práctica',d:'Sin bots y sin límite de vidas.'}};
 let humanos=['k1'];
@@ -438,7 +438,7 @@ const TODAS=['gigante','huracan','meteoro','lluvia','rayo','laser','iman','tiemp
 const nuevoR=()=>({...Object.fromEntries(NUMS.map(q=>[q[0],q[5]])),...Object.fromEntries(LSIS.map(k=>[k,true])),ini:[]});
 const nuevaReg=()=>({...Object.fromEntries(REGN.map(q=>[q[0],q[3]])),...Object.fromEntries(REGK.map(q=>[q[0],q[5]])),dones:TODAS.slice()});
 const R0=nuevoR(),REG0=nuevaReg(),nuevoPers=()=>({reg:nuevaReg(),pj:PJS.map(nuevoR)});
-const RE={...R0,hp:CFG.ESG_GOLPES,tope:CFG.ESG_GOLPES},esRaw=()=>OP.modo==='raw'||OP.modo==='esgrima';   // Esgrima: la vida son golpes, y todo golpe quita uno
+const RE={...R0,hp:CFG.ESG_GOLPES,tope:CFG.ESG_GOLPES},REGE={...REG0,espadas:0},esRaw=()=>OP.modo==='raw'||OP.modo==='esgrima';   // Esgrima: la vida son golpes, y todo golpe quita uno; sin espadas repartidas
 // Versión corta en puros números: se guarda en el navegador y viaja a los invitados
 const bits=(L,si)=>L.reduce((s,k,i)=>s+(si(k)?2**i:0),0),deBits=(L,n)=>L.filter((k,i)=>Math.floor(n/2**i)%2===1);
 const corto=P=>[[...REGN.map(q=>P.reg[q[0]]),...REGK.map(q=>P.reg[q[0]]),bits(TODAS,k=>P.reg.dones.includes(k))],...P.pj.map(r=>[...NUMS.map(q=>r[q[0]]),bits(LSIS,k=>r[k]),bits(TODAS,k=>r.ini.includes(k))])];
@@ -464,7 +464,7 @@ function crearPJ(i,dev){
     ia:{obj:null,plan:'',pt:0,alt:1,sel:0,salto:0,visto:null,cd:0,nav:0,atq:0},pose:null,buf:Array.from({length:6},()=>({x,y:y-60,px:x,py:y-60}))};
 }
 function iniciar(demo,practica=false){
-  G.pers=OP.modo==='personal'&&!demo?PERS:null; G.reg=G.pers?PERS.reg:REG0; G.demo=demo; G.practica=practica; G.cliente=false; G.red=false; G.arena=ARENAS[OP.arena]; G.F=[]; G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&!esRaw()&&!demo&&!practica; G.raw=esRaw()&&!demo&&!practica; G.esg=G.raw&&OP.modo==='esgrima'; G.flash=null; G.perd=G.elim=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null; G.arenaN=OP.arena;
+  G.pers=OP.modo==='personal'&&!demo?PERS:null; G.reg=G.pers?PERS.reg:REG0; G.demo=demo; G.practica=practica; G.cliente=false; G.red=false; G.arena=ARENAS[OP.arena]; G.F=[]; G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&!esRaw()&&!demo&&!practica; G.raw=esRaw()&&!demo&&!practica; G.esg=G.raw&&OP.modo==='esgrima'; if(G.esg)G.reg=REGE; G.flash=null; G.perd=G.elim=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null; G.arenaN=OP.arena;
   const n=demo?6:practica?humanos.length:Math.max(OP.total,humanos.length);
   for(let i=0;i<n;i++)G.F.push(crearPJ(i,demo?null:humanos[i]||null));
   for(const f of G.F)donesIni(f);
@@ -851,7 +851,7 @@ function morir(v,dir,agua){
   v.presos=[]; v.bala=v.preso=0; v.cadena=[]; tirarDones(v,agua); v.hp=0; v.vidas--;
   if(!G.practica&&!G.demo&&!G.raw){const el=v.vidas<=0?1:0;G.perd++;G.elim+=el;masVida(el);for(const f of G.F)if(f!==v&&vivo(f)&&f.hp>0){f.hp=Math.min(hpMax(f),f.hp+ganaVida(f,el));hudPoner(f);}}   // quien murió la recibe al reaparecer
   v.guardia=false; v.picada=false; v.est='libre'; v.ext=0;
-  if(!agua)soltarArma(v,dir*3,-9); else v.arma=false;
+  if(!agua&&!G.esg)soltarArma(v,dir*3,-9); else v.arma=false;   // en Esgrima los caídos no dejan su espada
   if(agua){for(let i=0;i<46;i++)part(v.x+rnd(-26,26),CFG.AGUA,rnd(-4,4),rnd(-15,-3),i%3?'#bfe3d6':v.p.c,rnd(3,8),rnd(30,60),1);Snd.fx('agua',v.x);}
   else{for(let i=0;i<4;i++)pintura(v.x,v.y-42,i%2?dir:0,v.p.c,20,1.5);anillo(v.x,v.y-42,v.p.c);Snd.fx('muerte',v.x);}
   temblor(agua?8:15);
@@ -1119,7 +1119,7 @@ function pasoArmas(){
     if(w.y>CFG.AGUA+30&&!(w.n>1)||Math.abs(w.x)>3300)w.fin=1;
   }
   G.armas=G.armas.filter(w=>!w.fin&&!(w.efim&&(w.est!=='vuelo'||w.t>34)));
-  // Siempre hay espadas repartidas: si quedan pocas, cae otra en un lugar al azar
+  // Siempre hay espadas repartidas (menos en Esgrima): si quedan pocas, cae otra en un lugar al azar
   const cl=G.armas.filter(w=>w.est==='clavada');
   if(G.armas.filter(w=>!w.efim).length<(G.duelo?espadasDuelo():G.reg.espadas)){if(++G.faltan>70){G.faltan=0;espadaAzar(true);}}else G.faltan=0;
   if(cl.length>G.reg.espadas+6)cl[0].fin=1;
@@ -1716,11 +1716,11 @@ function pintarPerso(){
 }
 function pintarAjustes(){
   const r=PERS.pj[pjSel],E=$('#persoAj'),D={};E.innerHTML='';E.style.setProperty('--col',PJS[pjSel].c);
+  E.append(chips('Empieza cada vida con estas reliquias',LREL,k=>r.ini.includes(k),(k,v)=>{r.ini=alternar(r.ini,k,v);},colRel));
   const h=hacer('div','desls'),junto=k=>{ // la vida inicial nunca pasa de la máxima
     if(k==='hp'&&r.hp>r.tope){r.tope=r.hp;D.tope.ver();}else if(k==='tope'&&r.hp>r.tope){r.hp=r.tope;D.hp.ver();}};
   for(const q of NUMS)h.append(D[q[0]]=deslizador(r,q,junto)); E.append(h);
   for(const [n,L] of SIS)E.append(chips(n,L,k=>r[k],(k,v)=>{r[k]=v;}));
-  E.append(chips('Empieza cada vida con estas reliquias',LREL,k=>r.ini.includes(k),(k,v)=>{r.ini=alternar(r.ini,k,v);},colRel));
   marcarPers();
 }
 function msgPers(t){$('#persoMsg').textContent=t;}
