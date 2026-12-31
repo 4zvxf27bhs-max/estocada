@@ -30,6 +30,7 @@ La simulación corre a 60 pasos por segundo fijos; el dibujo interpola. Los tiem
 **Básico**
 - 100 HP. La espada quita 10, el puño 5. 3 vidas por defecto. Caer al agua cuesta una vida.
 - Cada vez que alguien pierde una vida, todos ganan 10 de vida máxima, incluido él (no en Práctica).
+- Si esa era su última vida, los demás ganan 20 más (30 en total): `HP_POR_ELIMINADO`.
 - Tres alturas de espada (arriba, media, abajo). Dos estocadas a la misma altura chocan y rebotan.
 
 **Movimiento**
