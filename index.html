@@ -98,7 +98,7 @@ h2{font:clamp(38px,6vw,72px)/1 var(--display)}
 .sec{padding:11px 16px;background:rgba(239,231,207,.12)}
 .sec:hover{background:rgba(239,231,207,.22)}
 .sec[aria-pressed=true],#persoTodos{background:var(--lima);color:#0b2227}
-#modos{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:-6px 0 18px}
+#modos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:-6px 0 18px}
 #modos button{text-align:left}
 #modos strong{display:block;font:22px/1.2 var(--display)}
 #perso{background:rgba(239,231,207,.07);padding:16px;margin:-6px 0 18px}
@@ -198,14 +198,15 @@ h2{font:clamp(38px,6vw,72px)/1 var(--display)}
     <li><b>Arriba + atacar</b> sin avanzar golpea hacia arriba.</li>
     <li><b>Arriba + avanzar + mantener atacar</b> carga con la espada como bayoneta.</li>
     <li><b>Abajo + atacar en el aire</b> cae en picada. Mantén saltar para atravesar plataformas finas.</li>
-    <li><b>Golpes múltiples:</b> lanzar, picar, pegar agachado o cargar contra 2 o más a la vez desata algo especial.</li>
-    <li><b>Cada vida perdida</b>, de quien sea, le da 10 de vida máxima a todos. Si era la última, los demás ganan 20 extra. El tope es 200.</li>
-    <li><b>Adrenalina:</b> en tu última vida, al llegar a 20 de vida o menos, pegas el doble y te cubres el doble de tiempo hasta morir.</li>
+    <li><b>Cada golpe</b> quita un cuadro de vida, sea de espada, de puño o de reliquia. Tienes 3 por vida.</li>
+    <li><b>Cada eliminado</b> (sin vidas) les cura un golpe a los demás, que desde ahí aguantan uno más. El tope es 6.</li>
+    <li><b>Adrenalina:</b> en tu última vida, con un solo golpe restante, pegas el doble y te cubres el doble de tiempo hasta morir.</li>
+    <li><b>Modo Caos:</b> 100 de vida. Cada vida perdida les da 10 de vida máxima a todos y 20 extra si era la última. El tope es 200.</li>
+    <li><b>Golpes múltiples</b> (en Caos): lanzar, picar, pegar agachado o cargar contra 2 o más a la vez desata algo especial.</li>
     <li><b>Último duelo:</b> al quedar dos, la arena se encoge. Si ya te eliminaron, cubrirse pone tu apuesta o la cambia. Es anónima.</li>
     <li><b>Reliquias</b> (con 4 combatientes o más): curan toda tu vida y dan un poder. Se acumulan, pero solo duran una vida.</li>
-    <li><b>Modo Esgrima:</b> como Raw, pero cada vida aguanta 3 golpes, de espada o puño, y te cubres un segundo menos. No hay espadas tiradas: cuida la tuya.</li>
     <li><b>Modo Personalizado:</b> tú decides las reglas y los ajustes de cada jugador. Se guardan en este navegador.</li>
-    <li><b>Metas de daño:</b> a los 50, 120, 200, 300 y 400 ganas una mejora para toda la partida.</li>
+    <li><b>Metas de daño</b> (en Caos): a los 50, 120, 200, 300 y 400 ganas una mejora para toda la partida.</li>
     <li><b>Fantasmas</b> (opción): si te eliminan, vuelas y molestas como pared, viento o trampa. Atacar la usa y saltar cambia de forma. Cubrirse resiste el viento.</li>
   </ul>
 </div></section>
@@ -251,7 +252,8 @@ const CFG={
   RELIQUIA_MIN:4,                               // combatientes con los que debe empezar la partida para que haya reliquias
   HP_TOPE:200,                                  // la vida máxima nunca pasa de aquí
   HP_POR_ELIMINADO:20,                          // vida máxima adicional para los demás cuando alguien pierde su última vida
-  ESG_GOLPES:3, ESG_CUBRIR:60,                  // modo Esgrima: golpes que aguanta cada vida; cuadros menos que se puede sostener la guardia
+  GOLPES:3, GOLPES_TOPE:6, GOLPES_ELIM:1,       // Normal y Esgrima: golpes que aguanta cada vida. Solo Normal: máximo y lo que ganan los demás con cada eliminado
+  ESG_CUBRIR:60,                                // modo Esgrima: cuadros menos que se puede sostener la guardia
   ADREN_HP:20, ADREN_X:2,                       // adrenalina: vida a la que se activa en la última vida; cuánto multiplica daño y guardia
   DUELO_ESPADAS:4,                              // duelo final: espadas en el piso
   // Modo fantasma: cuadros que dura cada forma y cuadros de recarga
@@ -410,15 +412,16 @@ function leer(dev){
    4. ESTADO
    ===================================================================== */
 const OP={total:6,vidas:3,nivel:1,arena:0,modo:'normal',fantasma:false};
-const MODOS={
-  normal:{n:'Normal',d:'El último en pie gana.'},
-  raw:{n:'Raw',d:'Pura esgrima: sin reliquias, mejoras, vida extra, adrenalina ni fantasmas.'},
-  esgrima:{n:'Esgrima',d:'Como Raw, pero cada vida aguanta solo 3 golpes, te cubres un segundo menos y no hay espadas tiradas.'},
+const MODOS={ // oculto: el modo sigue en el código, pero no sale en el menú
+  normal:{n:'Normal',d:'Cada vida aguanta 3 golpes. Hay reliquias, y con cada eliminado los demás ganan un golpe.'},
+  caos:{n:'Caos',d:'Mucha vida, metas de daño, reliquias y golpes múltiples.'},
+  raw:{oculto:true,n:'Raw',d:'Pura esgrima: sin reliquias, mejoras, vida extra, adrenalina ni fantasmas.'},
+  esgrima:{oculto:true,n:'Esgrima',d:'Como Raw, pero cada vida aguanta solo 3 golpes, te cubres un segundo menos y no hay espadas tiradas.'},
   personal:{n:'Personalizado',d:'Tú pones las reglas: vida, daño, ataques y reliquias de cada jugador.'},
   practica:{n:'Práctica',d:'Sin bots y sin límite de vidas.'}};
 let humanos=['k1'];
 /* ---------- Modo Personalizado: reglas de la partida (reg) y de cada jugador (pj) ----------
-   En los demás modos todos usan REG0 y R0, que son los valores normales del juego.
+   En los demás modos todos usan REG0 y R0, que son los valores de Caos, salvo Normal (RN) y Esgrima (RE), donde la vida son golpes.
    Para agregar un ajuste basta con sumarlo a NUMS, SIS o REGN y leerlo en f.r o G.reg. */
 const NUMS=[ // clave, nombre, mínimo, máximo, paso, valor normal, tipo
   ['vidas','Vidas',0,9,1,0,'menu'],['hp','Vida inicial',10,500,10,CFG.HP],['tope','Vida máxima',10,500,10,CFG.HP_TOPE],
@@ -438,7 +441,8 @@ const TODAS=['gigante','huracan','meteoro','lluvia','rayo','laser','iman','tiemp
 const nuevoR=()=>({...Object.fromEntries(NUMS.map(q=>[q[0],q[5]])),...Object.fromEntries(LSIS.map(k=>[k,true])),ini:[]});
 const nuevaReg=()=>({...Object.fromEntries(REGN.map(q=>[q[0],q[3]])),...Object.fromEntries(REGK.map(q=>[q[0],q[5]])),dones:TODAS.slice()});
 const R0=nuevoR(),REG0=nuevaReg(),nuevoPers=()=>({reg:nuevaReg(),pj:PJS.map(nuevoR)});
-const RE={...R0,hp:CFG.ESG_GOLPES,tope:CFG.ESG_GOLPES},REGE={...REG0,espadas:0},esRaw=()=>OP.modo==='raw'||OP.modo==='esgrima';   // Esgrima: la vida son golpes, y todo golpe quita uno; sin espadas repartidas
+const RN={...R0,hp:CFG.GOLPES,tope:CFG.GOLPES_TOPE,hpVida:0,hpElim:CFG.GOLPES_ELIM,adrenHP:1,multi:false,m0:false,m1:false,m2:false,m3:false,m4:false};   // Normal: sin golpes múltiples ni metas
+const RE={...R0,hp:CFG.GOLPES,tope:CFG.GOLPES},REGE={...REG0,espadas:0},esRaw=()=>OP.modo==='raw'||OP.modo==='esgrima';   // Esgrima: la vida son golpes, y todo golpe quita uno; sin espadas repartidas
 // Versión corta en puros números: se guarda en el navegador y viaja a los invitados
 const bits=(L,si)=>L.reduce((s,k,i)=>s+(si(k)?2**i:0),0),deBits=(L,n)=>L.filter((k,i)=>Math.floor(n/2**i)%2===1);
 const corto=P=>[[...REGN.map(q=>P.reg[q[0]]),...REGK.map(q=>P.reg[q[0]]),bits(TODAS,k=>P.reg.dones.includes(k))],...P.pj.map(r=>[...NUMS.map(q=>r[q[0]]),bits(LSIS,k=>r[k]),bits(TODAS,k=>r.ini.includes(k))])];
@@ -452,11 +456,11 @@ function largo(c){ // si algo falta o viene raro, queda el valor normal
 }
 const PERS_CLAVE='estocada-personal-1';              // si cambian las listas de arriba, sube el número: lo guardado antes ya no sirve
 let PERS=nuevoPers(); try{const j=localStorage.getItem(PERS_CLAVE);if(j)PERS=largo(JSON.parse(j));}catch(e){}
-const G={modo:'menu',demo:true,practica:false,rel:[],anun:[],fen:[],fan:[],tram:[],fantasma:false,raw:false,esg:false,reg:REG0,flash:null,perd:0,elim:0,F:[],armas:[],parts:[],textos:[],proy:[],t:0,intro:0,lento:0,fin:0,arena:ARENAS[0],faltan:0,duelo:null,arenaN:0};
+const G={modo:'menu',demo:true,practica:false,rel:[],anun:[],fen:[],fan:[],tram:[],fantasma:false,raw:false,esg:false,golpes:false,reg:REG0,flash:null,perd:0,elim:0,F:[],armas:[],parts:[],textos:[],proy:[],t:0,intro:0,lento:0,fin:0,arena:ARENAS[0],faltan:0,duelo:null,arenaN:0};
 const cam={x:0,y:-120,z:.7,px:0,py:-120,pz:.7,sh:0};
 
 function crearPJ(i,dev){
-  const [x,y]=G.arena.sp[i],p=PJS[i],r=G.pers?G.pers.pj[i]:G.esg?RE:R0;
+  const [x,y]=G.arena.sp[i],p=PJS[i],r=G.pers?G.pers.pj[i]:G.esg?RE:G.golpes?RN:R0;
   return {i,dev,r,nom:dev?dev[0]==='n'?nickDe(dev):'J'+(humanos.indexOf(dev)+1):p.n,p,x,y,px:x,py:y,vx:0,vy:0,cara:x>0?-1:1,hp:r.hp,vidas:r.vidas||OP.vidas,
     est:'libre',t:0,alt:1,altT:99,by:ALTURAS[1],ext:0,arma:r.espada,suelo:true,plat:null,coyote:0,saltos:1,pared:0,
     bSalto:0,bAtq:0,bLanz:0,guardia:false,gT:0,inv:0,stop:0,aturd:0,picada:false,dones:[],cdDon:0,cadena:[],rebote:0,presos:[],presoT:0,preso:0,bala:0,balaDe:null,multi:0,pulso:false,lento:false,meta:0,bDash:0,cdDash:0,dashA:1,tapD:0,tapT:-99,dashN:0,lanzT:0,adr:false,reArma:0,sube:false,baja:false,ang:0,es:100,esT:0,agot:false,queb:0,golpeados:[],replica:0,
@@ -464,7 +468,7 @@ function crearPJ(i,dev){
     ia:{obj:null,plan:'',pt:0,alt:1,sel:0,salto:0,visto:null,cd:0,nav:0,atq:0},pose:null,buf:Array.from({length:6},()=>({x,y:y-60,px:x,py:y-60}))};
 }
 function iniciar(demo,practica=false){
-  G.pers=OP.modo==='personal'&&!demo?PERS:null; G.reg=G.pers?PERS.reg:REG0; G.demo=demo; G.practica=practica; G.cliente=false; G.red=false; G.arena=ARENAS[OP.arena]; G.F=[]; G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&!esRaw()&&!demo&&!practica; G.raw=esRaw()&&!demo&&!practica; G.esg=G.raw&&OP.modo==='esgrima'; if(G.esg)G.reg=REGE; G.flash=null; G.perd=G.elim=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null; G.arenaN=OP.arena;
+  G.pers=OP.modo==='personal'&&!demo?PERS:null; G.reg=G.pers?PERS.reg:REG0; G.demo=demo; G.practica=practica; G.cliente=false; G.red=false; G.arena=ARENAS[OP.arena]; G.F=[]; G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&!esRaw()&&!demo&&!practica; G.raw=esRaw()&&!demo&&!practica; G.esg=G.raw&&OP.modo==='esgrima'; if(G.esg)G.reg=REGE; G.golpes=G.esg||OP.modo==='normal'&&!demo&&!practica; G.flash=null; G.perd=G.elim=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null; G.arenaN=OP.arena;
   const n=demo?6:practica?humanos.length:Math.max(OP.total,humanos.length);
   for(let i=0;i<n;i++)G.F.push(crearPJ(i,demo?null:humanos[i]||null));
   for(const f of G.F)donesIni(f);
@@ -828,9 +832,9 @@ function herir(v,a,dano,dir,x,y){
   if(a&&adren(a))dano*=a.r.adrenX/100;
   if(a&&enCadena)dano*=a.r.poder/100;                 // reliquias y golpes múltiples
   dano=Math.round(dano*v.r.recibe/100);
-  const quita=G.esg?1:dano;                           // en Esgrima cuentan los golpes, no el daño
+  const quita=G.golpes?a&&adren(a)?a.r.adrenX/100:1:dano;   // en Normal y Esgrima cuentan los golpes, no el daño
   v.hp-=quita; v.flash=7; v.inv=CFG.INVUL_GOLPE; v.est='aturd'; v.aturd=CFG.ATURDIDO; v.dashA=1; v.guardia=false; v.picada=false; v.ext=0;
-  const k=(CFG.EMPUJE+clamp((hpMax(v)-v.hp)*(G.esg?CFG.HP/hpMax(v):1),0,CFG.HP)*CFG.EMPUJE_EXTRA)*(dano<10?.7:1)*(a&&tiene(a,'gigante')?1.8:1)*(tiene(v,'gigante')?.4:1)*(a?a.r.empuje/100:1);
+  const k=(CFG.EMPUJE+clamp((hpMax(v)-v.hp)*(G.golpes?CFG.HP/hpMax(v):1),0,CFG.HP)*CFG.EMPUJE_EXTRA)*(dano<10?.7:1)*(a&&tiene(a,'gigante')?1.8:1)*(tiene(v,'gigante')?.4:1)*(a?a.r.empuje/100:1);
   v.vx=dir*k; v.vy=-3.8-k*.14; v.suelo=false; v.stop=7;
   if(a){a.stop=6;a.dano+=quita;v.ult=a;v.ultT=260;}
   pintura(x,y,dir,v.p.c,dano<10?6:16); chispa(x,y,'#fff',dano<10?.6:1);
@@ -1607,7 +1611,7 @@ const hud=$('#hud');
 function hudCrear(){
   hud.innerHTML=''; hud.classList.remove('duelo'); $('#duelo').hidden=true; hud.hidden=G.demo; hud.classList.toggle('raw',G.raw); if(G.demo)return;
   for(const f of G.F){const d=document.createElement('div');d.className='pj';d.style.setProperty('--col',f.p.c);
-    d.innerHTML='<div class="dones"></div><canvas class="nom"></canvas><div class="fila"><canvas class="cara"></canvas><canvas class="hp"></canvas><div class="vidas">'+'<b></b>'.repeat(isFinite(f.vidas)?f.vidas:0)+'</div></div><div class="barra">'+'<i></i>'.repeat(G.esg?CFG.ESG_GOLPES:10)+'</div><div class="metas"><span></span><em><u></u></em></div>';
+    d.innerHTML='<div class="dones"></div><canvas class="nom"></canvas><div class="fila"><canvas class="cara"></canvas><canvas class="hp"></canvas><div class="vidas">'+'<b></b>'.repeat(isFinite(f.vidas)?f.vidas:0)+'</div></div><div class="barra">'+'<i></i>'.repeat(G.golpes?hpMax(f):10)+'</div><div class="metas"><span></span><em><u></u></em></div>';
     const cr=d.querySelector('.cara');cr.width=14;cr.height=16;cr.getContext('2d').drawImage(carasHud[f.i],0,0);
     ponerTx(d.querySelector('.nom'),f.dev&&!f.tag&&f.dev[0]!=='n'?f.nom+' '+f.p.n:f.nom,'#efe7cf',2,''); f.el=d; hud.append(d); d.classList.toggle('sinmetas',!METAS.some((m,i)=>f.r['m'+i])); hudPoner(f); hudMeta(f); hudDones(f);}
 }
@@ -1631,7 +1635,7 @@ function hudDuelo(){
   hud.querySelectorAll('.apuesta').forEach((d,n)=>{const f=L[D.ap[n]],c=d.querySelector('.rostro'),q=''+D.ap[n];if(d.dataset.q===q)return;d.dataset.q=q;d.style.setProperty('--col',f?f.p.c:'#5b7a72');c.width=14;c.height=16;if(f)c.getContext('2d').drawImage(carasHud[f.i],0,0);
     ponerTx(d.querySelector('.quien'),f?etiqueta(f):'?',f?f.p.c:'#8fa39b',2,'');d.classList.remove('golpe');void d.offsetWidth;d.classList.add('golpe');});
 }
-function hudPoner(f){const d=f.el;if(!d||G.demo)return;ponerTx(d.querySelector('.hp'),''+Math.max(0,Math.ceil(f.hp)),f.p.c,3,'');d.querySelectorAll('.barra i').forEach((b,i,B)=>{const n=100/B.length,h=f.hp/hpMax(f)*100;b.className=h>i*n+n/2?'':f.hp>0&&h>i*n?'medio':'no';});const V=d.querySelector('.vidas');while(isFinite(f.vidas)&&V.children.length<f.vidas)V.append(document.createElement('b'));d.querySelectorAll('.vidas b').forEach((b,i)=>b.className=i<f.vidas?'':'no');d.classList.toggle('fuera',f.fuera);d.classList.toggle('adren',adren(f));}
+function hudPoner(f){const d=f.el;if(!d||G.demo)return;ponerTx(d.querySelector('.hp'),''+Math.max(0,Math.ceil(f.hp)),f.p.c,3,'');const Q=d.querySelector('.barra');while(G.golpes&&Q.children.length<hpMax(f))Q.append(document.createElement('i'));d.querySelectorAll('.barra i').forEach((b,i,B)=>{const n=100/B.length,h=f.hp/hpMax(f)*100;b.className=h>i*n+n/2?'':f.hp>0&&h>i*n?'medio':'no';});const V=d.querySelector('.vidas');while(isFinite(f.vidas)&&V.children.length<f.vidas)V.append(document.createElement('b'));d.querySelectorAll('.vidas b').forEach((b,i)=>b.className=i<f.vidas?'':'no');d.classList.toggle('fuera',f.fuera);d.classList.toggle('adren',adren(f));}
 function hudNombre(f){if(G.demo||!f.el)return;ponerTx(f.el.querySelector('.nom'),f.dev&&!f.tag&&f.dev[0]!=='n'?f.nom+' '+f.p.n:f.nom,'#efe7cf',2,'');}
 function hudDones(f){if(G.demo||!f.el)return;f.el.classList.toggle('dios',f.dones.length>0);const d=f.el.querySelector('.dones');d.innerHTML='';for(const k of f.dones){const b=document.createElement('b');b.style.background=DONES[k].c;b.title=DONES[k].n;d.append(b);}}
 function hudMeta(f){if(G.demo||!f.el)return;const b=f.meta?f.meta>METAS.length?METAS[METAS.length-1].d+(f.meta-METAS.length)*META_EXTRA:METAS[f.meta-1].d:0;f.el.querySelector('.metas u').style.width=Math.min(100,(f.dano-b)/(sigMeta(f)-b)*100)+'%';f.el.querySelector('.metas span').innerHTML='<b></b>'.repeat(METAS.filter((m,i)=>mj(f,i)).length);}
@@ -1675,7 +1679,7 @@ function pausar(v){if(v&&G.modo==='juego'){ir('pausa');}else if(!v&&G.modo==='pa
 function terminar(){
   const g=G.F.find(f=>!f.fuera); $('#ganador').textContent=g?(g.dev||g.tag?g.nom+' ('+g.p.n+')':g.p.n)+' gana':'Empate'; $('#ganador').style.color=g?g.p.c:'';
   const L=G.F.slice().sort((a,b)=>(b===g)-(a===g)||b.kills-a.kills||b.dano-a.dano);
-  $('#tabla').innerHTML='<thead><tr><th>Combatiente</th><th>Bajas</th><th>'+(G.esg?'Golpes':'Daño')+'</th>'+(G.raw?'':'<th>Metas</th>')+'<th>Paradas perfectas</th></tr></thead><tbody>'+L.map(f=>`<tr><td><i style="background:${f.p.c}"></i>${f.dev||f.tag?f.nom+' ':''}${f.p.n}</td><td>${f.kills}</td><td>${f.dano}</td>${G.raw?'':`<td>${f.meta}</td>`}<td>${f.paradas}</td></tr>`).join('')+'</tbody>';
+  $('#tabla').innerHTML='<thead><tr><th>Combatiente</th><th>Bajas</th><th>'+(G.golpes?'Golpes':'Daño')+'</th>'+(G.raw||G.golpes?'':'<th>Metas</th>')+'<th>Paradas perfectas</th></tr></thead><tbody>'+L.map(f=>`<tr><td><i style="background:${f.p.c}"></i>${f.dev||f.tag?f.nom+' ':''}${f.p.n}</td><td>${f.kills}</td><td>${f.dano}</td>${G.raw||G.golpes?'':`<td>${f.meta}</td>`}<td>${f.paradas}</td></tr>`).join('')+'</tbody>';
   Snd.ui('victoria'); $('#revancha').hidden=red.rol==='cliente'; ir('fin');
 }
 $('#jugar').onclick=$('#revancha').onclick=jugar; $('#otra').onclick=$('#salir').onclick=()=>{if(red.rol==='cliente')salirSala();else menu();}; $('#seguir').onclick=()=>pausar(false);
@@ -1684,7 +1688,7 @@ const alterna=(b,k)=>{Snd.init();Snd.set(k,!Snd[k]);$(b).setAttribute('aria-pres
 function verModos(v){if(v)verPerso(false);$('#modos').hidden=!v;$('#bModo').setAttribute('aria-expanded',v);}
 function verFantasmas(){const b=$('#bFan'),raw=esRaw();b.disabled=raw;b.setAttribute('aria-pressed',OP.fantasma&&!raw);}   // en Raw y Esgrima no hay fantasmas
 function elegirModo(k){OP.modo=k;verFantasmas();verPerso(k==='personal');$('#bModo').textContent='Escoger modo: '+MODOS[k].n;for(const b of $('#modos').children)b.setAttribute('aria-pressed',b.dataset.modo===k);}
-for(const k in MODOS){const b=document.createElement('button'),t=document.createElement('strong');b.className='sec';b.dataset.modo=k;t.textContent=MODOS[k].n;b.append(t,MODOS[k].d);
+for(const k in MODOS){if(MODOS[k].oculto)continue;const b=document.createElement('button'),t=document.createElement('strong');b.className='sec';b.dataset.modo=k;t.textContent=MODOS[k].n;b.append(t,MODOS[k].d);
   b.onclick=()=>{Snd.init();Snd.ui('boton');elegirModo(k);verModos(false);$('#bModo').focus();};$('#modos').append(b);}
 /* ---------- Panel del modo Personalizado ---------- */
 let pjSel=0;
@@ -1827,7 +1831,7 @@ function bucle(t){
    se mueve al instante en tu pantalla y se corrige con lo que diga el anfitrión.
    ===================================================================== */
 const EST=['libre','atq','aturd','rueda','carga','dash'],BOT=['salto','atq','cub','dash','lanzar'],COLW=[...PJS.map(p=>p.c),'#efe7cf',DONES.lluvia.c,...LDON.map(k=>DONES[k].c),'#ffe14a'],
-  PREDICHOS=new Set(['corte','salto','salto2','caer','rodar','impulso','lanzar','tension','estocadon']);
+  MODOS_RED=['normal','raw','esgrima','caos'],PREDICHOS=new Set(['corte','salto','salto2','caer','rodar','impulso','lanzar','tension','estocadon']);
 const red={sala:null,rol:'',msg:'',estado:'nada',anf:'',nick:'',ent:new Map(),ev:[],seq:0,gid:0,vistos:0,atAnt:0,mal:0,snaps:[],rt:0,k:0,hist:[],cnt:[0,0,0,0,0],prev:vacio(),yo:-1,partida:''};
 const limpio=t=>String(t||'').normalize('NFC').toUpperCase().replace(/[^A-ZÁÉÍÓÚ0-9]/g,'').slice(0,8);
 const N0=(v,a=-1e5,b=1e5)=>clamp(Number.isFinite(+v)?+v:0,a,b);
@@ -1879,13 +1883,13 @@ function anfitrionPaso(){ if(G.t%2===0)red.sala.presence({s:empaquetar()}).catch
 function anfitrionEmpieza(){
   G.red=G.F.some(f=>f.dev&&f.dev[0]==='n'); red.ev=[]; red.ent.clear();
   const yo=G.F.find(f=>f.dev&&f.dev[0]!=='n'); if(yo&&G.red){yo.nom=yo.tag=red.nick;hudNombre(yo);}
-  red.sala.presence({s:null,h:{g:++red.gid+'-'+Date.now()%1e7,a:OP.arena,v:OP.vidas,r:G.esg?2:G.raw?1:0,c:G.pers?corto(G.pers):0,p:G.F.map(f=>f.dev&&f.dev[0]==='n'?f.dev.slice(2):null),n:G.F.map(f=>f.dev?f.nom:'')}}).catch(()=>{});
+  red.sala.presence({s:null,h:{g:++red.gid+'-'+Date.now()%1e7,a:OP.arena,v:OP.vidas,r:G.pers?0:Math.max(0,MODOS_RED.indexOf(OP.modo)),c:G.pers?corto(G.pers):0,p:G.F.map(f=>f.dev&&f.dev[0]==='n'?f.dev.slice(2):null),n:G.F.map(f=>f.dev?f.nom:'')}}).catch(()=>{});
 }
 
 /* ---------- Invitado ---------- */
 function clienteEmpieza(h){
   const op={...OP},hs=humanos,n=Array.isArray(h.p)?Math.min(8,h.p.length):0; if(n<1)return; const yo=miPar();
-  Snd.pausa(false); humanos=[]; OP.total=n; OP.arena=N0(h.a,0,ARENAS.length-1)|0; OP.vidas=N0(h.v,1,9)|0; OP.modo=h.r===2?'esgrima':h.r?'raw':h.c?'personal':'normal'; const mio=PERS; if(h.c)PERS=largo(h.c); iniciar(false); PERS=mio;
+  Snd.pausa(false); humanos=[]; OP.total=n; OP.arena=N0(h.a,0,ARENAS.length-1)|0; OP.vidas=N0(h.v,1,9)|0; OP.modo=h.c?'personal':MODOS_RED[h.r]||'normal'; const mio=PERS; if(h.c)PERS=largo(h.c); iniciar(false); PERS=mio;
   red.yo=yo?h.p.indexOf(yo.peer):-1; G.cliente=true; G.red=true; G.armas=[]; red.snaps=[]; red.hist=[]; red.vistos=0; red.rt=0;
   G.F.forEach((f,i)=>{const t=Array.isArray(h.n)?limpio(h.n[i]):'';if(t){f.nom=t;f.tag=t;}f.dev=i===red.yo?'local':null;});
   hudCrear(); Object.assign(OP,op); humanos=hs; ir('juego'); encuadre(true);

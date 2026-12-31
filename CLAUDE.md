@@ -30,6 +30,14 @@ De momento hay una sola arena, Ruinas. Si se agrega otra a `ARENAS`, hay que reg
 
 ## Reglas actuales
 
+**Modo Normal** (el de siempre al abrir el juego)
+- La vida son golpes (`G.golpes`, ajustes `RN`): cada vida aguanta 3 y cualquier golpe quita uno, sea de espada, puño, reliquia o trampa. El HUD muestra un cuadro por golpe.
+- Solo cuando alguien pierde su última vida, los demás suben 1 su máximo y se curan 1 (`GOLPES_ELIM`). Perder una vida que no es la última no da nada. Tope: 6 (`GOLPES_TOPE`).
+- Hay reliquias, adrenalina (en la última vida, con 1 golpe restante; sus golpes quitan 2) y último duelo. No hay golpes múltiples ni metas de daño.
+- El dueño lo cambió porque con mucha vida y mucho caos no se sentían las consecuencias: evita regresarle vida o efectos.
+
+**Modo Caos** (se elige en "Escoger modo"): es el Normal de antes. Lo que sigue describe Caos; los demás modos dicen en qué cambian. Usa `R0` y `REG0`, que también son los valores de inicio de Personalizado.
+
 **Básico**
 - 100 HP. La espada quita 10, el puño 5. 3 vidas por defecto. Caer al agua cuesta una vida.
 - Cada vez que alguien pierde una vida, todos ganan 10 de vida máxima, incluido él (no en Práctica).
@@ -77,12 +85,14 @@ De momento hay una sola arena, Ruinas. Si se agrega otra a `ARENAS`, hay que reg
 - Espadón (`tajo`): da una espada enorme que siempre vuelve a la mano. En vez de estocadas da espadazos que barren todo el frente a cualquier altura (+5 de daño); agachado, gira y pega a los dos lados. Cubrirse de frente lo para, y un ataque simultáneo lo choca.
 - El aspecto evoluciona con la cantidad: aura y gema, halo, alas, columna de luz.
 
-**Modo Raw** (se elige en "Escoger modo")
+Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODOS`). El código sigue; para regresarlos, quita `oculto` y agrega su línea de ayuda.
+
+**Modo Raw** (oculto)
 - Pura esgrima: todos con 100 de vida toda la partida. Sin vida extra, metas de daño, reliquias, adrenalina, fantasmas ni golpes múltiples; la espada lanzada pega a uno y cae.
 - Conserva todos los movimientos y ataques, y el último duelo con su HUD y sus apuestas. Se controla con `G.raw`: toda mejora nueva debe respetarlo.
 
-**Modo Esgrima** (se elige en "Escoger modo")
-- Todo lo de Raw (`G.raw` también es verdadero), más `G.esg`: cada vida aguanta 3 golpes (`ESG_GOLPES`) y cualquier golpe, de espada o puño, quita uno.
+**Modo Esgrima** (oculto)
+- Todo lo de Raw (`G.raw` también es verdadero), más `G.esg`: cada vida aguanta 3 golpes (`GOLPES`) y cualquier golpe, de espada o puño, quita uno.
 - La guardia se sostiene un segundo menos: unos 2.8 s en vez de 3.8 (`ESG_CUBRIR`). Parar golpes y recargar cuesta lo mismo.
 - No hay espadas repartidas ni caen nuevas (`REGE`), y quien muere no deja la suya. Solo queda en el piso la que alguien lanza o pierde por una parada perfecta, para poder recuperarla.
 - La vida se guarda como golpes (3, 2, 1) con los ajustes `RE`; el HUD muestra 3 cuadros.
@@ -92,7 +102,7 @@ De momento hay una sola arena, Ruinas. Si se agrega otra a `ARENAS`, hay que reg
 - Ajustes de cada uno de los 8 jugadores, bots incluidos (`f.r`): vidas, vida, daño, empuje, velocidad, salto, aguante, adrenalina, habilidades, ataques, metas y reliquias con las que empieza cada vida. "Aplicar para todos" copia los del jugador elegido.
 - Un ataque especial apagado sale como estocada. Las reliquias propias no caen al morir, aunque esté puesto "Caen".
 - Se guarda en el navegador (`PERS_CLAVE`) y viaja a los invitados en versión corta (`corto` y `largo`).
-- En los demás modos todos usan `R0` y `REG0`. Todo ajuste nuevo va en `NUMS`, `SIS` o `REGN`; al cambiar esas listas, sube el número de `PERS_CLAVE`. El código debe leer `f.r` y `G.reg`, no `CFG`, para lo que sea personalizable.
+- Caos usa `R0` y `REG0`; Normal usa `RN` y Esgrima `RE` y `REGE`. Todo ajuste nuevo va en `NUMS`, `SIS` o `REGN`; al cambiar esas listas, sube el número de `PERS_CLAVE`. El código debe leer `f.r` y `G.reg`, no `CFG`, para lo que sea personalizable.
 
 **Fantasmas** (opción del menú, apagada por defecto; no es un modo; bloqueada en Raw y Esgrima)
 - Quien pierde todas sus vidas vuela por el mapa como fantasma, con una forma al azar. También los bots. Atacar usa la forma; saltar cambia a otra.
