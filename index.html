@@ -81,7 +81,7 @@ canvas#pista[hidden]{display:none}
 h1{font:clamp(58px,10vw,116px)/.9 var(--display);letter-spacing:.01em}
 h2{font:clamp(38px,6vw,72px)/1 var(--display)}
 .sub{margin:8px 0 18px;max-width:54ch}
-#plazas{display:grid;grid-template-columns:repeat(8,1fr);gap:6px;margin-bottom:16px}
+#plazas{display:grid;grid-template-columns:repeat(var(--n,8),1fr);gap:6px;margin-bottom:16px}
 .plaza{padding:9px 8px;min-height:62px;background:var(--col);color:#0b2227;font-size:12px;line-height:1.25;text-align:left}
 .plaza strong{display:block;font:22px/1.1 var(--display)}
 .plaza.bot{background:rgba(239,231,207,.09);color:var(--hueso);border-left:5px solid var(--col)}
@@ -200,7 +200,7 @@ h2{font:clamp(38px,6vw,72px)/1 var(--display)}
     <li><b>Abajo + atacar en el aire</b> cae en picada. Mantén saltar para atravesar plataformas finas.</li>
     <li><b>Cada golpe</b> quita un cuadro de vida, sea de espada, de puño o de reliquia. Tienes 3 por vida.</li>
     <li><b>Cada eliminado</b> (sin vidas) les cura un golpe a los demás, que desde ahí aguantan uno más. El tope es 6.</li>
-    <li><b>Adrenalina:</b> en tu última vida, con un solo golpe restante, pegas el doble y te cubres el doble de tiempo hasta morir.</li>
+    <li><b>Adrenalina:</b> en tu última vida, al quedarte 2 golpes o menos, los tuyos quitan 2 y te cubres el doble de tiempo hasta morir.</li>
     <li><b>Modo Caos:</b> 100 de vida. Cada vida perdida les da 10 de vida máxima a todos y 20 extra si era la última. El tope es 200.</li>
     <li><b>Golpes múltiples</b> (en Caos): lanzar, picar, pegar agachado o cargar contra 2 o más a la vez desata algo especial.</li>
     <li><b>Último duelo:</b> al quedar dos, la arena se encoge. Si ya te eliminaron, cubrirse pone tu apuesta o la cambia. Es anónima.</li>
@@ -253,6 +253,7 @@ const CFG={
   HP_TOPE:200,                                  // la vida máxima nunca pasa de aquí
   HP_POR_ELIMINADO:20,                          // vida máxima adicional para los demás cuando alguien pierde su última vida
   GOLPES:3, GOLPES_TOPE:6, GOLPES_ELIM:1,       // Normal y Esgrima: golpes que aguanta cada vida. Solo Normal: máximo y lo que ganan los demás con cada eliminado
+  MAX_COMBATIENTES:4,                           // en Caos y Personalizado caben 8
   ESG_CUBRIR:60,                                // modo Esgrima: cuadros menos que se puede sostener la guardia
   ADREN_HP:20, ADREN_X:2,                       // adrenalina: vida a la que se activa en la última vida; cuánto multiplica daño y guardia
   DUELO_ESPADAS:4,                              // duelo final: espadas en el piso
@@ -414,12 +415,14 @@ function leer(dev){
 const OP={total:6,vidas:3,nivel:1,arena:0,modo:'normal',fantasma:false};
 const MODOS={ // oculto: el modo sigue en el código, pero no sale en el menú
   normal:{n:'Normal',d:'Cada vida aguanta 3 golpes. Hay reliquias, y con cada eliminado los demás ganan un golpe.'},
-  caos:{n:'Caos',d:'Mucha vida, metas de daño, reliquias y golpes múltiples.'},
+  caos:{n:'Caos',d:'Hasta 8. Mucha vida, metas de daño, reliquias y golpes múltiples.'},
   raw:{oculto:true,n:'Raw',d:'Pura esgrima: sin reliquias, mejoras, vida extra, adrenalina ni fantasmas.'},
   esgrima:{oculto:true,n:'Esgrima',d:'Como Raw, pero cada vida aguanta solo 3 golpes, te cubres un segundo menos y no hay espadas tiradas.'},
   personal:{n:'Personalizado',d:'Tú pones las reglas: vida, daño, ataques y reliquias de cada jugador.'},
   practica:{n:'Práctica',d:'Sin bots y sin límite de vidas.'}};
 let humanos=['k1'];
+const cupo=()=>OP.modo==='caos'||OP.modo==='personal'?8:CFG.MAX_COMBATIENTES;
+const cuantos=()=>Math.max(Math.min(OP.total,cupo()),humanos.length);   // nunca saca a un humano que ya entró
 /* ---------- Modo Personalizado: reglas de la partida (reg) y de cada jugador (pj) ----------
    En los demás modos todos usan REG0 y R0, que son los valores de Caos, salvo Normal (RN) y Esgrima (RE), donde la vida son golpes.
    Para agregar un ajuste basta con sumarlo a NUMS, SIS o REGN y leerlo en f.r o G.reg. */
@@ -441,7 +444,7 @@ const TODAS=['gigante','huracan','meteoro','lluvia','rayo','laser','iman','tiemp
 const nuevoR=()=>({...Object.fromEntries(NUMS.map(q=>[q[0],q[5]])),...Object.fromEntries(LSIS.map(k=>[k,true])),ini:[]});
 const nuevaReg=()=>({...Object.fromEntries(REGN.map(q=>[q[0],q[3]])),...Object.fromEntries(REGK.map(q=>[q[0],q[5]])),dones:TODAS.slice()});
 const R0=nuevoR(),REG0=nuevaReg(),nuevoPers=()=>({reg:nuevaReg(),pj:PJS.map(nuevoR)});
-const RN={...R0,hp:CFG.GOLPES,tope:CFG.GOLPES_TOPE,hpVida:0,hpElim:CFG.GOLPES_ELIM,adrenHP:1,multi:false,m0:false,m1:false,m2:false,m3:false,m4:false};   // Normal: sin golpes múltiples ni metas
+const RN={...R0,hp:CFG.GOLPES,tope:CFG.GOLPES_TOPE,hpVida:0,hpElim:CFG.GOLPES_ELIM,adrenHP:2,multi:false,m0:false,m1:false,m2:false,m3:false,m4:false};   // Normal: sin golpes múltiples ni metas
 const RE={...R0,hp:CFG.GOLPES,tope:CFG.GOLPES},REGE={...REG0,espadas:0},esRaw=()=>OP.modo==='raw'||OP.modo==='esgrima';   // Esgrima: la vida son golpes, y todo golpe quita uno; sin espadas repartidas
 // Versión corta en puros números: se guarda en el navegador y viaja a los invitados
 const bits=(L,si)=>L.reduce((s,k,i)=>s+(si(k)?2**i:0),0),deBits=(L,n)=>L.filter((k,i)=>Math.floor(n/2**i)%2===1);
@@ -469,7 +472,7 @@ function crearPJ(i,dev){
 }
 function iniciar(demo,practica=false){
   G.pers=OP.modo==='personal'&&!demo?PERS:null; G.reg=G.pers?PERS.reg:REG0; G.demo=demo; G.practica=practica; G.cliente=false; G.red=false; G.arena=ARENAS[OP.arena]; G.F=[]; G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&!esRaw()&&!demo&&!practica; G.raw=esRaw()&&!demo&&!practica; G.esg=G.raw&&OP.modo==='esgrima'; if(G.esg)G.reg=REGE; G.golpes=G.esg||OP.modo==='normal'&&!demo&&!practica; G.flash=null; G.perd=G.elim=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null; G.arenaN=OP.arena;
-  const n=demo?6:practica?humanos.length:Math.max(OP.total,humanos.length);
+  const n=demo?6:practica?humanos.length:cuantos();
   for(let i=0;i<n;i++)G.F.push(crearPJ(i,demo?null:humanos[i]||null));
   for(const f of G.F)donesIni(f);
   if(practica)for(const f of G.F)f.vidas=Infinity;          // sin límite de vidas ni final
@@ -1644,12 +1647,13 @@ const av=$('#aviso'); function aviso(t){const k=document.createElement('canvas')
 
 const nomDev=d=>d[0]==='n'?nickDe(d):d==='k1'?'Teclado 1':d==='k2'?'Teclado 2':'Control '+(+d.slice(2)+1);
 function plazas(){
-  const n=Math.max(OP.total,humanos.length); $('#plazas').innerHTML='';
-  PJS.forEach((p,i)=>{const d=document.createElement('div'),h=humanos[i];d.className='plaza'+(h?'':i<n?' bot':' vacia');d.style.setProperty('--col',p.c);
+  const n=cuantos(),ver=Math.max(cupo(),humanos.length); $('#plazas').innerHTML=''; $('#plazas').style.setProperty('--n',ver);
+  [...document.querySelector('.seg[data-op=total]').children].forEach((b,i)=>{b.hidden=i>=cupo();b.setAttribute('aria-pressed',i+1===Math.min(OP.total,cupo()));});
+  PJS.slice(0,ver).forEach((p,i)=>{const d=document.createElement('div'),h=humanos[i];d.className='plaza'+(h?'':i<n?' bot':' vacia');d.style.setProperty('--col',p.c);
     d.innerHTML='<strong></strong><span></span>';d.firstChild.textContent=h?'J'+(i+1):i<n?'Bot':'Libre';d.lastChild.textContent=h?p.n+', '+nomDev(h):i<n?p.n:'';$('#plazas').append(d);});
   $('#bK1').setAttribute('aria-pressed',humanos.includes('k1'));$('#bK2').setAttribute('aria-pressed',humanos.includes('k2'));
 }
-function unir(d,v){const i=humanos.indexOf(d);if(v===undefined)v=i<0;if(v&&i<0&&humanos.length<8)humanos.push(d);else if(!v&&i>=0)humanos.splice(i,1);else return;Snd.ui('boton');plazas();}
+function unir(d,v){const i=humanos.indexOf(d);if(v===undefined)v=i<0;if(v&&i<0&&humanos.length<cupo())humanos.push(d);else if(!v&&i>=0)humanos.splice(i,1);else return;Snd.ui('boton');plazas();}
 const OPS={total:[1,2,3,4,5,6,7,8].map(v=>[v,v]),vidas:[1,2,3,5].map(v=>[v,v]),nivel:[[0,'Fácil'],[1,'Normal'],[2,'Difícil']]};
 for(const el of document.querySelectorAll('.seg')){const k=el.dataset.op;for(const [v,t] of OPS[k]){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',OP[k]===v);
   b.onclick=()=>{OP[k]=v;[...el.children].forEach(q=>q.setAttribute('aria-pressed',q===b));Snd.init();Snd.ui('boton');plazas();};el.append(b);}}
@@ -1661,7 +1665,7 @@ function ir(m){
 }
 function jugar(){
   if(red.rol==='cliente')return;                               // empieza quien creó la sala
-  if(OP.modo==='practica'||Math.max(OP.total,humanos.length)<2)return practicar();   // sin rivales no hay pelea que ganar: entra solo y sin límite
+  if(OP.modo==='practica'||cuantos()<2)return practicar();   // sin rivales no hay pelea que ganar: entra solo y sin límite
   Snd.init();Snd.pausa(false);Snd.intens=0;iniciar(false);if(red.rol==='host')anfitrionEmpieza();ir('juego');}
 function practicar(){if(red.rol==='cliente')return;Snd.init();Snd.pausa(false);Snd.intens=0;if(!humanos.length)humanos.push('k1');iniciar(false,true);ir('juego');ponerTx($('#pista'),(USADAS.has('KeyT')?'':'T: DIANAS   ')+(USADAS.has('KeyR')?'':'R: RELIQUIA   ')+'ESC: SALIR','#fff8df',2);aviso('PRÁCTICA');}
 function diana(){ // blancos quietos para probar golpes: T agrega hasta 3 y luego los quita
@@ -1687,7 +1691,7 @@ $('#bK1').onclick=()=>{Snd.init();unir('k1');}; $('#bK2').onclick=()=>{Snd.init(
 const alterna=(b,k)=>{Snd.init();Snd.set(k,!Snd[k]);$(b).setAttribute('aria-pressed',Snd[k]);};
 function verModos(v){if(v)verPerso(false);$('#modos').hidden=!v;$('#bModo').setAttribute('aria-expanded',v);}
 function verFantasmas(){const b=$('#bFan'),raw=esRaw();b.disabled=raw;b.setAttribute('aria-pressed',OP.fantasma&&!raw);}   // en Raw y Esgrima no hay fantasmas
-function elegirModo(k){OP.modo=k;verFantasmas();verPerso(k==='personal');$('#bModo').textContent='Escoger modo: '+MODOS[k].n;for(const b of $('#modos').children)b.setAttribute('aria-pressed',b.dataset.modo===k);}
+function elegirModo(k){OP.modo=k;plazas();verFantasmas();verPerso(k==='personal');$('#bModo').textContent='Escoger modo: '+MODOS[k].n;for(const b of $('#modos').children)b.setAttribute('aria-pressed',b.dataset.modo===k);}
 for(const k in MODOS){if(MODOS[k].oculto)continue;const b=document.createElement('button'),t=document.createElement('strong');b.className='sec';b.dataset.modo=k;t.textContent=MODOS[k].n;b.append(t,MODOS[k].d);
   b.onclick=()=>{Snd.init();Snd.ui('boton');elegirModo(k);verModos(false);$('#bModo').focus();};$('#modos').append(b);}
 /* ---------- Panel del modo Personalizado ---------- */
@@ -1889,7 +1893,7 @@ function anfitrionEmpieza(){
 /* ---------- Invitado ---------- */
 function clienteEmpieza(h){
   const op={...OP},hs=humanos,n=Array.isArray(h.p)?Math.min(8,h.p.length):0; if(n<1)return; const yo=miPar();
-  Snd.pausa(false); humanos=[]; OP.total=n; OP.arena=N0(h.a,0,ARENAS.length-1)|0; OP.vidas=N0(h.v,1,9)|0; OP.modo=h.c?'personal':MODOS_RED[h.r]||'normal'; const mio=PERS; if(h.c)PERS=largo(h.c); iniciar(false); PERS=mio;
+  Snd.pausa(false); humanos=Array(n).fill(null); OP.total=n; OP.arena=N0(h.a,0,ARENAS.length-1)|0; OP.vidas=N0(h.v,1,9)|0; OP.modo=h.c?'personal':MODOS_RED[h.r]||'normal'; const mio=PERS; if(h.c)PERS=largo(h.c); iniciar(false); PERS=mio;
   red.yo=yo?h.p.indexOf(yo.peer):-1; G.cliente=true; G.red=true; G.armas=[]; red.snaps=[]; red.hist=[]; red.vistos=0; red.rt=0;
   G.F.forEach((f,i)=>{const t=Array.isArray(h.n)?limpio(h.n[i]):'';if(t){f.nom=t;f.tag=t;}f.dev=i===red.yo?'local':null;});
   hudCrear(); Object.assign(OP,op); humanos=hs; ir('juego'); encuadre(true);
@@ -1978,7 +1982,7 @@ function alCambiar(){
   if(red.rol==='host'){
     const den=P.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.j===red.anf),ids=new Set(den.map(p=>'n:'+p.peer)); let cam2=false;
     for(const h of humanos.slice())if(h[0]==='n'&&!ids.has(h)){humanos.splice(humanos.indexOf(h),1);cam2=true;const f=G.F.find(q=>q.dev===h);if(f&&G.red){f.dev=null;f.ant=vacio();}} // quien se va deja un bot
-    for(const d of ids)if(!humanos.includes(d)&&humanos.length<8){humanos.push(d);cam2=true;}
+    for(const d of ids)if(!humanos.includes(d)&&humanos.length<cupo()){humanos.push(d);cam2=true;}
     for(const p of den)recibirBotones(p); if(cam2&&G.modo==='menu'){Snd.ui('boton');plazas();}
   }else if(red.rol==='cliente'){
     const h=P.find(p=>p.peer===red.anf);

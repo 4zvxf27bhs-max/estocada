@@ -1,6 +1,6 @@
 # Estocada
 
-Juego de pelea de plataformas en pixel art para jugar entre amigos: plataformas y caos tipo Smash, esgrima tipo Nidhogg. De 1 a 8 combatientes; los lugares sin humano los llenan bots. Todo está en `index.html` (HTML + CSS + JS), sin dependencias, a 60 fps y con audio procedural (Web Audio).
+Juego de pelea de plataformas en pixel art para jugar entre amigos: plataformas y caos tipo Smash, esgrima tipo Nidhogg. De 1 a 4 combatientes, u 8 en Caos y Personalizado (`cupo`); los lugares sin humano los llenan bots. Todo está en `index.html` (HTML + CSS + JS), sin dependencias, a 60 fps y con audio procedural (Web Audio).
 
 Responde en español. El código, los comentarios y los textos del juego también van en español.
 
@@ -33,7 +33,7 @@ De momento hay una sola arena, Ruinas. Si se agrega otra a `ARENAS`, hay que reg
 **Modo Normal** (el de siempre al abrir el juego)
 - La vida son golpes (`G.golpes`, ajustes `RN`): cada vida aguanta 3 y cualquier golpe quita uno, sea de espada, puño, reliquia o trampa. El HUD muestra un cuadro por golpe.
 - Solo cuando alguien pierde su última vida, los demás suben 1 su máximo y se curan 1 (`GOLPES_ELIM`). Perder una vida que no es la última no da nada. Tope: 6 (`GOLPES_TOPE`).
-- Hay reliquias, adrenalina (en la última vida, con 1 golpe restante; sus golpes quitan 2) y último duelo. No hay golpes múltiples ni metas de daño.
+- Hay reliquias, adrenalina (en la última vida, con 2 golpes restantes o menos; sus golpes quitan 2) y último duelo. No hay golpes múltiples ni metas de daño.
 - El dueño lo cambió porque con mucha vida y mucho caos no se sentían las consecuencias: evita regresarle vida o efectos.
 
 **Modo Caos** (se elige en "Escoger modo"): es el Normal de antes. Lo que sigue describe Caos; los demás modos dicen en qué cambian. Usa `R0` y `REG0`, que también son los valores de inicio de Personalizado.
