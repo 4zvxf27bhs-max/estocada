@@ -14,7 +14,7 @@ async def main():
      const tap=(c)=>{K(c,true);run(2);K(c,false)};
      let [a,v]=set(100);a.hp=30;darDon(a,'rayo');o.push('1 reliquia hp '+a.hp+'/'+hpMax(a));darDon(a,'huracan');darDon(a,'huracan');o.push('3 reliquias hp '+a.hp+' '+a.dones);
      a.inv=0;herir(a,v,10,1,a.x,-40);o.push('golpe con hp extra -> '+a.hp+' vx '+a.vx.toFixed(1));
-     a.hp=5;a.inv=0;herir(a,v,10,1,a.x,-40);run(100);o.push('muere: suelta '+G.rel.length+' '+G.rel.map(r=>r.k)+' vidas '+a.vidas);run(60);o.push('reaparece hp '+a.hp+' dones '+a.dones.length);
+     G.reg.muere=0;a.hp=5;a.inv=0;herir(a,v,10,1,a.x,-40);run(100);G.reg.muere=1;o.push('muere con la opción Caen: suelta '+G.rel.length+' '+G.rel.map(r=>r.k)+' vidas '+a.vidas);run(60);o.push('reaparece hp '+a.hp+' dones '+a.dones.length);
      v.x=G.rel[0].x;v.y=G.rel[0].y;run(3);o.push('otro la toma: '+v.dones+' hp '+v.hp);
      const emp=k=>{[a,v]=set(100);if(k)darDon(a,k);const x=v.x;tap('KeyJ');run(70);return (v.x-x|0)+' hp '+v.hp};
      o.push('empuje normal '+emp(null)+' | huracan '+emp('huracan')+' | gigante '+emp('gigante'));

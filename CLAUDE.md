@@ -70,7 +70,7 @@ La simulación corre a 60 pasos por segundo fijos; el dibujo interpola. Los tiem
 **Reliquias**
 - Solo en partidas que empiezan con 4 combatientes o más, contando bots (`RELIQUIA_MIN`).
 - Cuando alguien queda eliminado se anuncia una, 6 segundos antes, en un lugar al azar.
-- Curan toda la vida, **sin dar vida extra**, y dan un poder. Se acumulan, duran la vida actual y al morir caen al piso.
+- Curan toda la vida, **sin dar vida extra**, y dan un poder. Se acumulan y solo duran la vida actual: al morir se pierden. Que caigan al piso o se conserven es opción de Personalizado (`G.reg.muere`).
 - Poderes: gigante, huracán, meteoro, espadas, rayo, láser, imán, tiempo, caos, espadón. Deben hacer voltear a todos.
 - Espadón (`tajo`): da una espada enorme que siempre vuelve a la mano. En vez de estocadas da espadazos que barren todo el frente a cualquier altura (+5 de daño); agachado, gira y pega a los dos lados. Cubrirse de frente lo para, y un ataque simultáneo lo choca.
 - El aspecto evoluciona con la cantidad: aura y gema, halo, alas, columna de luz.
@@ -82,7 +82,7 @@ La simulación corre a 60 pasos por segundo fijos; el dibujo interpola. Los tiem
 **Modo Personalizado** (se elige en "Escoger modo"; se ajusta con el botón "Personalizar")
 - Reglas de la partida (`G.reg`): cuándo aparecen reliquias, qué pasa con ellas al morir, cuáles existen, desde cuántos combatientes, espadas en el mapa y último duelo.
 - Ajustes de cada uno de los 8 jugadores, bots incluidos (`f.r`): vidas, vida, daño, empuje, velocidad, salto, aguante, adrenalina, habilidades, ataques, metas y reliquias con las que empieza cada vida. "Aplicar para todos" copia los del jugador elegido.
-- Un ataque especial apagado sale como estocada. Las reliquias propias no caen al morir.
+- Un ataque especial apagado sale como estocada. Las reliquias propias no caen al morir, aunque esté puesto "Caen".
 - Se guarda en el navegador (`PERS_CLAVE`) y viaja a los invitados en versión corta (`corto` y `largo`).
 - En los demás modos todos usan `R0` y `REG0`. Todo ajuste nuevo va en `NUMS`, `SIS` o `REGN`; al cambiar esas listas, sube el número de `PERS_CLAVE`. El código debe leer `f.r` y `G.reg`, no `CFG`, para lo que sea personalizable.
 

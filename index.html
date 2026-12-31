@@ -203,7 +203,7 @@ h2{font:clamp(38px,6vw,72px)/1 var(--display)}
     <li><b>Cada vida perdida</b>, de quien sea, le da 10 de vida máxima a todos. Si era la última, los demás ganan 20 extra. El tope es 200.</li>
     <li><b>Adrenalina:</b> en tu última vida, al llegar a 20 de vida o menos, pegas el doble y te cubres el doble de tiempo hasta morir.</li>
     <li><b>Último duelo:</b> al quedar dos, la arena se encoge. Si ya te eliminaron, cubrirse pone tu apuesta o la cambia. Es anónima.</li>
-    <li><b>Reliquias</b> (con 4 combatientes o más): curan toda tu vida y dan un poder. Se acumulan, y si mueres se caen.</li>
+    <li><b>Reliquias</b> (con 4 combatientes o más): curan toda tu vida y dan un poder. Se acumulan, pero solo duran una vida.</li>
     <li><b>Modo Personalizado:</b> tú decides las reglas y los ajustes de cada jugador. Se guardan en este navegador.</li>
     <li><b>Metas de daño:</b> a los 50, 120, 200, 300 y 400 ganas una mejora para toda la partida.</li>
     <li><b>Fantasmas</b> (opción): si te eliminan, vuelas y molestas como pared, viento o trampa. Atacar la usa y saltar cambia de forma. Cubrirse resiste el viento.</li>
@@ -432,7 +432,7 @@ const SIS=[ // grupo, [clave, nombre]
   ['Ataques',[['espada','Usa espada'],['punos','Puños'],['estoc','Estocada'],['baja','Golpe agachado'],['arriba','Golpe hacia arriba'],['picada','Picada'],['carga','Carga'],['lanzar','Lanzar la espada'],['multi','Golpes múltiples']]],
   ['Mejoras',[['adren','Adrenalina'],['m0','Meta: velocidad'],['m1','Meta: aguante'],['m2','Meta: alcance'],['m3','Meta: cura'],['m4','Meta: fuerza'],['toma','Puede tomar reliquias']]]];
 const LSIS=SIS.flatMap(g=>g[1].map(q=>q[0]));
-const REGN=[['apar','Las reliquias aparecen',['Nunca','Al eliminar','Cada 20 s','Las dos'],1],['muere','Al morir, las reliquias',['Caen','Se pierden','Se conservan'],0],['duelo','Último duelo',['No','Sí'],1]];
+const REGN=[['apar','Las reliquias aparecen',['Nunca','Al eliminar','Cada 20 s','Las dos'],1],['muere','Al morir, las reliquias',['Caen','Se pierden','Se conservan'],1],['duelo','Último duelo',['No','Sí'],1]];
 const REGK=[['espadas','Espadas en el mapa',0,20,1,CFG.ESPADAS],['min','Reliquias desde cuántos combatientes',2,8,1,CFG.RELIQUIA_MIN]];
 const TODAS=['gigante','huracan','meteoro','lluvia','rayo','laser','iman','tiempo','espadon','caos'];   // mismo orden que DONES
 const nuevoR=()=>({...Object.fromEntries(NUMS.map(q=>[q[0],q[5]])),...Object.fromEntries(LSIS.map(k=>[k,true])),ini:[]});
