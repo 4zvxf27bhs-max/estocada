@@ -98,7 +98,7 @@ h2{font:clamp(38px,6vw,72px)/1 var(--display)}
 .sec{padding:11px 16px;background:rgba(239,231,207,.12)}
 .sec:hover{background:rgba(239,231,207,.22)}
 .sec[aria-pressed=true]{background:var(--lima);color:#0b2227}
-#modos{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:-6px 0 18px}
+#modos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:-6px 0 18px}
 #modos button{text-align:left}
 #modos strong{display:block;font:22px/1.2 var(--display)}
 .ctl{width:100%;border-collapse:collapse;font-size:14px}
@@ -108,7 +108,7 @@ h2{font:clamp(38px,6vw,72px)/1 var(--display)}
 #linea strong{font:22px/1 var(--display);font-weight:400;color:var(--lima);margin-right:8px}
 #linea input{font:inherit;color:inherit;background:rgba(239,231,207,.14);border:0;padding:10px;width:120px;margin-left:6px;text-transform:uppercase}
 #linea input:focus-visible{outline:3px solid var(--lima)}
-.go:disabled{opacity:.4;cursor:default}
+.go:disabled,.sec:disabled{opacity:.4;cursor:default}
 .tecla{min-width:34px;min-height:30px;padding:3px 9px;margin:0 4px 0 0;background:rgba(239,231,207,.12);border-bottom:3px solid rgba(239,231,207,.3)}
 .tecla:hover{background:rgba(239,231,207,.24)}
 .tecla.oye{background:var(--rojo);color:#1d0508;border-color:#a81c28}
@@ -142,6 +142,7 @@ h2{font:clamp(38px,6vw,72px)/1 var(--display)}
   <div class="acc">
     <button class="go" id="jugar">Pelear</button>
     <button class="sec" id="bModo" aria-expanded="false" aria-controls="modos">Escoger modo</button>
+    <button class="sec" id="bFan" aria-pressed="false">Fantasmas</button>
     <button class="sec" id="bK1" aria-pressed="true">Teclado 1</button>
     <button class="sec" id="bK2" aria-pressed="false">Teclado 2</button>
     <button class="sec" id="bSon" aria-pressed="true">Sonido</button>
@@ -173,9 +174,9 @@ h2{font:clamp(38px,6vw,72px)/1 var(--display)}
     <li><b>Cada vida perdida</b>, de quien sea, le da 10 de vida máxima a todos. Si era la última, los demás ganan 20 extra. El tope es 200.</li>
     <li><b>Adrenalina:</b> en tu última vida, al llegar a 20 de vida o menos, pegas el doble y te cubres el doble de tiempo hasta morir.</li>
     <li><b>Último duelo:</b> al quedar dos, la arena se encoge. Si ya te eliminaron, cubrirse pone tu apuesta o la cambia. Es anónima.</li>
-    <li><b>Reliquias:</b> curan toda tu vida y dan un poder. Se acumulan, y si mueres se caen.</li>
+    <li><b>Reliquias</b> (con 4 combatientes o más): curan toda tu vida y dan un poder. Se acumulan, y si mueres se caen.</li>
     <li><b>Metas de daño:</b> a los 50, 120, 200, 300 y 400 ganas una mejora para toda la partida.</li>
-    <li><b>Modo fantasma:</b> si te eliminan, vuelas y molestas como pared, viento o trampa. Atacar la usa y saltar cambia de forma. Cubrirse resiste el viento.</li>
+    <li><b>Fantasmas</b> (opción): si te eliminan, vuelas y molestas como pared, viento o trampa. Atacar la usa y saltar cambia de forma. Cubrirse resiste el viento.</li>
   </ul>
 </div></section>
 
@@ -216,6 +217,7 @@ const CFG={
   EN_ESPERA:35, EN_RECUPERA:.9, EN_MINIMA:35, QUIEBRE:50,    // espera y ritmo de recarga; mínimo para volver a cubrirse; aturdimiento al romperse
   ESPADAS:12,                                   // espadas repartidas por el mapa
   HP_POR_VIDA:10,                               // vida máxima que ganan todos cada vez que alguien pierde una vida
+  RELIQUIA_MIN:4,                               // combatientes con los que debe empezar la partida para que haya reliquias
   HP_TOPE:200,                                  // la vida máxima nunca pasa de aquí
   HP_POR_ELIMINADO:20,                          // vida máxima adicional para los demás cuando alguien pierde su última vida
   ADREN_HP:20, ADREN_X:2,                       // adrenalina: vida a la que se activa en la última vida; cuánto multiplica daño y guardia
@@ -377,11 +379,10 @@ function leer(dev){
 /* =====================================================================
    4. ESTADO
    ===================================================================== */
-const OP={total:6,vidas:3,nivel:1,arena:0,modo:'normal'};
+const OP={total:6,vidas:3,nivel:1,arena:0,modo:'normal',fantasma:false};
 const MODOS={
   normal:{n:'Normal',d:'El último en pie gana.'},
-  raw:{n:'Raw',d:'Pura esgrima: sin reliquias, mejoras, vida extra ni adrenalina.'},
-  fantasma:{n:'Fantasma',d:'Si te eliminan, sigues molestando como pared, viento o trampa.'},
+  raw:{n:'Raw',d:'Pura esgrima: sin reliquias, mejoras, vida extra, adrenalina ni fantasmas.'},
   practica:{n:'Práctica',d:'Sin bots y sin límite de vidas.'}};
 let humanos=['k1'];
 const G={modo:'menu',demo:true,practica:false,rel:[],anun:[],fen:[],fan:[],tram:[],fantasma:false,raw:false,flash:null,extraHP:0,F:[],armas:[],parts:[],textos:[],proy:[],t:0,intro:0,lento:0,fin:0,arena:ARENAS[0],faltan:0,duelo:null,arenaN:0};
@@ -396,7 +397,7 @@ function crearPJ(i,dev){
     ia:{obj:null,plan:'',pt:0,alt:1,sel:0,salto:0,visto:null,cd:0,nav:0,atq:0},pose:null,buf:Array.from({length:6},()=>({x,y:y-60,px:x,py:y-60}))};
 }
 function iniciar(demo,practica=false){
-  G.demo=demo; G.practica=practica; G.cliente=false; G.red=false; G.arena=ARENAS[OP.arena]; G.F=[]; G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.modo==='fantasma'&&!demo&&!practica; G.raw=OP.modo==='raw'&&!demo&&!practica; G.flash=null; G.extraHP=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null; G.arenaN=OP.arena;
+  G.demo=demo; G.practica=practica; G.cliente=false; G.red=false; G.arena=ARENAS[OP.arena]; G.F=[]; G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&OP.modo!=='raw'&&!demo&&!practica; G.raw=OP.modo==='raw'&&!demo&&!practica; G.flash=null; G.extraHP=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null; G.arenaN=OP.arena;
   const n=demo?6:practica?humanos.length:Math.max(OP.total,humanos.length);
   for(let i=0;i<n;i++)G.F.push(crearPJ(i,demo?null:humanos[i]||null));
   if(practica)for(const f of G.F)f.vidas=Infinity;          // sin límite de vidas ni final
@@ -774,7 +775,7 @@ function morir(v,dir,agua){
   const q=G.F.filter(f=>!f.fuera);
   if(!G.practica&&!G.demo&&q.length===2&&!G.duelo&&G.F.length>2)G.duelo=true;                       // empieza en pasoDuelo
   if(!G.practica&&q.length<=1&&!G.fin){G.fin=1;G.lento=70;}else if(!agua&&!G.demo&&!G.duelo&&((a&&a.dev)||v.dev))G.lento=Math.max(G.lento,12);
-  if(v.fuera&&!G.demo&&!G.raw&&q.length>1){anunciarReliquia();if(q.length>2)aviso('¡VIENE UNA RELIQUIA!');}
+  if(v.fuera&&!G.demo&&!G.raw&&q.length>1&&G.F.length>=CFG.RELIQUIA_MIN){anunciarReliquia();if(q.length>2)aviso('¡VIENE UNA RELIQUIA!');}
   if(v.fuera&&G.fantasma&&q.length>1)crearFantasma(v);
   hudPoner(v); Snd.intens=1-(q.length-1)/Math.max(1,G.F.length-1);
 }
@@ -1722,10 +1723,12 @@ $('#jugar').onclick=$('#revancha').onclick=jugar; $('#otra').onclick=$('#salir')
 $('#bK1').onclick=()=>{Snd.init();unir('k1');}; $('#bK2').onclick=()=>{Snd.init();unir('k2');};
 const alterna=(b,k)=>{Snd.init();Snd.set(k,!Snd[k]);$(b).setAttribute('aria-pressed',Snd[k]);};
 function verModos(v){$('#modos').hidden=!v;$('#bModo').setAttribute('aria-expanded',v);}
-function elegirModo(k){OP.modo=k;$('#bModo').textContent='Escoger modo: '+MODOS[k].n;for(const b of $('#modos').children)b.setAttribute('aria-pressed',b.dataset.modo===k);}
+function verFantasmas(){const b=$('#bFan'),raw=OP.modo==='raw';b.disabled=raw;b.setAttribute('aria-pressed',OP.fantasma&&!raw);}   // en Raw no hay fantasmas
+function elegirModo(k){OP.modo=k;verFantasmas();$('#bModo').textContent='Escoger modo: '+MODOS[k].n;for(const b of $('#modos').children)b.setAttribute('aria-pressed',b.dataset.modo===k);}
 for(const k in MODOS){const b=document.createElement('button'),t=document.createElement('strong');b.className='sec';b.dataset.modo=k;t.textContent=MODOS[k].n;b.append(t,MODOS[k].d);
   b.onclick=()=>{Snd.init();Snd.ui('boton');elegirModo(k);verModos(false);$('#bModo').focus();};$('#modos').append(b);}
 elegirModo(OP.modo); $('#bModo').onclick=()=>{Snd.init();Snd.ui('boton');verModos($('#modos').hidden);};
+$('#bFan').onclick=()=>{OP.fantasma=!OP.fantasma;Snd.init();Snd.ui('boton');verFantasmas();};
 $('#bSon').onclick=()=>alterna('#bSon','on'); $('#bMus').onclick=()=>alterna('#bMus','musica');
 
 addEventListener('keydown',e=>{

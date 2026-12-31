@@ -68,16 +68,17 @@ La simulación corre a 60 pasos por segundo fijos; el dibujo interpola. Los tiem
 **Metas de daño:** 50 velocidad, 120 aguante, 200 alcance, 300 cura, 400 fuerza (15 de daño); después, 50 de vida cada 100. Duran toda la partida.
 
 **Reliquias**
+- Solo en partidas que empiezan con 4 combatientes o más, contando bots (`RELIQUIA_MIN`).
 - Cuando alguien queda eliminado se anuncia una, 6 segundos antes, en un lugar al azar.
 - Curan toda la vida, **sin dar vida extra**, y dan un poder. Se acumulan, duran la vida actual y al morir caen al piso.
 - Poderes: gigante, huracán, meteoro, espadas, rayo, láser, imán, tiempo, caos. Deben hacer voltear a todos.
 - El aspecto evoluciona con la cantidad: aura y gema, halo, alas, columna de luz.
 
 **Modo Raw** (se elige en "Escoger modo")
-- Pura esgrima: todos con 100 de vida toda la partida. Sin vida extra, metas de daño, reliquias, adrenalina ni golpes múltiples; la espada lanzada pega a uno y cae.
+- Pura esgrima: todos con 100 de vida toda la partida. Sin vida extra, metas de daño, reliquias, adrenalina, fantasmas ni golpes múltiples; la espada lanzada pega a uno y cae.
 - Conserva todos los movimientos y ataques, y el último duelo con su HUD y sus apuestas. Se controla con `G.raw`: toda mejora nueva debe respetarlo.
 
-**Modo fantasma** (se elige en "Escoger modo")
+**Fantasmas** (opción del menú, apagada por defecto; no es un modo; bloqueada en Raw)
 - Quien pierde todas sus vidas vuela por el mapa como fantasma, con una forma al azar. También los bots. Atacar usa la forma; saltar cambia a otra.
 - Pared: muro sólido que se mueve 3.5 s; empuja, se puede pisar y sirve para rebotar. Viento: empuja a quien esté enfrente; cubrirse lo resiste. Trampa: picos que quitan 10 y lanzan hacia arriba; 9 s de recarga.
 - Molesta en silencio: sin nombre ni forma a la vista de los demás en línea, no recibe golpes y no suma bajas ni daño.
