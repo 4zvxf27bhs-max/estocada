@@ -596,7 +596,8 @@ function morir(v,dir,agua){
   if(v.muerto||v.fuera)return;
   const a=v.ultT>0?v.ult:null; if(a&&a!==v)a.kills++;
   v.presos=[]; v.bala=v.preso=0; v.cadena=[]; tirarDones(v,agua); v.hp=0; v.vidas--;
-  if(!G.practica&&!G.demo){G.extraHP+=CFG.HP_POR_VIDA;for(const f of G.F)if(f!==v&&vivo(f)&&f.hp>0){f.hp+=CFG.HP_POR_VIDA;hudPoner(f);}masVida();}   // quien murió la recibe al reaparecer v.guardia=false; v.picada=false; v.est='libre'; v.ext=0;
+  if(!G.practica&&!G.demo){G.extraHP+=CFG.HP_POR_VIDA;for(const f of G.F)if(f!==v&&vivo(f)&&f.hp>0){f.hp+=CFG.HP_POR_VIDA;hudPoner(f);}masVida();}   // quien murió la recibe al reaparecer
+  v.guardia=false; v.picada=false; v.est='libre'; v.ext=0;
   if(!agua)soltarArma(v,dir*3,-9); else v.arma=false;
   if(agua){for(let i=0;i<46;i++)part(v.x+rnd(-26,26),CFG.AGUA,rnd(-4,4),rnd(-15,-3),i%3?'#bfe3d6':v.p.c,rnd(3,8),rnd(30,60),1);Snd.fx('agua',v.x);}
   else{for(let i=0;i<4;i++)pintura(v.x,v.y-42,i%2?dir:0,v.p.c,20,1.5);anillo(v.x,v.y-42,v.p.c);Snd.fx('muerte',v.x);}
