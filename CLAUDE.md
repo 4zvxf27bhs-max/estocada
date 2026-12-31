@@ -19,12 +19,14 @@ Responde en español. El código, los comentarios y los textos del juego tambié
 
 1. Ajustes (`CFG`, personajes, arenas) · 2. Audio · 3. Entrada · 4. Estado (`G`, `iniciar`)
 5. Física y combate (`pasoPJ`, `ataque`, `herir`, `morir`, `pasoArmas`) · 5a. Metas de daño · 5b. Reliquias · 5c. Golpes múltiples · 5d. Modo fantasma · 5e. Duelo final
-6. Bots (`pensar`) · 7. Animación (`posar`) · 8. Escenario · 9. Cámara y dibujo vectorial · 9b. Pixel art (`dibujarPx`)
+6. Bots (`pensar`) · 7. Animación (`posar`) · 8. Escenario · 9. Cámara · 9b. Pixel art (`dibujarPx`)
 10. HUD, menús y flujo · 11. Bucle · 12. En línea (`red`)
 
-Hay dos dibujos: el menú usa el vectorial (`G.demo`), la pelea usa el pixel art. Un píxel de arte = 4 unidades del mundo (`PX`).
+Todo se dibuja en pixel art (`dibujarPx`), también las peleas de fondo de los menús (`G.demo`), que van sin letreros ni barras. Un píxel de arte = 4 unidades del mundo (`PX`).
 
 La simulación corre a 60 pasos por segundo fijos; el dibujo interpola. Los tiempos de `CFG` están en cuadros.
+
+De momento hay una sola arena, Ruinas. Si se agrega otra a `ARENAS`, hay que regresar su selector al menú (`OPS.arena`).
 
 ## Reglas actuales
 

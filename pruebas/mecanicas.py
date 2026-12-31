@@ -64,13 +64,13 @@ async def main():
      o.push('carga: soltar '+(()=>{[a,b]=set(1500,-700);K('KeyW',true);K('KeyD',true);K('KeyJ',true);run(80);const e=a.est;K('KeyJ',false);run(2);return e+' -> '+a.est})());
      o.push('lanzada infinita: '+(()=>{[a,b]=set(1300,-700);a.y=0;K('KeyK',true);run(3);tap('KeyJ');let n=0;while(b.hp===100&&n<200){paso();n++}return 'pega a 1300 en '+n+' hp '+b.hp})());
      o.push('soltarla en el aire: '+(()=>{[a,b]=set(1300,-700);K('KeyK',true);run(3);tap('KeyJ');run(24);K('KeyJ',true);run(2);const w=G.armas[0],e=w.est;run(60);return e+' -> '+w.est+' x '+(w.x|0)+' hp b '+b.hp+' est a '+a.est})());
-     o.push('espadas al inicio: '+(()=>{let L=[];for(let k=0;k<20;k++){OP.arena=k%2;iniciar(false);L.push(G.armas.length+(G.armas.every(w=>G.arena.plats.some(p=>p.y===w.y&&w.x>p.x&&w.x<p.x+p.w))?'':'MAL'))}OP.arena=0;iniciar(false);G.armas.length=2;G.F.forEach(f=>f.dev='k1');for(let i=0;i<1100;i++)paso();return L.join(' ')+' | repuestas '+G.armas.length})());
+     o.push('espadas al inicio: '+(()=>{let L=[];for(let k=0;k<20;k++){iniciar(false);L.push(G.armas.length+(G.armas.every(w=>G.arena.plats.some(p=>p.y===w.y&&w.x>p.x&&w.x<p.x+p.w))?'':'MAL'))}OP.arena=0;iniciar(false);G.armas.length=2;G.F.forEach(f=>f.dev='k1');for(let i=0;i<1100;i++)paso();return L.join(' ')+' | repuestas '+G.armas.length})());
      o.push('arriba vs aire: '+arr(0,-110)); o.push('arriba vs guardia media: '+arr(1,-110)); o.push('arriba vs guardia baja: '+arr(2,-110));
      [a,b]=set(0,-440);b.y=-142;b.x=a.x+15;run(10);K('KeyW',true);tap('KeyJ');run(22);o.push('desde el piso a la plataforma: '+b.hp+' (90)');
      [a,b]=set(100);K('KeyW',true);tap('KeyJ');run(20);o.push('arriba a 100 de distancia no pega: '+b.hp);
      [a,b]=set(10);b.y=-190;b.suelo=false;K('ArrowDown',true);tap('Period');run(6);K('KeyW',true);tap('KeyJ');run(20);o.push('picada vs arriba: '+a.hp+','+b.hp);
      return o}''')))
-    await g.evaluate("for(const k in abajo)abajo[k]=false;humanos=['k1'];OP.total=8;OP.arena=1;OP.vidas=1;G.modo='menu';jugar()")
+    await g.evaluate("for(const k in abajo)abajo[k]=false;humanos=['k1'];OP.total=8;OP.vidas=1;G.modo='menu';jugar()")
     await g.wait_for_timeout(600);await g.keyboard.press('Escape');await g.wait_for_timeout(200)
     print(await g.evaluate("G.modo")); await g.keyboard.press('Enter'); print(await g.evaluate("G.modo+' '+calidad"))
     for i in range(500): 
