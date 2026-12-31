@@ -10,6 +10,7 @@ Responde en español. El código, los comentarios y los textos del juego tambié
 - Los números de balance están en `CFG`, al inicio del script. También en `METAS` y `DONES`.
 - Después de tocar combate, movimiento, bots o red, corre las pruebas de `pruebas/`.
 - **El menú se queda como está.** El dueño pidió no cambiar su estilo. Solo se agregan las opciones o líneas de ayuda que hagan falta.
+- Los modos de juego no van sueltos en el menú: se agregan en `MODOS` y aparecen en el botón "Escoger modo", junto a Pelear.
 - El juego es muy rápido: evita mecánicas que obliguen a pensar demasiado. Es mejor exagerado y vistoso que sutil.
 - Al cambiar una mecánica, actualiza también la ayuda del menú y a los bots.
 - Si divides el archivo en módulos, conserva una versión de un solo archivo para compartir.
@@ -17,7 +18,7 @@ Responde en español. El código, los comentarios y los textos del juego tambié
 ## Mapa del código (secciones numeradas en los comentarios)
 
 1. Ajustes (`CFG`, personajes, arenas) · 2. Audio · 3. Entrada · 4. Estado (`G`, `iniciar`)
-5. Física y combate (`pasoPJ`, `ataque`, `herir`, `morir`, `pasoArmas`) · 5a. Metas de daño · 5b. Reliquias · 5c. Golpes múltiples
+5. Física y combate (`pasoPJ`, `ataque`, `herir`, `morir`, `pasoArmas`) · 5a. Metas de daño · 5b. Reliquias · 5c. Golpes múltiples · 5d. Modo fantasma · 5e. Duelo final
 6. Bots (`pensar`) · 7. Animación (`posar`) · 8. Escenario · 9. Cámara y dibujo vectorial · 9b. Pixel art (`dibujarPx`)
 10. HUD, menús y flujo · 11. Bucle · 12. En línea (`red`)
 
@@ -31,6 +32,7 @@ La simulación corre a 60 pasos por segundo fijos; el dibujo interpola. Los tiem
 - 100 HP. La espada quita 10, el puño 5. 3 vidas por defecto. Caer al agua cuesta una vida.
 - Cada vez que alguien pierde una vida, todos ganan 10 de vida máxima, incluido él (no en Práctica).
 - Si esa era su última vida, los demás ganan 20 más (30 en total): `HP_POR_ELIMINADO`.
+- La vida máxima nunca pasa de 200 (`HP_TOPE`). Ya en el tope, esas ganancias solo curan a quien esté herido.
 - Tres alturas de espada (arriba, media, abajo). Dos estocadas a la misma altura chocan y rebotan.
 
 **Movimiento**
@@ -50,6 +52,14 @@ La simulación corre a 60 pasos por segundo fijos; el dibujo interpola. Los tiem
 - Parada perfecta: desarma al atacante. Sin espada, solo sirve la parada perfecta, y roba el arma.
 - La pose es la espada cruzada en diagonal, como el bloqueo del Minecraft viejo.
 
+**Adrenalina** (automática, en todos los modos menos Práctica)
+- En la última vida, al llegar a 20 de vida o menos: todo el daño que haces se duplica y cubrirse gasta la mitad de energía. Dura hasta morir, aunque ganes vida. `ADREN_HP` y `ADREN_X`.
+
+**Último duelo** (automático cuando empiezan 3 o más y quedan 2; no en Práctica)
+- La arena se derrumba hacia el centro (`duelo` en `ARENAS`) y los dos quedan frente a frente. El duelo es solo HUD, arena encogida y apuestas: el dueño pidió que no lleve cámara lenta.
+- HUD tipo juego de peleas: barras grandes arriba. Abajo, los eliminados muestran su apuesta sin nombre y en orden al azar; se pone o se cambia con cubrirse. De momento apostar no da nada.
+- El anfitrión manda las apuestas ya revueltas: los invitados no saben de quién es cada una.
+
 **Espadas:** 12 repartidas al azar; caen más si faltan. Se toman pasando por encima.
 
 **Golpes múltiples (un mismo ataque a 2 o más)**
@@ -62,6 +72,16 @@ La simulación corre a 60 pasos por segundo fijos; el dibujo interpola. Los tiem
 - Curan toda la vida, **sin dar vida extra**, y dan un poder. Se acumulan, duran la vida actual y al morir caen al piso.
 - Poderes: gigante, huracán, meteoro, espadas, rayo, láser, imán, tiempo, caos. Deben hacer voltear a todos.
 - El aspecto evoluciona con la cantidad: aura y gema, halo, alas, columna de luz.
+
+**Modo Raw** (se elige en "Escoger modo")
+- Pura esgrima: todos con 100 de vida toda la partida. Sin vida extra, metas de daño, reliquias, adrenalina ni golpes múltiples; la espada lanzada pega a uno y cae.
+- Conserva todos los movimientos y ataques, y el último duelo con su HUD y sus apuestas. Se controla con `G.raw`: toda mejora nueva debe respetarlo.
+
+**Modo fantasma** (se elige en "Escoger modo")
+- Quien pierde todas sus vidas vuela por el mapa como fantasma, con una forma al azar. También los bots. Atacar usa la forma; saltar cambia a otra.
+- Pared: muro sólido que se mueve 3.5 s; empuja, se puede pisar y sirve para rebotar. Viento: empuja a quien esté enfrente; cubrirse lo resiste. Trampa: picos que quitan 10 y lanzan hacia arriba; 9 s de recarga.
+- Molesta en silencio: sin nombre ni forma a la vista de los demás en línea, no recibe golpes y no suma bajas ni daño.
+- Con humanos vivos en la misma pantalla, la cámara los sigue a ellos y el fantasma no sale del cuadro. Si no, sigue al fantasma.
 
 ## Ideas descartadas (no regresarlas sin preguntar)
 
