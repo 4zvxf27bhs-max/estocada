@@ -81,6 +81,11 @@ De momento hay una sola arena, Ruinas. Si se agrega otra a `ARENAS`, hay que reg
 - Pura esgrima: todos con 100 de vida toda la partida. Sin vida extra, metas de daño, reliquias, adrenalina, fantasmas ni golpes múltiples; la espada lanzada pega a uno y cae.
 - Conserva todos los movimientos y ataques, y el último duelo con su HUD y sus apuestas. Se controla con `G.raw`: toda mejora nueva debe respetarlo.
 
+**Modo Esgrima** (se elige en "Escoger modo")
+- Todo lo de Raw (`G.raw` también es verdadero), más `G.esg`: cada vida aguanta 3 golpes (`ESG_GOLPES`) y cualquier golpe, de espada o puño, quita uno.
+- La guardia se sostiene un segundo menos: unos 2.8 s en vez de 3.8 (`ESG_CUBRIR`). Parar golpes y recargar cuesta lo mismo.
+- La vida se guarda como golpes (3, 2, 1) con los ajustes `RE`; el HUD muestra 3 cuadros.
+
 **Modo Personalizado** (se elige en "Escoger modo"; se ajusta con el botón "Personalizar")
 - Reglas de la partida (`G.reg`): cuándo aparecen reliquias, qué pasa con ellas al morir, cuáles existen, desde cuántos combatientes, espadas en el mapa y último duelo.
 - Ajustes de cada uno de los 8 jugadores, bots incluidos (`f.r`): vidas, vida, daño, empuje, velocidad, salto, aguante, adrenalina, habilidades, ataques, metas y reliquias con las que empieza cada vida. "Aplicar para todos" copia los del jugador elegido.
@@ -88,7 +93,7 @@ De momento hay una sola arena, Ruinas. Si se agrega otra a `ARENAS`, hay que reg
 - Se guarda en el navegador (`PERS_CLAVE`) y viaja a los invitados en versión corta (`corto` y `largo`).
 - En los demás modos todos usan `R0` y `REG0`. Todo ajuste nuevo va en `NUMS`, `SIS` o `REGN`; al cambiar esas listas, sube el número de `PERS_CLAVE`. El código debe leer `f.r` y `G.reg`, no `CFG`, para lo que sea personalizable.
 
-**Fantasmas** (opción del menú, apagada por defecto; no es un modo; bloqueada en Raw)
+**Fantasmas** (opción del menú, apagada por defecto; no es un modo; bloqueada en Raw y Esgrima)
 - Quien pierde todas sus vidas vuela por el mapa como fantasma, con una forma al azar. También los bots. Atacar usa la forma; saltar cambia a otra.
 - Pared: muro sólido que se mueve 3.5 s; empuja, se puede pisar y sirve para rebotar. Viento: empuja a quien esté enfrente; cubrirse lo resiste. Trampa: picos que quitan 10 y lanzan hacia arriba; 9 s de recarga.
 - Molesta en silencio: sin nombre ni forma a la vista de los demás en línea, no recibe golpes y no suma bajas ni daño.
