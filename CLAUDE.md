@@ -1,0 +1,98 @@
+# Estocada
+
+Juego de pelea de plataformas en pixel art para jugar entre amigos: plataformas y caos tipo Smash, esgrima tipo Nidhogg. De 0 a 8 combatientes; los lugares sin humano los llenan bots. Todo está en `index.html` (HTML + CSS + JS), sin dependencias, a 60 fps y con audio procedural (Web Audio).
+
+Responde en español. El código, los comentarios y los textos del juego también van en español.
+
+## Cómo trabajar
+
+- Abrir `index.html` en el navegador basta para jugar. No hay paso de compilación.
+- Los números de balance están en `CFG`, al inicio del script. También en `METAS` y `DONES`.
+- Después de tocar combate, movimiento, bots o red, corre las pruebas de `pruebas/`.
+- **El menú se queda como está.** El dueño pidió no cambiar su estilo. Solo se agregan las opciones o líneas de ayuda que hagan falta.
+- El juego es muy rápido: evita mecánicas que obliguen a pensar demasiado. Es mejor exagerado y vistoso que sutil.
+- Al cambiar una mecánica, actualiza también la ayuda del menú y a los bots.
+- Si divides el archivo en módulos, conserva una versión de un solo archivo para compartir.
+
+## Mapa del código (secciones numeradas en los comentarios)
+
+1. Ajustes (`CFG`, personajes, arenas) · 2. Audio · 3. Entrada · 4. Estado (`G`, `iniciar`)
+5. Física y combate (`pasoPJ`, `ataque`, `herir`, `morir`, `pasoArmas`) · 5a. Metas de daño · 5b. Reliquias · 5c. Golpes múltiples
+6. Bots (`pensar`) · 7. Animación (`posar`) · 8. Escenario · 9. Cámara y dibujo vectorial · 9b. Pixel art (`dibujarPx`)
+10. HUD, menús y flujo · 11. Bucle · 12. En línea (`red`)
+
+Hay dos dibujos: el menú usa el vectorial (`G.demo`), la pelea usa el pixel art. Un píxel de arte = 4 unidades del mundo (`PX`).
+
+La simulación corre a 60 pasos por segundo fijos; el dibujo interpola. Los tiempos de `CFG` están en cuadros.
+
+## Reglas actuales
+
+**Básico**
+- 100 HP. La espada quita 10, el puño 5. 3 vidas por defecto. Caer al agua cuesta una vida.
+- Cada vez que alguien pierde una vida, todos ganan 10 de vida máxima, incluido él (no en Práctica).
+- Tres alturas de espada (arriba, media, abajo). Dos estocadas a la misma altura chocan y rebotan.
+
+**Movimiento**
+- Correr, doble salto, salto contra la pared, rodar (abajo + saltar), bajar de plataformas finas.
+- Impulso: doble toque o su tecla; una vez en el aire. Se encadena con salto y ataque. Un golpe acertado se cancela con salto o impulso.
+
+**Ataques**
+- Arriba + atacar sin avanzar, o en el aire: golpe hacia arriba.
+- Abajo + atacar en el aire: picada acelerada. Mantener saltar atraviesa plataformas finas.
+- Abajo + atacar en el piso: golpe largo y lento, a propósito muy exagerado.
+- Arriba + avanzar + mantener atacar: carga de bayoneta sin límite de tiempo; se puede saltar sin cortarla.
+- Cubrirse + atacar: lanza la espada en línea recta sin límite. Repetirlo la hace caer.
+
+**Cubrirse**
+- Para cualquier golpe de frente, sin importar la altura. La espalda queda descubierta. La guardia gira hacia donde te mueves.
+- Gasta energía; si se acaba por un golpe, la guardia se rompe y quedas aturdido.
+- Parada perfecta: desarma al atacante. Sin espada, solo sirve la parada perfecta, y roba el arma.
+- La pose es la espada cruzada en diagonal, como el bloqueo del Minecraft viejo.
+
+**Espadas:** 12 repartidas al azar; caen más si faltan. Se toman pasando por encima.
+
+**Golpes múltiples (un mismo ataque a 2 o más)**
+- Lanzada: brocheta (atraviesa, persigue y regresa). Picada: terremoto. Agachado: boliche. Carga: tren, que arrastra y explota.
+
+**Metas de daño:** 50 velocidad, 120 aguante, 200 alcance, 300 cura, 400 fuerza (15 de daño); después, 50 de vida cada 100. Duran toda la partida.
+
+**Reliquias**
+- Cuando alguien queda eliminado se anuncia una, 6 segundos antes, en un lugar al azar.
+- Curan toda la vida, **sin dar vida extra**, y dan un poder. Se acumulan, duran la vida actual y al morir caen al piso.
+- Poderes: gigante, huracán, meteoro, espadas, rayo, láser, imán, tiempo, caos. Deben hacer voltear a todos.
+- El aspecto evoluciona con la cantidad: aura y gema, halo, alas, columna de luz.
+
+## Ideas descartadas (no regresarlas sin preguntar)
+
+- Tener que cubrirse a la misma altura del golpe.
+- Desarmar al rival cambiando de altura.
+- Lastimarse por correr contra una espada quieta.
+- Vida extra por reliquia.
+
+## En línea
+
+- Usa la capacidad `room` de los artefactos de Claude (`claude.use('room')`). **Solo funciona dentro de claude.ai**; al abrir el archivo suelto, la sección se oculta.
+- Página: https://claude.ai/artifact/APczRAtTong9VwqooL7XYn. Declara las capacidades `room: {}` y `ui: {claims: "all"}`; consérvalas al actualizarla. Actualiza esa misma página, no crees otra.
+- Para jugar juntos, los amigos necesitan cuenta de Claude e invitación por correo. Con el enlace público no entran a la sala.
+- El anfitrión calcula la pelea y manda el estado 30 veces por segundo. Los invitados mandan botones y predicen solo a su personaje.
+- Límite de 4 KB por mensaje: `empaquetar` recorta efectos y espadas fantasma si hace falta.
+- En el invitado (`G.cliente`) no se deciden golpes, muertes ni poderes. Todo efecto nuevo debe calcularse en el anfitrión y viajar en el estado o como evento (`ev` / `efecto`).
+- Falta probarlo con personas y cuentas reales. Hasta ahora solo se ha simulado.
+- Para vender el juego habría que cambiar esto por un servidor propio.
+
+## Pruebas
+
+Necesitan Python, Google Chrome y `pip install playwright`. Se corren una por una, por ejemplo `python pruebas/mecanicas.py`.
+
+- `mecanicas.py`: combate y movimiento; entre paréntesis sale el valor esperado.
+- `reliquias.py`: poderes, golpes múltiples y duración de partidas con bots.
+- `en_linea.py`: tres jugadores con una sala simulada (`sala_simulada.js`).
+- `controles.py`, `combatientes.py`, `practica.py`, `fps.py`.
+
+Imprimen resultados para revisarlos; no marcan aprobado o reprobado. Una línea `ERR` es un error de JavaScript. Las capturas quedan en `pruebas/capturas/`.
+
+## Pendientes
+
+- Las partidas de 8 bots con 3 vidas duran entre 2 y 8 minutos. La vida que ganan todos es lo que más las alarga. Idea sin decidir: que el daño también suba.
+- Modos de juego propuestos, sin decidir: Jefe (uno con 4 reliquias contra todos), equipos, rey de la reliquia, conquista, boliche, ruleta, traidor.
+- Plan de venta platicado: itch.io primero, después portales web y al final Steam.
