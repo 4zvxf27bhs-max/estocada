@@ -137,6 +137,8 @@ Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODO
 - Hay dos conexiones con la misma interfaz (`peers`, `onPeers`, `presence`); el resto del juego no distingue cuál usa:
   - **Dentro de claude.ai:** la capacidad `room` de los artefactos (`claude.use('room')`).
   - **En cualquier otra página web (Vercel):** sala directa (`salaDirecta`), sin cuentas. Quien crea la sala comparte un enlace que termina en `#sala-código`. Las computadoras se conectan entre sí por WebRTC; PeerJS (cargado de jsDelivr con versión y huella fijas, solo al crear o entrar) las presenta con su servidor público gratuito.
+- En una sala, pausa y fin muestran "Continuar en sala" grande (también es Enter) y "Salir de la sala" en pequeño (`botonesSala`). El anfitrión tiene además "Terminar la pelea" y "Revancha".
+- Cuando alguien sale o el anfitrión cierra, todos ven un aviso (`toast`). El anfitrión lo reparte en la clave `m`.
 - Al abrir el archivo suelto (`file://`), la sección se oculta.
 - En la sala directa, el estado (`s`) y los botones (`i`) van por un canal rápido que puede perder mensajes; lo demás, por uno seguro. Algunas redes (escuelas, datos móviles) pueden bloquearla; para asegurarlas haría falta un servidor TURN propio.
 - Vercel publica solo cada push a `main` de GitHub. La página de claude.ai se actualiza aparte.
