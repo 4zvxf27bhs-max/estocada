@@ -1,6 +1,6 @@
 # Estocada
 
-Juego de pelea de plataformas en pixel art para jugar entre amigos: plataformas y caos tipo Smash, esgrima tipo Nidhogg. De 1 a 4 combatientes, u 8 en Caos y Personalizado (`cupo`); los lugares sin humano los llenan bots. Todo está en `index.html` (HTML + CSS + JS), sin dependencias, a 60 fps y con audio procedural (Web Audio).
+Juego de pelea de plataformas en pixel art para jugar entre amigos: plataformas y caos tipo Smash, esgrima tipo Nidhogg. De 1 a 5 combatientes (4 al abrir), u 8 en Caos y Personalizado (`cupo`); los lugares sin humano los llenan bots. Todo está en `index.html` (HTML + CSS + JS), sin dependencias, a 60 fps y con audio procedural (Web Audio).
 
 Responde en español. El código, los comentarios y los textos del juego también van en español.
 
@@ -53,7 +53,7 @@ De momento hay una sola arena, Ruinas. Si se agrega otra a `ARENAS`, hay que reg
 - Arriba + atacar sin avanzar, o en el aire: golpe hacia arriba.
 - Abajo + atacar en el aire: picada acelerada. Mantener saltar atraviesa plataformas finas.
 - Abajo + atacar en el piso: golpe largo y lento, a propósito muy exagerado.
-- Arriba + avanzar + mantener atacar: carga de bayoneta sin límite de tiempo; se puede saltar sin cortarla.
+- Arriba + avanzar + mantener atacar: carga de bayoneta, 15 % más rápida que antes (`CARGA_VEL`) y sin límite de tiempo; se puede saltar sin cortarla.
 - Cubrirse + atacar: lanza la espada en línea recta sin límite. Repetirlo la hace caer.
 
 **Cubrirse**
@@ -70,7 +70,7 @@ De momento hay una sola arena, Ruinas. Si se agrega otra a `ARENAS`, hay que reg
 - HUD tipo juego de peleas: barras grandes arriba. Abajo, los eliminados muestran su apuesta sin nombre y en orden al azar; se pone o se cambia con cubrirse. De momento apostar no da nada.
 - El anfitrión manda las apuestas ya revueltas: los invitados no saben de quién es cada una.
 
-**Espadas:** 12 repartidas al azar; caen más si faltan. Se toman pasando por encima.
+**Espadas:** siempre 3 en el piso (`ESPADAS`), ni más ni menos. Si falta una, cae otra en menos de un segundo; si sobra, desaparece la más lejana a todos, nunca la recién caída. Se toman pasando por encima.
 
 **Golpes múltiples (un mismo ataque a 2 o más)**
 - Lanzada: brocheta (atraviesa, persigue y regresa). Picada: terremoto. Agachado: boliche. Carga: tren, que arrastra y explota.
@@ -84,6 +84,15 @@ De momento hay una sola arena, Ruinas. Si se agrega otra a `ARENAS`, hay que reg
 - Poderes: gigante, huracán, meteoro, espadas, rayo, láser, imán, tiempo, caos, espadón. Deben hacer voltear a todos.
 - Espadón (`tajo`): da una espada enorme que siempre vuelve a la mano. En vez de estocadas da espadazos que barren todo el frente a cualquier altura (+5 de daño); agachado, gira y pega a los dos lados. Cubrirse de frente lo para, y un ataque simultáneo lo choca.
 - El aspecto evoluciona con la cantidad: aura y gema, halo, alas, columna de luz.
+
+**Modo Juggernaut** (`jugger`, `G.jug` = su índice, o -1)
+- Uno al azar, humano o bot, aparece con reliquias al azar (nuevas en cada vida) y más golpes por vida, según cuántos lo enfrenten: `JUG_GOLPES` y `JUG_RELIQUIAS`. No tiene adrenalina ni toma reliquias del piso. Los cazadores usan `RN`.
+- Los cazadores son un equipo: no se lastiman entre sí y ganan juntos si lo eliminan. Todo ataque o efecto nuevo debe elegir víctimas con `rival(o,a)`.
+- Con bots, el juggernaut gana cerca de la mitad de las partidas (algo más con 2 combatientes).
+
+**Modo Al agua** (`agua`, `G.empuje`, ajustes `RA`)
+- Los golpes no matan: solo el agua quita vidas. Cada golpe empuja más que el anterior (`AGUA_*`): el primero unos 450 de distancia y el quinto cruza el mapa.
+- La vida baja de 5 a 0 y solo mide el empuje; una reliquia la regresa a 5.
 
 Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODOS`). El código sigue; para regresarlos, quita `oculto` y agrega su línea de ayuda.
 
@@ -104,7 +113,7 @@ Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODO
 - Se guarda en el navegador (`PERS_CLAVE`) y viaja a los invitados en versión corta (`corto` y `largo`).
 - Caos usa `R0` y `REG0`; Normal usa `RN` y Esgrima `RE` y `REGE`. Todo ajuste nuevo va en `NUMS`, `SIS` o `REGN`; al cambiar esas listas, sube el número de `PERS_CLAVE`. El código debe leer `f.r` y `G.reg`, no `CFG`, para lo que sea personalizable.
 
-**Fantasmas** (opción del menú, apagada por defecto; no es un modo; bloqueada en Raw y Esgrima)
+**Fantasmas** (opción del menú, encendida por defecto; no es un modo; bloqueada en Raw y Esgrima)
 - Quien pierde todas sus vidas vuela por el mapa como fantasma, con una forma al azar. También los bots. Atacar usa la forma; saltar cambia a otra.
 - Pared: muro sólido que se mueve 3.5 s; empuja, se puede pisar y sirve para rebotar. Viento: empuja a quien esté enfrente; cubrirse lo resiste. Trampa: picos que quitan 10 y lanzan hacia arriba; 9 s de recarga.
 - Molesta en silencio: sin nombre ni forma a la vista de los demás en línea, no recibe golpes y no suma bajas ni daño.
@@ -147,5 +156,5 @@ Imprimen resultados para revisarlos; no marcan aprobado o reprobado. Una línea 
 ## Pendientes
 
 - Las partidas de 8 bots con 3 vidas duran entre 2 y 8 minutos. La vida que ganan todos es lo que más las alarga. Idea sin decidir: que el daño también suba.
-- Modos de juego propuestos, sin decidir: Jefe (uno con 4 reliquias contra todos), equipos, rey de la reliquia, conquista, boliche, ruleta, traidor.
+- Modos de juego propuestos, sin decidir: equipos, rey de la reliquia, conquista, boliche, ruleta, traidor.
 - Plan de venta platicado: itch.io primero, después portales web y al final Steam.

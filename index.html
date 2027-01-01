@@ -191,7 +191,7 @@ h2{font:clamp(38px,6vw,72px)/1 var(--display)}
     <li><b>Cubrirse</b> para todo golpe de frente, pero gasta energía. Cuida tu espalda.</li>
     <li><b>Cubrirse justo a tiempo</b> desarma al atacante.</li>
     <li><b>Cubrirse + atacar</b> lanza la espada en línea recta. Repítelo y cae.</li>
-    <li><b>Sin espada</b> pegas con el puño. Pasa sobre una clavada y la tomas.</li>
+    <li><b>Sin espada</b> pegas con el puño. Pasa sobre una clavada y la tomas. Siempre hay 3 en el mapa.</li>
     <li><b>Impulso:</b> toca dos veces hacia un lado o usa su tecla. También sirve en el aire.</li>
     <li><b>Saltar otra vez en el aire</b> hace el doble salto. Contra una pared, rebotas.</li>
     <li><b>Abajo + saltar</b> rueda, o baja de una plataforma fina.</li>
@@ -206,6 +206,8 @@ h2{font:clamp(38px,6vw,72px)/1 var(--display)}
     <li><b>Golpes múltiples</b> (en Caos): lanzar, picar, pegar agachado o cargar contra 2 o más a la vez desata algo especial.</li>
     <li><b>Último duelo:</b> al quedar dos, la arena se encoge. Si ya te eliminaron, cubrirse pone tu apuesta o la cambia. Es anónima.</li>
     <li><b>Reliquias</b> (con 4 combatientes o más): curan toda tu vida y dan un poder. Se acumulan, pero solo duran una vida.</li>
+    <li><b>Modo Juggernaut:</b> uno, al azar, aparece con reliquias y más vida según cuántos lo enfrenten; cambian cada vez que reaparece. Los demás no se lastiman entre sí y ganan juntos si lo eliminan.</li>
+    <li><b>Modo Al agua:</b> solo el agua quita vidas. Cada golpe empuja más que el anterior; con 5 encima, sales volando.</li>
     <li><b>Modo Personalizado:</b> tú decides las reglas y los ajustes de cada jugador. Se guardan en este navegador.</li>
     <li><b>Metas de daño</b> (en Caos): a los 50, 120, 200, 300 y 400 ganas una mejora para toda la partida.</li>
     <li><b>Fantasmas</b> (opción): si te eliminan, vuelas y molestas como pared, viento o trampa. Atacar la usa y saltar cambia de forma. Cubrirse resiste el viento.</li>
@@ -242,22 +244,24 @@ const CFG={
   ATURDIDO:15, INVUL_GOLPE:26, INVUL_REAPARECER:90, REAPARECER:75,
   ELEVA:12.5,                                   // qué tan alto manda el golpe hacia arriba
   PICADA_INI:13, PICADA_ACEL:1.9, PICADA_MAX:34, // la picada gana velocidad mientras cae
-  CARGA_VEL:14, CARGA_ACEL:1,                    // bayoneta: dura mientras la mantengas
+  CARGA_VEL:16.1, CARGA_ACEL:1,                    // bayoneta: dura mientras la mantengas
   IMPULSO:17, IMPULSO_T:9, IMPULSO_ESPERA:22, IMPULSO_SALTO:13.5, DOBLE_TOQUE:13, // impulso: velocidad, cuadros, pausa, velocidad al saltar de él, ventana del doble toque
   // Energía para cubrirse (0 a 100)
   EN_LEVANTAR:8, EN_SOSTENER:.4, EN_GOLPE:25, EN_CARGA:40,   // lo que gasta: subir la guardia, cada cuadro, parar un golpe, parar una carga
   EN_ESPERA:35, EN_RECUPERA:.9, EN_MINIMA:35, QUIEBRE:50,    // espera y ritmo de recarga; mínimo para volver a cubrirse; aturdimiento al romperse
-  ESPADAS:12,                                   // espadas repartidas por el mapa
+  ESPADAS:3, ESPADA_T:40,                       // espadas en el piso: siempre estas, ni más ni menos; cuadros que tarda en caer la que falta
   HP_POR_VIDA:10,                               // vida máxima que ganan todos cada vez que alguien pierde una vida
   ESPADON_LARGO:150, ESPADON_EXTRA:5, ESPADON_VUELVE:50, // reliquia ESPADÓN: alcance del tajo, daño adicional, cuadros para recuperar la espada
   RELIQUIA_MIN:4,                               // combatientes con los que debe empezar la partida para que haya reliquias
   HP_TOPE:200,                                  // la vida máxima nunca pasa de aquí
   HP_POR_ELIMINADO:20,                          // vida máxima adicional para los demás cuando alguien pierde su última vida
   GOLPES:3, GOLPES_TOPE:6, GOLPES_ELIM:1,       // Normal y Esgrima: golpes que aguanta cada vida. Solo Normal: máximo y lo que ganan los demás con cada eliminado
-  MAX_COMBATIENTES:4,                           // en Caos y Personalizado caben 8
+  MAX_COMBATIENTES:5,                           // en Caos y Personalizado caben 8; en los demás modos, estos
+  JUG_GOLPES:[3,4,8,10], JUG_RELIQUIAS:[1,2,3,4],   // Juggernaut contra 1, 2, 3 y 4 cazadores: golpes que aguanta cada vida y reliquias con las que aparece
+  AGUA_GOLPES:5, AGUA_EMPUJE:2.8, AGUA_EXTRA:1, AGUA_ATURDIDO:6,   // Al agua: golpes hasta el empuje máximo, cuánto multiplica el retroceso, cuánto más por golpe recibido y cuadros de vuelo por golpe
   ESG_CUBRIR:60,                                // modo Esgrima: cuadros menos que se puede sostener la guardia
   ADREN_HP:20, ADREN_X:2,                       // adrenalina: vida a la que se activa en la última vida; cuánto multiplica daño y guardia
-  DUELO_ESPADAS:4,                              // duelo final: espadas en el piso
+  DUELO_ESPADAS:3,                              // duelo final: espadas en el piso
   // Modo fantasma: cuadros que dura cada forma y cuadros de recarga
   FAN_VEL:14, FAN_PARED_VEL:6, FAN_PARED_T:210, FAN_PARED_CD:270, FAN_VIENTO_T:100, FAN_VIENTO_CD:270,
   FAN_TRAMPA_T:1200, FAN_TRAMPA_CD:540, FAN_ARMAR:45, FAN_DANO:10,
@@ -413,10 +417,12 @@ function leer(dev){
 /* =====================================================================
    4. ESTADO
    ===================================================================== */
-const OP={total:6,vidas:3,nivel:1,arena:0,modo:'normal',fantasma:false};
+const OP={total:4,vidas:3,nivel:1,arena:0,modo:'normal',fantasma:true};
 const MODOS={ // oculto: el modo sigue en el código, pero no sale en el menú
   normal:{n:'Normal',d:'Cada vida aguanta 3 golpes. Hay reliquias, y con cada eliminado los demás ganan un golpe.'},
   caos:{n:'Caos',d:'Hasta 8. Mucha vida, metas de daño, reliquias y golpes múltiples.'},
+  jugger:{n:'Juggernaut',d:'Uno, al azar, aparece con reliquias y más vida. Los demás van juntos contra él.'},
+  agua:{n:'Al agua',d:'Cada golpe empuja muchísimo y cada vez más. Los golpes no matan: solo el agua.'},
   raw:{oculto:true,n:'Raw',d:'Pura esgrima: sin reliquias, mejoras, vida extra, adrenalina ni fantasmas.'},
   esgrima:{oculto:true,n:'Esgrima',d:'Como Raw, pero cada vida aguanta solo 3 golpes, te cubres un segundo menos y no hay espadas tiradas.'},
   personal:{n:'Personalizado',d:'Tú pones las reglas: vida, daño, ataques y reliquias de cada jugador.'},
@@ -446,6 +452,9 @@ const nuevoR=()=>({...Object.fromEntries(NUMS.map(q=>[q[0],q[5]])),...Object.fro
 const nuevaReg=()=>({...Object.fromEntries(REGN.map(q=>[q[0],q[3]])),...Object.fromEntries(REGK.map(q=>[q[0],q[5]])),dones:TODAS.slice()});
 const R0=nuevoR(),REG0=nuevaReg(),nuevoPers=()=>({reg:nuevaReg(),pj:PJS.map(nuevoR)});
 const RN={...R0,hp:CFG.GOLPES,tope:CFG.GOLPES_TOPE,hpVida:0,hpElim:CFG.GOLPES_ELIM,adrenHP:2,multi:false,m0:false,m1:false,m2:false,m3:false,m4:false};   // Normal: sin golpes múltiples ni metas
+const RA={...RN,hp:CFG.AGUA_GOLPES,tope:CFG.AGUA_GOLPES,hpElim:0};   // Al agua: la vida mide cuánto falta para que salgas volando de verdad
+const rivalesJug=n=>clamp(n-1,1,CFG.JUG_GOLPES.length),RJ=n=>({...RN,hp:CFG.JUG_GOLPES[rivalesJug(n)-1],tope:CFG.JUG_GOLPES[rivalesJug(n)-1],hpElim:0,adren:false,toma:false});   // el juggernaut; sus cazadores usan RN
+let jugFijo=-1;                                     // en línea, el anfitrión dice quién es
 const RE={...R0,hp:CFG.GOLPES,tope:CFG.GOLPES},REGE={...REG0,espadas:0},esRaw=()=>OP.modo==='raw'||OP.modo==='esgrima';   // Esgrima: la vida son golpes, y todo golpe quita uno; sin espadas repartidas
 // Versión corta en puros números: se guarda en el navegador y viaja a los invitados
 const bits=(L,si)=>L.reduce((s,k,i)=>s+(si(k)?2**i:0),0),deBits=(L,n)=>L.filter((k,i)=>Math.floor(n/2**i)%2===1);
@@ -458,13 +467,14 @@ function largo(c){ // si algo falta o viene raro, queda el valor normal
     const s=a[NUMS.length],n=a[NUMS.length+1];if(Number.isFinite(s))LSIS.forEach((k,j)=>r[k]=Math.floor(s/2**j)%2===1);if(Number.isFinite(n))r.ini=deBits(TODAS,n);});
   return P;
 }
-const PERS_CLAVE='estocada-personal-1';              // si cambian las listas de arriba, sube el número: lo guardado antes ya no sirve
-let PERS=nuevoPers(); try{const j=localStorage.getItem(PERS_CLAVE);if(j)PERS=largo(JSON.parse(j));}catch(e){}
-const G={modo:'menu',demo:true,practica:false,rel:[],anun:[],fen:[],fan:[],tram:[],fantasma:false,raw:false,esg:false,golpes:false,reg:REG0,flash:null,perd:0,elim:0,F:[],armas:[],parts:[],textos:[],proy:[],t:0,intro:0,lento:0,fin:0,arena:ARENAS[0],faltan:0,duelo:null,arenaN:0};
+const PERS_CLAVE='estocada-personal-2';              // si cambian las listas de arriba, sube el número: lo guardado antes ya no sirve
+let PERS=nuevoPers(); try{let j=localStorage.getItem(PERS_CLAVE);if(j)PERS=largo(JSON.parse(j));else if(j=localStorage.getItem('estocada-personal-1')){PERS=largo(JSON.parse(j));if(PERS.reg.espadas===12)PERS.reg.espadas=CFG.ESPADAS;}   // la versión 1 traía 12 espadas de fábrica
+}catch(e){}
+const G={modo:'menu',demo:true,practica:false,rel:[],anun:[],fen:[],fan:[],tram:[],fantasma:false,raw:false,esg:false,golpes:false,jug:-1,empuje:false,reg:REG0,flash:null,perd:0,elim:0,F:[],armas:[],parts:[],textos:[],proy:[],t:0,intro:0,lento:0,fin:0,arena:ARENAS[0],faltan:0,duelo:null,arenaN:0};
 const cam={x:0,y:-120,z:.7,px:0,py:-120,pz:.7,sh:0};
 
 function crearPJ(i,dev){
-  const [x,y]=G.arena.sp[i],p=PJS[i],r=G.pers?G.pers.pj[i]:G.esg?RE:G.golpes?RN:R0;
+  const [x,y]=G.arena.sp[i],p=PJS[i],r=G.pers?G.pers.pj[i]:G.esg?RE:i===G.jug?RJ(G.nJug):G.empuje?RA:G.golpes?RN:R0;
   return {i,dev,r,nom:dev?dev[0]==='n'?nickDe(dev):'J'+(humanos.indexOf(dev)+1):p.n,p,x,y,px:x,py:y,vx:0,vy:0,cara:x>0?-1:1,hp:r.hp,vidas:r.vidas||OP.vidas,
     est:'libre',t:0,alt:1,altT:99,by:ALTURAS[1],ext:0,arma:r.espada,suelo:true,plat:null,coyote:0,saltos:1,pared:0,
     bSalto:0,bAtq:0,bLanz:0,guardia:false,gT:0,inv:0,stop:0,aturd:0,picada:false,dones:[],cdDon:0,cadena:[],rebote:0,presos:[],presoT:0,preso:0,bala:0,balaDe:null,multi:0,pulso:false,lento:false,meta:0,bDash:0,cdDash:0,dashA:1,tapD:0,tapT:-99,dashN:0,lanzT:0,adr:false,reArma:0,sube:false,baja:false,ang:0,es:100,esT:0,agot:false,queb:0,golpeados:[],replica:0,
@@ -472,8 +482,9 @@ function crearPJ(i,dev){
     ia:{obj:null,plan:'',pt:0,alt:1,sel:0,salto:0,visto:null,cd:0,nav:0,atq:0},pose:null,buf:Array.from({length:6},()=>({x,y:y-60,px:x,py:y-60}))};
 }
 function iniciar(demo,practica=false){
-  G.pers=OP.modo==='personal'&&!demo?PERS:null; G.reg=G.pers?PERS.reg:REG0; G.demo=demo; G.practica=practica; G.cliente=false; G.red=false; G.arena=ARENAS[OP.arena]; G.F=[]; G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&!esRaw()&&!demo&&!practica; G.raw=esRaw()&&!demo&&!practica; G.esg=G.raw&&OP.modo==='esgrima'; if(G.esg)G.reg=REGE; G.golpes=G.esg||OP.modo==='normal'&&!demo&&!practica; G.flash=null; G.perd=G.elim=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null; G.arenaN=OP.arena;
+  G.pers=OP.modo==='personal'&&!demo?PERS:null; G.reg=G.pers?PERS.reg:REG0; G.demo=demo; G.practica=practica; G.cliente=false; G.red=false; G.arena=ARENAS[OP.arena]; G.F=[]; G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&!esRaw()&&!demo&&!practica; G.raw=esRaw()&&!demo&&!practica; G.esg=G.raw&&OP.modo==='esgrima'; if(G.esg)G.reg=REGE; G.empuje=OP.modo==='agua'&&!demo&&!practica; G.golpes=G.esg||G.empuje||(OP.modo==='normal'||OP.modo==='jugger')&&!demo&&!practica; G.flash=null; G.perd=G.elim=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null; G.arenaN=OP.arena;
   const n=demo?6:practica?humanos.length:cuantos();
+  G.nJug=n; G.jug=OP.modo==='jugger'&&!demo&&!practica?jugFijo>=0?jugFijo:R()*n|0:-1;
   for(let i=0;i<n;i++)G.F.push(crearPJ(i,demo?null:humanos[i]||null));
   for(const f of G.F)donesIni(f);
   if(practica)for(const f of G.F)f.vidas=Infinity;          // sin límite de vidas ni final
@@ -486,6 +497,7 @@ function iniciar(demo,practica=false){
    5. FÍSICA Y COMBATE
    ===================================================================== */
 const vivo=f=>!f.muerto&&!f.fuera;
+const rival=(o,a)=>o!==a&&vivo(o)&&!(G.jug>=0&&a&&o.i!==G.jug&&a.i!==G.jug);   // a quién puedes pegarle: en Juggernaut, los cazadores son un equipo
 const adren=f=>f.adr&&vivo(f);                   // adrenalina: se enciende en herir y dura hasta morir, aunque ganes vida
 const mj=(f,n)=>f.meta>n&&f.r['m'+n];             // ya ganó esa meta y la tiene permitida
 const conArma=f=>f.r.espada||f.dones.includes('espadon');
@@ -574,7 +586,8 @@ function darDon(f,k){
   destello(D.c); G.lento=Math.max(G.lento,26); anillo(f.x,f.y-42,D.c); anillo(f.x,f.y-42,'#ffe14a'); temblor(16); Snd.fx('don',f.x);
   for(let i=0;i<34;i++)part(f.x+rnd(-24,24),f.y-rnd(0,90),rnd(-6,6),rnd(-13,-3),i%3?D.c:'#fffdf0',rnd(5,10),rnd(25,55),1);
 }
-function donesIni(f){for(const k of f.r.ini)if(!tiene(f,k))f.dones.push(k);if(conArma(f))f.arma=true;}   // con las que empieza cada vida
+function donesIni(f){if(f.i===G.jug){const L=G.reg.dones.slice();f.r.ini=[];for(let n=CFG.JUG_RELIQUIAS[rivalesJug(G.nJug)-1];n--&&L.length;)f.r.ini.push(L.splice(R()*L.length|0,1)[0]);}   // reliquias nuevas en cada vida
+  for(const k of f.r.ini)if(!tiene(f,k))f.dones.push(k);if(conArma(f))f.arma=true;}   // con las que empieza cada vida
 function tirarDones(f,agua){ // las propias nunca caen; las demás, según las reglas
   if(G.reg.muere===2&&f.vidas>1)return; const hay=f.dones.length,L=G.reg.muere===1?[]:f.dones.filter(k=>!f.r.ini.includes(k)); f.dones=[]; if(hay)hudDones(f); if(L.length){L.forEach((k,i)=>soltarReliquia(f.x,f.y,agua,k,(i-(L.length-1)/2)*4+rnd(-1,1)));} }
 function pasoReliquias(){
@@ -594,7 +607,7 @@ function efectoGolpe(a,v,x,y,dir){
   if(tiene(a,'huracan')){v.vx=dir*Math.max(36,Math.abs(v.vx)*3.5);v.vy=Math.min(v.vy,-13);v.aturd=Math.max(v.aturd,34);temblor(12);Snd.fx('viento',x);for(let i=0;i<14;i++)part(x,y+rnd(-26,26),dir*rnd(10,26),rnd(-5,1),i%2?DONES.huracan.c:'#fffdf0',rnd(4,8),rnd(14,30),0,2);}
   if(tiene(a,'meteoro'))estallar(a,x,y,235,v);
   if(tiene(a,'rayo')){
-    let de=[x,y]; const L=G.F.filter(o=>o!==a&&o!==v&&vivo(o)&&!o.inv&&Math.hypot(o.x-x,o.y-y)<1500).sort((p,q)=>Math.hypot(p.x-x,p.y-y)-Math.hypot(q.x-x,q.y-y)).slice(0,5);
+    let de=[x,y]; const L=G.F.filter(o=>o!==v&&rival(o,a)&&!o.inv&&Math.hypot(o.x-x,o.y-y)<1500).sort((p,q)=>Math.hypot(p.x-x,p.y-y)-Math.hypot(q.x-x,q.y-y)).slice(0,5);
     rayo(x,y-430,x,y); Snd.fx('trueno',x);temblor(9);
     for(const o of L){rayo(de[0],de[1],o.x,o.y-42);de=[o.x,o.y-42];herir(o,a,10,sg(o.x-x),o.x,o.y-42);}
   }
@@ -603,7 +616,7 @@ function efectoGolpe(a,v,x,y,dir){
 function estallar(a,x,y,R0,v){
   anillo(x,y,DONES.meteoro.c);anillo(x,y,'#ffe14a');anillo(x,y-30,'#ff8b1f');temblor(16);Snd.fx('boom',x);if(v){v.vx*=1.5;v.vy=Math.min(v.vy,-14);}
   for(let i=0;i<40;i++)part(x,y,rnd(-19,19),rnd(-18,8),['#ff4a2b','#ffe14a','#fffdf0','#ff8b1f'][i%4],rnd(6,14),rnd(16,42),0);
-  const ya=enCadena;enCadena=true;for(const o of G.F)if(o!==a&&o!==v&&vivo(o)&&!o.inv&&Math.hypot(o.x-x,o.y-40-y)<R0){herir(o,a,10,sg(o.x-x),o.x,o.y-42);o.vy=Math.min(o.vy,-11);}enCadena=ya;
+  const ya=enCadena;enCadena=true;for(const o of G.F)if(o!==v&&rival(o,a)&&!o.inv&&Math.hypot(o.x-x,o.y-40-y)<R0){herir(o,a,10,sg(o.x-x),o.x,o.y-42);o.vy=Math.min(o.vy,-11);}enCadena=ya;
 }
 /* Tornados (k 0) y meteoros (k 1) */
 function pasoFen(){
@@ -612,16 +625,16 @@ function pasoFen(){
     if(q.k===2){
       q.x+=q.vx; const p=sueloBajo(q.x,q.y-20); if(!p||p.y>q.y+60){q.t=0;continue;} q.y=p.y;
       if(q.t%2===0)for(let i=0;i<3;i++)part(q.x,q.y-2,rnd(-3,3),rnd(-13,-4),i?'#e6dcbf':'#ff8b1f',rnd(6,11),rnd(16,32),0);
-      for(const o of G.F)if(o!==q.de&&vivo(o)&&!o.inv&&!q.g.includes(o)&&Math.abs(o.x-q.x)<44&&o.y>q.y-70&&o.y<q.y+20){q.g.push(o);enCadena=true;herir(o,q.de,DANO_EXTRA,sg(q.vx),o.x,o.y-30);enCadena=false;o.vy=-17;o.vx=q.vx*.5;}
+      for(const o of G.F)if(rival(o,q.de)&&!o.inv&&!q.g.includes(o)&&Math.abs(o.x-q.x)<44&&o.y>q.y-70&&o.y<q.y+20){q.g.push(o);enCadena=true;herir(o,q.de,DANO_EXTRA,sg(q.vx),o.x,o.y-30);enCadena=false;o.vy=-17;o.vx=q.vx*.5;}
     }else if(q.k===0){
       q.x+=q.vx; const p=sueloBajo(q.x,q.y-60); if(p)q.y=lerp(q.y,p.y,.2); if(q.t%26===0)Snd.fx('viento',q.x);
-      for(const o of G.F){if(o===q.de||!vivo(o)||o.inv>12&&!q.g.includes(o)||Math.abs(o.x-q.x)>95||o.y>q.y+40||o.y<q.y-330)continue;
+      for(const o of G.F){if(!rival(o,q.de)||o.inv>12&&!q.g.includes(o)||Math.abs(o.x-q.x)>95||o.y>q.y+40||o.y<q.y-330)continue;
         if(!q.g.includes(o)){q.g.push(o);enCadena=true;herir(o,q.de,CFG.DANO_PUNO,sg(q.vx),o.x,o.y-42);enCadena=false;if(!vivo(o))continue;}
         o.est='aturd';o.aturd=12;o.stop=0;o.suelo=false;o.vx=q.vx+Math.sin(q.t*.35)*13;o.vy=o.y<q.y-250?-2:-10;o.ult=q.de;o.ultT=220;} // atrapa y levanta
       if(Math.abs(q.x)>3000)q.t=0;
     }else{
       q.vy=Math.min((q.vy||9)+.9,27); const y0=q.y;q.y+=q.vy;
-      const pega=G.arena.plats.some(p=>p.y>=q.ty-5&&q.x>p.x&&q.x<p.x+p.w&&y0<=p.y&&q.y>=p.y)||q.y>CFG.AGUA; if(pega||G.F.some(o=>o!==q.de&&vivo(o)&&!o.inv&&Math.hypot(o.x-q.x,o.y-45-q.y)<52)){q.t=0;estallar(q.de,q.x,q.y-10,175,null);}
+      const pega=G.arena.plats.some(p=>p.y>=q.ty-5&&q.x>p.x&&q.x<p.x+p.w&&y0<=p.y&&q.y>=p.y)||q.y>CFG.AGUA; if(pega||G.F.some(o=>rival(o,q.de)&&!o.inv&&Math.hypot(o.x-q.x,o.y-45-q.y)<52)){q.t=0;estallar(q.de,q.x,q.y-10,175,null);}
     }
   }
   G.fen=G.fen.filter(q=>q.t>0);
@@ -632,25 +645,25 @@ function efectoAtaque(f){ // al salir el golpe, pegue o no
   if(tiene(f,'lluvia')){const y=f.y-44*TAM(f);for(let i=0;i<12;i++){const a=i*PI/6+(f.cara<0?PI:0),vx=Math.cos(a)*19,vy=Math.sin(a)*19;G.armas.push({x:f.x+vx,y:y+vy,px:f.x,py:y,vx,vy,a,va:0,est:'vuelo',de:f,t:0,c:DONES.lluvia.c,efim:true});}Snd.fx('lanzar',f.x);}
   if(tiene(f,'iman')){ // jala a todos justo cuando sale la hoja
     Snd.fx('iman',f.x);anillo(f.x,f.y-42,DONES.iman.c);
-    for(const o of G.F){const dx=f.x+f.cara*60*TAM(f)-o.x,d=Math.hypot(dx,f.y-o.y);if(o===f||!vivo(o)||o.inv||d>850)continue;o.vx=sg(dx)*Math.min(30,Math.abs(dx)*.13);o.vy=clamp((f.y-o.y)*.09-3,-17,8);o.suelo=false;o.guardia=false;o.est='aturd';o.aturd=16;o.ext=0;o.picada=false;o.ult=f;o.ultT=200;}
+    for(const o of G.F){const dx=f.x+f.cara*60*TAM(f)-o.x,d=Math.hypot(dx,f.y-o.y);if(!rival(o,f)||o.inv||d>850)continue;o.vx=sg(dx)*Math.min(30,Math.abs(dx)*.13);o.vy=clamp((f.y-o.y)*.09-3,-17,8);o.suelo=false;o.guardia=false;o.est='aturd';o.aturd=16;o.ext=0;o.picada=false;o.ult=f;o.ultT=200;}
   }
   if(G.t>=f.cdDon){ // los más pesados descansan un poco entre uso y uso
     let uso=0;
     if(tiene(f,'huracan')){uso=1;G.fen.push({k:0,x:f.x+f.cara*70*TAM(f),y:f.y,vx:f.cara*9.5,t:110,de:f,g:[]});}
-    if(tiene(f,'meteoro')){uso=1;G.F.filter(o=>o!==f&&vivo(o)&&Math.abs(o.x-f.x)<1500).sort((p,q)=>Math.abs(p.x-f.x)-Math.abs(q.x-f.x)).slice(0,3).forEach((o,i)=>G.fen.push({k:1,x:o.x+o.vx*22+rnd(-50,50),y:o.y-760-i*170,vx:0,ty:o.y,t:200,de:f,g:[]}));}
+    if(tiene(f,'meteoro')){uso=1;G.F.filter(o=>rival(o,f)&&Math.abs(o.x-f.x)<1500).sort((p,q)=>Math.abs(p.x-f.x)-Math.abs(q.x-f.x)).slice(0,3).forEach((o,i)=>G.fen.push({k:1,x:o.x+o.vx*22+rnd(-50,50),y:o.y-760-i*170,vx:0,ty:o.y,t:200,de:f,g:[]}));}
     if(tiene(f,'laser')){uso=1;const E=TAM(f),y=f.y+(f.sube?-60:f.by)*E;laser(f.x+f.cara*40*E,y,f.cara,E);Snd.fx('laser',f.x);temblor(12);f.vx-=f.cara*5;
-      for(const o of G.F){const d=(o.x-f.x)*f.cara,c=caja(o);if(o===f||!vivo(o)||o.inv||d<20||d>2600||c.y1<y-24*E||c.y0>y+24*E)continue;if(o.guardia&&o.cara===-f.cara){o.vx=f.cara*12;gastar(o,CFG.EN_CARGA);}else{enCadena=true;herir(o,f,10,f.cara,o.x,y);enCadena=false;}}}
+      for(const o of G.F){const d=(o.x-f.x)*f.cara,c=caja(o);if(!rival(o,f)||o.inv||d<20||d>2600||c.y1<y-24*E||c.y0>y+24*E)continue;if(o.guardia&&o.cara===-f.cara){o.vx=f.cara*12;gastar(o,CFG.EN_CARGA);}else{enCadena=true;herir(o,f,10,f.cara,o.x,y);enCadena=false;}}}
     if(uso)f.cdDon=G.t+42;
   }
   if(tiene(f,'huracan')){ // ráfaga
     Snd.fx('viento',f.x); for(let i=0;i<20;i++)part(f.x+f.cara*rnd(20,120),f.y-rnd(4,90),f.cara*rnd(12,28),rnd(-2,1),i%2?DONES.huracan.c:'#fffdf0',rnd(3,7),rnd(10,22),0,2);
-    for(const o of G.F){const d=(o.x-f.x)*f.cara;if(o===f||!vivo(o)||o.inv||d<10||d>330||Math.abs(o.y-f.y)>130)continue;const g=o.guardia?.45:1;o.vx+=f.cara*(20-d*.03)*g;o.vy=-6.5*g;o.suelo=false;if(!o.guardia&&o.est!=='aturd'){o.est='aturd';o.aturd=14;o.ext=0;o.picada=false;}o.ult=f;o.ultT=200;}
+    for(const o of G.F){const d=(o.x-f.x)*f.cara;if(!rival(o,f)||o.inv||d<10||d>330||Math.abs(o.y-f.y)>130)continue;const g=o.guardia?.45:1;o.vx+=f.cara*(20-d*.03)*g;o.vy=-6.5*g;o.suelo=false;if(!o.guardia&&o.est!=='aturd'){o.est='aturd';o.aturd=14;o.ext=0;o.picada=false;}o.ult=f;o.ultT=200;}
   }
 }
 function pisoton(f,caia){ // el gigante cae y levanta a los que estén cerca
   temblor(14);Snd.fx('boom',f.x);anillo(f.x,f.y-4,DONES.gigante.c);
   for(let i=0;i<26;i++){const d=i%2?1:-1;part(f.x+d*rnd(10,60),f.y-2,d*rnd(4,17),rnd(-9,0),i%3?'#e6dcbf':DONES.gigante.c,rnd(6,12),rnd(16,38),0);}
-  for(const o of G.F)if(o!==f&&vivo(o)&&!o.inv&&o.suelo&&Math.abs(o.y-f.y)<20&&Math.abs(o.x-f.x)<400){enCadena=true;herir(o,f,CFG.DANO_PUNO,sg(o.x-f.x),o.x,o.y-20);enCadena=false;o.vy=-15;}
+  for(const o of G.F)if(rival(o,f)&&!o.inv&&o.suelo&&Math.abs(o.y-f.y)<20&&Math.abs(o.x-f.x)<400){enCadena=true;herir(o,f,CFG.DANO_PUNO,sg(o.x-f.x),o.x,o.y-20);enCadena=false;o.vy=-15;}
 }
 
 /* =====================================================================
@@ -670,7 +683,7 @@ function celebrar(f,tipo,n,x,y){ // anuncio que crece con el número de víctima
   f.multi=Math.max(f.multi,n);
   if(n===4)rayoATodos(f,x,y);                      // con 4, además cae un rayo sobre los más cercanos
 }
-function rayoATodos(f,x,y){const ya=enCadena;enCadena=true;rayo(x,y-430,x,y);Snd.fx('trueno',x);for(const o of G.F)if(o!==f&&vivo(o)&&!o.inv&&Math.hypot(o.x-x,o.y-y)<900){rayo(x,y,o.x,o.y-42);herir(o,f,DANO_EXTRA,sg(o.x-x),o.x,o.y-42);}enCadena=ya;}
+function rayoATodos(f,x,y){const ya=enCadena;enCadena=true;rayo(x,y-430,x,y);Snd.fx('trueno',x);for(const o of G.F)if(rival(o,f)&&!o.inv&&Math.hypot(o.x-x,o.y-y)<900){rayo(x,y,o.x,o.y-42);herir(o,f,DANO_EXTRA,sg(o.x-x),o.x,o.y-42);}enCadena=ya;}
 function hacerBala(o,f,vx,vy){if(!vivo(o))return;o.est='aturd';o.aturd=44;o.ext=0;o.picada=o.guardia=false;o.suelo=false;o.vx=vx;o.vy=vy;o.bala=55;o.balaDe=f;}
 function multiple(f,v,x,y){ // se llama después de cada golpe directo
   if(!f.arma||G.raw||!f.r.multi)return;
@@ -697,7 +710,7 @@ function pasoEspeciales(){
     if(f.bala){
       f.bala--; if(!vivo(f)||f.suelo&&f.bala<48||Math.hypot(f.vx,f.vy)<6){f.bala=0;continue;}
       if(G.t%2===0)part(f.x,f.y-40,rnd(-2,2),rnd(-2,2),G.t&2?'#ffe14a':'#ff8b1f',rnd(6,10),rnd(12,24),0);
-      for(const o of G.F){if(o===f||o===f.balaDe||!vivo(o)||o.inv||o.bala||Math.abs(o.x-f.x)>46||Math.abs(o.y-f.y)>66)continue;
+      for(const o of G.F){if(o===f||!rival(o,f.balaDe)||o.inv||o.bala||Math.abs(o.x-f.x)>46||Math.abs(o.y-f.y)>66)continue;
         const ya=enCadena;enCadena=true;herir(o,f.balaDe,DANO_EXTRA,sg(f.vx),o.x,o.y-42);enCadena=ya;Snd.fx('choque',o.x);chispa(o.x,o.y-42,'#ffe14a',2);hacerBala(o,f.balaDe,f.vx*.95,-11);f.vx*=.8;}
     }
   }
@@ -719,7 +732,7 @@ function crearFantasma(f){
 }
 function pensarFan(g){ // bots: persiguen a alguien, se acomodan y molestan
   const o=vacio(),a=g.ia; if(a.esp)a.esp--;
-  if(--a.t<0||!a.obj||!vivo(a.obj)){const L=G.F.filter(vivo);a.obj=L[R()*L.length|0];a.t=rnd(200,420)|0;a.lado=R()<.5?-1:1;if(!g.act&&R()<.6)o.salto=g.ant.salto?0:1;}
+  if(--a.t<0||!a.obj||!vivo(a.obj)){const L=G.F.filter(o=>rival(o,g.f));a.obj=L[R()*L.length|0];a.t=rnd(200,420)|0;a.lado=R()<.5?-1:1;if(!g.act&&R()<.6)o.salto=g.ant.salto?0:1;}
   const T=a.obj; if(!T)return o;
   const tx=g.k===1?T.x-a.lado*210:g.k===2?T.x+T.cara*130:T.x+T.vx*14,dx=tx-g.x,dy=T.y-(g.k===0?PARED_H:55)-g.y;
   if(Math.abs(dx)>18)o.x=sg(dx); if(dy<-14)o.arr=1;else if(dy>14)o.aba=1;
@@ -751,7 +764,7 @@ function pasoFantasmas(){
   }
   for(const q of G.tram){
     if(++q.t<CFG.FAN_ARMAR)continue; if(q.t>CFG.FAN_TRAMPA_T){q.fin=1;continue;}
-    for(const v of G.F){if(!vivo(v)||v.inv||!v.suelo||Math.abs(v.y-q.y)>8||Math.abs(v.x-q.x)>24+10*TAM(v))continue;
+    for(const v of G.F){if(!vivo(v)||G.jug>=0&&v.i!==G.jug||v.inv||!v.suelo||Math.abs(v.y-q.y)>8||Math.abs(v.x-q.x)>24+10*TAM(v))continue;
       G.xAct=q.x;q.fin=1;herir(v,null,CFG.FAN_DANO,sg(v.x-q.x||R()-.5),v.x,v.y-20);if(vivo(v)){v.vy=-19;v.aturd=Math.max(v.aturd,26);}
       anillo(q.x,q.y-10,FANS[2].c);temblor(10);Snd.fx('boom',q.x);for(let i=0;i<18;i++)part(q.x+rnd(-22,22),q.y-4,rnd(-6,6),rnd(-15,-4),i%2?FANS[2].c:'#fffdf0',rnd(5,10),rnd(16,34),1);
       break;}
@@ -759,6 +772,7 @@ function pasoFantasmas(){
   G.tram=G.tram.filter(q=>!q.fin);
 }
 function vientoFan(f){ // cubrirse te ancla al piso
+  if(G.jug>=0&&f.i!==G.jug)return;                   // los fantasmas cazadores no molestan a los suyos
   for(const g of G.fan){if(!g.act||g.k!==1)continue;const d=(f.x-g.x)*g.cara;if(d<-20||d>VIENTO_L||Math.abs(f.y-40-g.y)>130)continue;
     if(f.vx*g.cara<22)f.vx+=g.cara*3.8*(1-d/1000)*(f.guardia?.25:1); if(!f.suelo&&!f.picada)f.vy-=.3;}
 }
@@ -837,17 +851,18 @@ function herir(v,a,dano,dir,x,y){
   if(a&&enCadena)dano*=a.r.poder/100;                 // reliquias y golpes múltiples
   dano=Math.round(dano*v.r.recibe/100);
   const quita=G.golpes?a&&adren(a)?a.r.adrenX/100:1:dano;   // en Normal y Esgrima cuentan los golpes, no el daño
-  v.hp-=quita; v.flash=7; v.inv=CFG.INVUL_GOLPE; v.est='aturd'; v.aturd=CFG.ATURDIDO; v.dashA=1; v.guardia=false; v.picada=false; v.ext=0;
-  const k=(CFG.EMPUJE+clamp((hpMax(v)-v.hp)*(G.golpes?CFG.HP/hpMax(v):1),0,CFG.HP)*CFG.EMPUJE_EXTRA)*(dano<10?.7:1)*(a&&tiene(a,'gigante')?1.8:1)*(tiene(v,'gigante')?.4:1)*(a?a.r.empuje/100:1);
-  v.vx=dir*k; v.vy=-3.8-k*.14; v.suelo=false; v.stop=7;
-  if(a){a.stop=6;a.dano+=quita;v.ult=a;v.ultT=260;}
+  const van=hpMax(v)-v.hp;                            // golpes que ya llevaba
+  v.hp-=quita; if(G.empuje)v.hp=Math.max(0,v.hp); v.flash=7; v.inv=CFG.INVUL_GOLPE; v.est='aturd'; v.aturd=CFG.ATURDIDO; v.dashA=1; v.guardia=false; v.picada=false; v.ext=0;
+  const k=(CFG.EMPUJE+clamp((hpMax(v)-v.hp)*(G.golpes?CFG.HP/hpMax(v):1),0,CFG.HP)*CFG.EMPUJE_EXTRA)*(dano<10?.7:1)*(a&&tiene(a,'gigante')?1.8:1)*(tiene(v,'gigante')?.4:1)*(a?a.r.empuje/100:1)*(G.empuje?CFG.AGUA_EMPUJE+van*CFG.AGUA_EXTRA:1);
+  v.vx=dir*k; v.vy=-3.8-k*.14; v.suelo=false; v.stop=7; if(G.empuje){v.aturd+=(van+1)*CFG.AGUA_ATURDIDO;}
+  if(a){a.stop=6;a.dano+=quita;v.ult=a;v.ultT=G.empuje?420:260;}
   pintura(x,y,dir,v.p.c,dano<10?6:16); chispa(x,y,'#fff',dano<10?.6:1);
   G.textos.push({x:v.x,y:v.y-96,t:0,s:'-'+quita,c:v.p.l});
   temblor(dano<10?3:6); Snd.fx(dano<10?'puno':'golpe',x); hudGolpe(v);
   if(a&&!G.demo)revisarMetas(a);
   if(a&&a.dones.length&&!enCadena)efectoGolpe(a,v,x,y,dir);
   if(!v.adr&&!G.demo&&!G.raw&&v.r.adren&&v.vidas===1&&v.hp>0&&v.hp<=v.r.adrenHP){v.adr=true;hudPoner(v);G.textos.push({x:v.x,y:v.y-122*TAM(v),t:-60,s:'¡ADRENALINA!',c:'#ff3f4d'});anillo(v.x,v.y-42,'#ff3f4d');anillo(v.x,v.y-42,'#ffe14a');Snd.fx('don',v.x);}
-  if(v.hp<=0&&vivo(v))morir(v,dir);
+  if(v.hp<=0&&vivo(v)&&!G.empuje)morir(v,dir);
 }
 const ganaVida=(f,elim)=>f.r.hpVida+(elim?f.r.hpElim:0);
 function masVida(elim){ // solo lo visible; en línea también se avisa a los demás
@@ -864,11 +879,11 @@ function morir(v,dir,agua){
   else{for(let i=0;i<4;i++)pintura(v.x,v.y-42,i%2?dir:0,v.p.c,20,1.5);anillo(v.x,v.y-42,v.p.c);Snd.fx('muerte',v.x);}
   temblor(agua?8:15);
   if(v.vidas<=0){v.fuera=true;}else v.muerto=CFG.REAPARECER;
-  const q=G.F.filter(f=>!f.fuera);
-  if(!G.practica&&!G.demo&&q.length===2&&!G.duelo&&G.F.length>2&&G.reg.duelo)G.duelo=true;                       // empieza en pasoDuelo
-  if(!G.practica&&q.length<=1&&!G.fin){G.fin=1;G.lento=70;}else if(!agua&&!G.demo&&!G.duelo&&((a&&a.dev)||v.dev))G.lento=Math.max(G.lento,12);
-  if(v.fuera&&!G.demo&&!G.raw&&q.length>1&&G.F.length>=G.reg.min&&G.reg.apar%2&&G.reg.dones.length){anunciarReliquia();if(q.length>2)aviso('¡VIENE UNA RELIQUIA!');}
-  if(v.fuera&&G.fantasma&&q.length>1)crearFantasma(v);
+  const q=G.F.filter(f=>!f.fuera),caza=v.fuera&&v.i===G.jug;   // cayó el juggernaut: ganan todos los cazadores
+  if(!G.practica&&!G.demo&&!caza&&q.length===2&&!G.duelo&&G.F.length>2&&G.reg.duelo)G.duelo=true;                       // empieza en pasoDuelo
+  if(!G.practica&&(q.length<=1||caza)&&!G.fin){G.fin=1;G.lento=70;}else if(!agua&&!G.demo&&!G.duelo&&((a&&a.dev)||v.dev))G.lento=Math.max(G.lento,12);
+  if(v.fuera&&!caza&&!G.demo&&!G.raw&&q.length>1&&G.F.length>=G.reg.min&&G.reg.apar%2&&G.reg.dones.length){anunciarReliquia();if(q.length>2)aviso('¡VIENE UNA RELIQUIA!');}
+  if(v.fuera&&!caza&&G.fantasma&&q.length>1)crearFantasma(v);
   hudPoner(v); Snd.intens=1-(q.length-1)/Math.max(1,G.F.length-1);
 }
 function reaparecer(f){
@@ -890,7 +905,7 @@ function ataque(f){
   if(G.cliente)return;                                          // en línea, los golpes los decide el anfitrión
   const h=hoja(f);
   for(const v of G.F){
-    if(v===f||!vivo(v)||v.inv||f.golpeados.includes(v)||!toca(h,caja(v)))continue;
+    if(!rival(v,f)||v.inv||f.golpeados.includes(v)||!toca(h,caja(v)))continue;
     const cx=clamp(v.x,h.x0,h.x1),cy=(h.y0+h.y1)/2,dir=f.picada||f.sube||f.baja&&tajo(f)?sg(v.x-f.x||f.cara):f.cara,bajoEl=f.sube&&v.y<f.y-45;
     const alt=f.picada?0:f.sube?(bajoEl?2:0):alturaRel(cy,v),frente=f.picada||bajoEl||sg(f.x-v.x)===v.cara;
     if(frente&&v.guardia){                               // cubrirse para todo lo que venga de frente, a cualquier altura
@@ -918,6 +933,7 @@ function ataque(f){
     if(tj&&vivo(v)){v.vx*=1.5;v.vy-=3;temblor(9);}
     if(f.baja&&vivo(v)){v.vx*=CFG.BAJA_EMPUJE;v.vy-=1.5;temblor(8);}
     if(f.sube&&vivo(v)){v.vy=-CFG.ELEVA;v.vx*=.35;}
+    if(G.empuje)v.vx=clamp(v.vx,-60,60);
     multiple(f,v,cx,cy); if(f.picada&&!f.rebote)f.rebote=11.5;
   }
   if(f.picada&&f.rebote){f.vy=-f.rebote;f.rebote=0;f.picada=false;f.est='libre';f.ext=0;f.saltos=1;f.dashA=1;}
@@ -935,8 +951,8 @@ function saltar(f,v,n){f.vy=-v*f.r.salto/100;f.suelo=false;f.coyote=0;f.bSalto=0
 function pasoPJ(f){
   G.actor=f.i;
   if(!G.cliente){const P=(G.t+f.i*131)%PULSO,on=P<PULSO_DURA&&vivo(f)&&(tiene(f,'tiempo')||tiene(f,'caos'));if(on&&!f.pulso){Snd.fx('pulso',f.x);for(const k of ['tiempo','caos'])if(tiene(f,k)){anillo(f.x,f.y-42,DONES[k].c);G.textos.push({x:f.x,y:f.y-104*TAM(f),t:-20,s:DONES[k].n,c:DONES[k].c});}
-    if(tiene(f,'caos')){const L=G.F.filter(o=>o!==f&&vivo(o)),P0=L.map(o=>[o.x,o.y]);L.forEach((o,i)=>{const [x,y]=P0[(i+1)%L.length];anillo(o.x,o.y-42,DONES.caos.c);o.x=o.px=x;o.y=o.py=y;o.vx=0;o.vy=-6;o.suelo=false;o.inv=Math.max(o.inv,20);for(const z of o.buf){z.x=z.px=x;z.y=z.py=y-60;}});}}f.pulso=on;}
-  f.lento=vivo(f)&&!tiene(f,'tiempo')&&G.F.some(o=>o!==f&&o.pulso&&tiene(o,'tiempo')&&vivo(o));
+    if(tiene(f,'caos')){const L=G.F.filter(o=>rival(o,f)),P0=L.map(o=>[o.x,o.y]);L.forEach((o,i)=>{const [x,y]=P0[(i+1)%L.length];anillo(o.x,o.y-42,DONES.caos.c);o.x=o.px=x;o.y=o.py=y;o.vx=0;o.vy=-6;o.suelo=false;o.inv=Math.max(o.inv,20);for(const z of o.buf){z.x=z.px=x;z.y=z.py=y-60;}});}}f.pulso=on;}
+  f.lento=vivo(f)&&!tiene(f,'tiempo')&&G.F.some(o=>o.pulso&&tiene(o,'tiempo')&&vivo(o)&&rival(f,o));
   if(f.lento&&G.t%3){f.px=f.x;f.py=f.y;if(G.cliente)mandarBotones(leer(f.dev));else if(f.dev&&f.dev[0]==='n'){const e=red.ent.get(f.dev.slice(2));if(e)e.edad++;}return;}
   G.xAct=f.x;
   f.px=f.x; f.py=f.y;
@@ -945,7 +961,7 @@ function pasoPJ(f){
   const bloq=G.intro>30;
   f.in=bloq?vacio():f.dev?(f.crudo=leer(f.dev),f.crudo):f.diana?vacio():esquivarFan(f,pensar(f));
   if(G.cliente)mandarBotones(f.in);
-  f.mareado=G.F.some(o=>o!==f&&o.pulso&&tiene(o,'caos')&&vivo(o));
+  f.mareado=G.F.some(o=>o.pulso&&tiene(o,'caos')&&vivo(o)&&rival(f,o));
   if(f.mareado&&f.in.x&&(f.dev||sueloBajo(f.x-f.in.x*60,f.y)))f.in.x*=-1;
   const I=f.in,A=f.ant;
   if(I.salto&&!A.salto)f.bSalto=CFG.BUFFER; else if(f.bSalto)f.bSalto--;
@@ -1090,7 +1106,7 @@ function pasoArmas(){
   for(const w of G.armas){
     w.px=w.x; w.py=w.y; w.t++; G.xAct=w.x;
     if(w.est==='vuelo'&&w.n>1){ // encendida: persigue al siguiente; sin nadie más, regresa a la mano
-      const d=w.de,L=w.t<260&&vivo(d)?G.F.filter(o=>o!==d&&vivo(o)&&!w.hit.includes(o)&&Math.hypot(o.x-w.x,o.y-42-w.y)<1300):[]; let m=null,md=1e9; for(const o of L){const q=Math.hypot(o.x-w.x,o.y-42-w.y);if(q<md){md=q;m=o;}}
+      const d=w.de,L=w.t<260&&vivo(d)?G.F.filter(o=>rival(o,d)&&!w.hit.includes(o)&&Math.hypot(o.x-w.x,o.y-42-w.y)<1300):[]; let m=null,md=1e9; for(const o of L){const q=Math.hypot(o.x-w.x,o.y-42-w.y);if(q<md){md=q;m=o;}}
       const o=m||(vivo(d)?d:null); if(!o||w.t>600){w.est='suelta';w.n=0;w.vy=-6;w.vx*=.2;}
       else{const dx=o.x-w.x,dy=o.y-42-w.y,q=Math.hypot(dx,dy)||1,v=22+w.n*2;w.vx=lerp(w.vx,dx/q*v,.2);w.vy=lerp(w.vy,dy/q*v,.2);
         if(o===d&&q<46){w.fin=1;if(!d.arma)d.arma=true;Snd.fx('tomar',d.x);anillo(d.x,d.y-42,'#ffe14a');continue;}
@@ -1102,7 +1118,7 @@ function pasoArmas(){
     if(w.est==='vuelo'){
       const h={x0:Math.min(w.px,w.x)-22,x1:Math.max(w.px,w.x)+22,y0:Math.min(w.py,w.y)-5,y1:Math.max(w.py,w.y)+5},dir=sg(w.vx);
       for(const v of G.F){
-        if(v===w.de||!vivo(v)||v.inv||w.hit&&w.hit.includes(v)||!toca(h,caja(v)))continue;
+        if(!rival(v,w.de)||v.inv||w.hit&&w.hit.includes(v)||!toca(h,caja(v)))continue;
         const fr=-dir===v.cara;
         const justo=v.r.parada&&v.gT<=CFG.PARADA;
         if(fr&&v.guardia&&(v.arma||justo)){
@@ -1127,10 +1143,13 @@ function pasoArmas(){
     if(w.y>CFG.AGUA+30&&!(w.n>1)||Math.abs(w.x)>3300)w.fin=1;
   }
   G.armas=G.armas.filter(w=>!w.fin&&!(w.efim&&(w.est!=='vuelo'||w.t>34)));
-  // Siempre hay espadas repartidas (menos en Esgrima): si quedan pocas, cae otra en un lugar al azar
-  const cl=G.armas.filter(w=>w.est==='clavada');
-  if(G.armas.filter(w=>!w.efim).length<(G.duelo?espadasDuelo():G.reg.espadas)){if(++G.faltan>70){G.faltan=0;espadaAzar(true);}}else G.faltan=0;
-  if(cl.length>G.reg.espadas+6)cl[0].fin=1;
+  // En el piso siempre hay las mismas espadas (menos en Esgrima): si falta una, cae otra; si sobra, desaparece la más lejana a todos
+  const meta=G.duelo?espadasDuelo():G.reg.espadas,cl=G.armas.filter(w=>w.est==='clavada');
+  if(G.armas.filter(w=>!w.efim&&w.est!=='vuelo').length<meta){if(++G.faltan>CFG.ESPADA_T){G.faltan=0;espadaAzar(true);}}else G.faltan=0;
+  if(cl.length>(meta||6)){
+    const nueva=cl.reduce((a,w)=>w.t<a.t?w:a),lejos=w=>Math.min(...G.F.filter(vivo).map(f=>Math.hypot(f.x-w.x,f.y-w.y)));   // la recién caída se queda, para poder recogerla
+    const w=cl.filter(w=>w!==nueva).reduce((a,w)=>lejos(w)>lejos(a)?w:a); G.armas.splice(G.armas.indexOf(w),1); for(let i=0;i<8;i++)part(w.x,w.y-rnd(0,50),rnd(-2,2),rnd(-4,0),i%2?'#efe7cf':'#76907f',rnd(4,7),rnd(12,24),0);
+  }
 }
 
 /* =====================================================================
@@ -1149,12 +1168,12 @@ function pensar(b){
   // Elegir rival: cercano y sin amontonarse sobre el mismo
   if(!a.obj||!vivo(a.obj)||--a.sel<0){
     a.sel=rnd(70,190)|0; let m=1e9; a.obj=null;
-    for(const f of G.F)if(f!==b&&vivo(f)){let d=Math.hypot(f.x-b.x,(f.y-b.y)*1.6)+rnd(0,260);for(const g of G.F)if(g!==b&&g.ia.obj===f&&!g.dev)d+=150;if(f===b.ult)d-=160;d-=Math.min(3,f.dones.length)*230;if(d<m){m=d;a.obj=f;}}
+    for(const f of G.F)if(rival(f,b)){let d=Math.hypot(f.x-b.x,(f.y-b.y)*1.6)+rnd(0,260);for(const g of G.F)if(g!==b&&g.ia.obj===f&&!g.dev)d+=150;if(f===b.ult)d-=160;d-=Math.min(3,f.dones.length)*230;if(d<m){m=d;a.obj=f;}}
   }
   let T=a.obj; if(!T)return o;
   let meta=T; const armado=b.arma;
   const busca=(armado||!conArma(b))&&b.r.toma;
-  if(!armado&&conArma(b)){let m=700;for(const w of G.armas)if(w.est==='clavada'){const d=Math.hypot(w.x-b.x,(w.y-b.y)*1.5);if(d<m){m=d;meta=w;}}}
+  if(!armado&&conArma(b)){let m=1300;for(const w of G.armas)if(w.est==='clavada'){const d=Math.hypot(w.x-b.x,(w.y-b.y)*1.5);if(d<m){m=d;meta=w;}}}
   if(busca&&b.dones.length<4){let m=700;for(const q of G.rel)if(q.suelo){const d=Math.hypot(q.x-b.x,(q.y-b.y)*1.5);if(d<m){m=d;meta=q;}}}
   if(busca&&b.dones.length<3&&meta===T){let m=1500;for(const q of G.anun){const d=Math.hypot(q.x-b.x,(q.y-b.y)*1.3)*(b.i%3?1:3);if(d<m){m=d;meta=q;}}}
   a.mx=meta.x;
@@ -1593,7 +1612,7 @@ function dibujarPx(al){
     if(f.lento)for(let i=0;i<3;i++){m.fillStyle=DONES.tiempo.c;if((G.t>>3)%4>i)m.fillRect(x-14,b+1+i*3-6,2,2);}
     if(f.mareado){const t=textoPx('?',DONES.caos.c);m.drawImage(t,x+8,b-4+Math.round(Math.sin(G.t*.15)*2));}
     if(f.queb)for(let i=0;i<3;i++){const a=G.t*.14+i*2.09,X1=x+Math.round(Math.cos(a)*7),Y1=y-24+Math.round(Math.sin(a)*2);m.fillStyle='#fff3b0';m.fillRect(X1-1,Y1,3,1);m.fillRect(X1,Y1-1,1,3);}
-    if(f.dev||f.tag){const t=textoPx(f.nom,'#fffdf0');m.drawImage(t,x-(t.width>>1),b-13);}}
+    if(f.dev||f.tag||f.i===G.jug){const t=textoPx(f.i===G.jug?'JUGGERNAUT':f.nom,f.i===G.jug?'#ffe14a':'#fffdf0');m.drawImage(t,x-(t.width>>1),b-13);}}
   for(const t of G.textos)if(t.t<32||t.t&2){const k2=textoPx(t.s,t.t>=0&&t.t<5?'#ffffff':t.c);m.drawImage(k2,sx(t.x)-(k2.width>>1),sy(t.y)-8);}
   const bajoH=Math.ceil(106*(H/innerHeight)/(W/vw)),marca=(x,y,col,gr)=>{ // punta hacia lo que está fuera de cuadro
     if(x>3&&x<vw-3&&y>-4&&y<vh+4)return; const X1=clamp(x,9,vw-10)|0,Y1=clamp(y,12,vh-bajoH-8)|0,a=Math.atan2(y-Y1,x-X1),C=Math.cos(a),S=Math.sin(a),n=gr?8:6;
@@ -1682,7 +1701,7 @@ function diana(){ // blancos quietos para probar golpes: T agrega hasta 3 y lueg
 function menu(){if(red.rol==='host'&&red.sala)red.sala.presence({h:null,s:null}).catch(()=>{});Snd.pausa(false);iniciar(true);plazas();ir('menu');pintarLinea();}
 function pausar(v){if(v&&G.modo==='juego'){ir('pausa');}else if(!v&&G.modo==='pausa')ir('juego');}
 function terminar(){
-  const g=G.F.find(f=>!f.fuera); $('#ganador').textContent=g?(g.dev||g.tag?g.nom+' ('+g.p.n+')':g.p.n)+' gana':'Empate'; $('#ganador').style.color=g?g.p.c:'';
+  const g=G.jug>=0&&G.F[G.jug].fuera?null:G.F.find(f=>!f.fuera); $('#ganador').textContent=g?(g.dev||g.tag?g.nom+' ('+g.p.n+')':g.p.n)+' gana':'Empate'; $('#ganador').style.color=g?g.p.c:''; if(G.jug>=0){const J=G.F[G.jug];$('#ganador').textContent=J.fuera?'Ganan los cazadores':'Gana el juggernaut: '+etiqueta(J);$('#ganador').style.color=J.fuera?'#ffe14a':J.p.c;}
   const L=G.F.slice().sort((a,b)=>(b===g)-(a===g)||b.kills-a.kills||b.dano-a.dano);
   $('#tabla').innerHTML='<thead><tr><th>Combatiente</th><th>Bajas</th><th>'+(G.golpes?'Golpes':'Daño')+'</th>'+(G.raw||G.golpes?'':'<th>Metas</th>')+'<th>Paradas perfectas</th></tr></thead><tbody>'+L.map(f=>`<tr><td><i style="background:${f.p.c}"></i>${f.dev||f.tag?f.nom+' ':''}${f.p.n}</td><td>${f.kills}</td><td>${f.dano}</td>${G.raw||G.golpes?'':`<td>${f.meta}</td>`}<td>${f.paradas}</td></tr>`).join('')+'</tbody>';
   Snd.ui('victoria'); $('#revancha').hidden=red.rol==='cliente'; ir('fin');
@@ -1809,7 +1828,7 @@ function leerPads(){
    ===================================================================== */
 function paso(){
   G.t++;
-  if(G.intro){if(G.intro===100)aviso('EN GUARDIA');if(G.intro===30){aviso('¡YA!');Snd.fx('inicio');}if(G.intro===100||G.intro===65)Snd.fx('cuenta');G.intro--;}
+  if(G.intro){if(G.intro===100)aviso(G.jug<0?'EN GUARDIA':'JUGGERNAUT: '+etiqueta(G.F[G.jug]));if(G.intro===30){aviso('¡YA!');Snd.fx('inicio');}if(G.intro===100||G.intro===65)Snd.fx('cuenta');G.intro--;}
   // orden alternado para que nadie tenga prioridad fija
   const n=G.F.length; for(let i=0;i<n;i++)pasoPJ(G.F[(i+G.t)%n]);
   separar(); pasoFantasmas(); pasoDuelo(); pasoEspeciales(); pasoArmas(); pasoAnuncios(); pasoReliquias(); pasoFen(); pasoParts(); encuadre();
@@ -1836,7 +1855,7 @@ function bucle(t){
    se mueve al instante en tu pantalla y se corrige con lo que diga el anfitrión.
    ===================================================================== */
 const EST=['libre','atq','aturd','rueda','carga','dash'],BOT=['salto','atq','cub','dash','lanzar'],COLW=[...PJS.map(p=>p.c),'#efe7cf',DONES.lluvia.c,...LDON.map(k=>DONES[k].c),'#ffe14a'],
-  MODOS_RED=['normal','raw','esgrima','caos'],PREDICHOS=new Set(['corte','salto','salto2','caer','rodar','impulso','lanzar','tension','estocadon']);
+  MODOS_RED=['normal','raw','esgrima','caos','jugger','agua'],PREDICHOS=new Set(['corte','salto','salto2','caer','rodar','impulso','lanzar','tension','estocadon']);
 const red={sala:null,rol:'',msg:'',estado:'nada',anf:'',nick:'',ent:new Map(),ev:[],seq:0,gid:0,vistos:0,atAnt:0,mal:0,snaps:[],rt:0,k:0,hist:[],cnt:[0,0,0,0,0],prev:vacio(),yo:-1,partida:''};
 const limpio=t=>String(t||'').normalize('NFC').toUpperCase().replace(/[^A-ZÁÉÍÓÚ0-9]/g,'').slice(0,8);
 const N0=(v,a=-1e5,b=1e5)=>clamp(Number.isFinite(+v)?+v:0,a,b);
@@ -1888,13 +1907,13 @@ function anfitrionPaso(){ if(G.t%2===0)red.sala.presence({s:empaquetar()}).catch
 function anfitrionEmpieza(){
   G.red=G.F.some(f=>f.dev&&f.dev[0]==='n'); red.ev=[]; red.ent.clear();
   const yo=G.F.find(f=>f.dev&&f.dev[0]!=='n'); if(yo&&G.red){yo.nom=yo.tag=red.nick;hudNombre(yo);}
-  red.sala.presence({s:null,h:{g:++red.gid+'-'+Date.now()%1e7,a:OP.arena,v:OP.vidas,r:G.pers?0:Math.max(0,MODOS_RED.indexOf(OP.modo)),c:G.pers?corto(G.pers):0,p:G.F.map(f=>f.dev&&f.dev[0]==='n'?f.dev.slice(2):null),n:G.F.map(f=>f.dev?f.nom:'')}}).catch(()=>{});
+  red.sala.presence({s:null,h:{g:++red.gid+'-'+Date.now()%1e7,a:OP.arena,v:OP.vidas,j:G.jug,r:G.pers?0:Math.max(0,MODOS_RED.indexOf(OP.modo)),c:G.pers?corto(G.pers):0,p:G.F.map(f=>f.dev&&f.dev[0]==='n'?f.dev.slice(2):null),n:G.F.map(f=>f.dev?f.nom:'')}}).catch(()=>{});
 }
 
 /* ---------- Invitado ---------- */
 function clienteEmpieza(h){
   const op={...OP},hs=humanos,n=Array.isArray(h.p)?Math.min(8,h.p.length):0; if(n<1)return; const yo=miPar();
-  Snd.pausa(false); humanos=Array(n).fill(null); OP.total=n; OP.arena=N0(h.a,0,ARENAS.length-1)|0; OP.vidas=N0(h.v,1,9)|0; OP.modo=h.c?'personal':MODOS_RED[h.r]||'normal'; const mio=PERS; if(h.c)PERS=largo(h.c); iniciar(false); PERS=mio;
+  Snd.pausa(false); humanos=Array(n).fill(null); OP.total=n; OP.arena=N0(h.a,0,ARENAS.length-1)|0; OP.vidas=N0(h.v,1,9)|0; OP.modo=h.c?'personal':MODOS_RED[h.r]||'normal'; const mio=PERS; if(h.c)PERS=largo(h.c); jugFijo=OP.modo==='jugger'?N0(h.j,0,n-1)|0:-1; iniciar(false); jugFijo=-1; PERS=mio;
   red.yo=yo?h.p.indexOf(yo.peer):-1; G.cliente=true; G.red=true; G.armas=[]; red.snaps=[]; red.hist=[]; red.vistos=0; red.rt=0;
   G.F.forEach((f,i)=>{const t=Array.isArray(h.n)?limpio(h.n[i]):'';if(t){f.nom=t;f.tag=t;}f.dev=i===red.yo?'local':null;});
   hudCrear(); Object.assign(OP,op); humanos=hs; ir('juego'); encuadre(true);
@@ -1930,7 +1949,7 @@ function pasoCliente(){
     f.vx=N0(n[2])/10;f.vy=N0(n[3])/10;f.cara=n[4]<0?-1:1;f.est=EST[n[7]]||'libre';f.t=N0(n[8])+(q<.5?red.rt-A[0]|0:0);f.alt=clamp(n[9]|0,0,2);
     f.arma=!!(fl&1);f.suelo=!!(fl&2);f.guardia=!!(fl&4);f.picada=!!(fl&8);f.sube=!!(fl&16);f.baja=!!(fl&32);f.agot=!!(fl&64);f.muerto=fl&128?1:0;f.stop=fl&512?1:0;f.inv=fl&1024?2:0;f.flash=fl&2048?4:0;
     f.gT=N0(n[11]);f.ext=N0(n[12])/100;f.es=N0(n[15]);f.by+=(ALTURAS[f.alt]-f.by)*.5;f.fase+=f.suelo?f.vx*f.cara*.052:0;if(f.est==='dash')f.cdDash=20;else if(f.cdDash)f.cdDash--;
-    f.mareado=G.F.some(o=>o!==f&&o.pulso&&tiene(o,'caos')&&vivo(o)); f.lento=!tiene(f,'tiempo')&&G.F.some(o=>o!==f&&o.pulso&&tiene(o,'tiempo')&&vivo(o)); if(vivo(f)){posar(f);bufanda(f);}
+    f.mareado=G.F.some(o=>o.pulso&&tiene(o,'caos')&&vivo(o)&&rival(f,o)); f.lento=!tiene(f,'tiempo')&&G.F.some(o=>o.pulso&&tiene(o,'tiempo')&&vivo(o)&&rival(f,o)); if(vivo(f)){posar(f);bufanda(f);}
   });
   // espadas, reliquias y efectos
   const pr0=new Map(A[4].map(w=>[w[0],w])),ant=new Map(G.armas.map(w=>[w.id,w]));
