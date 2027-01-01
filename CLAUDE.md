@@ -86,9 +86,10 @@ De momento hay una sola arena, Ruinas. Si se agrega otra a `ARENAS`, hay que reg
 - El aspecto evoluciona con la cantidad: aura y gema, halo, alas, columna de luz.
 
 **Modo Juggernaut** (`jugger`, `G.jug` = su índice, o -1)
-- Uno al azar, humano o bot, aparece con reliquias al azar (nuevas en cada vida) y más golpes por vida, según cuántos lo enfrenten: `JUG_GOLPES` y `JUG_RELIQUIAS`. No tiene adrenalina ni toma reliquias del piso. Los cazadores usan `RN`.
+- Uno, humano o bot, aparece con reliquias al azar (nuevas en cada vida) y más golpes por vida, según cuántos lo enfrenten: `JUG_GOLPES` y `JUG_RELIQUIAS`. Se escoge en el menú, solo visible en este modo (`OP.jug`; -1 = al azar). No tiene adrenalina ni toma reliquias del piso. Los cazadores usan `RN`.
 - Los cazadores son un equipo: no se lastiman entre sí y ganan juntos si lo eliminan. Todo ataque o efecto nuevo debe elegir víctimas con `rival(o,a)`.
-- Con bots, el juggernaut gana cerca de la mitad de las partidas (algo más con 2 combatientes).
+- Tras un golpe casi no queda protegido (`JUG_INVUL`), para que atacar en equipo cuente, y sus poderes al atacar descansan (`JUG_PAUSA`).
+- Cuando ganaba la mitad de las partidas entre bots, a tres personas les resultó invencible. Ahora, entre bots, gana cerca del 10 % con 4 o 5 combatientes, 25 % con 3 y la mitad con 2. Lo que vale es lo que digan las personas.
 
 **Modo Al agua** (`agua`, `G.empuje`, ajustes `RA`)
 - Los golpes no matan: solo el agua quita vidas. Cada golpe empuja más que el anterior (`AGUA_*`): el primero unos 450 de distancia y el quinto cruza el mapa.

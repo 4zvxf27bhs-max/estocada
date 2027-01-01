@@ -89,6 +89,7 @@ h2{font:clamp(38px,6vw,72px)/1 var(--display)}
 .ops{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 22px;margin-bottom:16px}
 .op>span{display:block;font-size:13px;margin-bottom:5px}
 .seg{display:flex;background:rgba(239,231,207,.1)}
+#opJug{grid-column:1/-1}#opJug .seg{flex-wrap:wrap}#opJug button{padding:8px 12px}
 .seg button{flex:1;padding:8px 4px;min-height:38px}
 .seg button:hover{background:rgba(239,231,207,.14)}
 .seg button[aria-pressed=true]{background:var(--hueso);color:#0b2227}
@@ -195,6 +196,7 @@ body.tactil.jugando #toast{top:26%}
     <div class="op"><span>Combatientes</span><div class="seg" data-op="total"></div></div>
     <div class="op"><span>Vidas</span><div class="seg" data-op="vidas"></div></div>
     <div class="op"><span>Bots</span><div class="seg" data-op="nivel"></div></div>
+    <div class="op" id="opJug" hidden><span>Quién es el juggernaut</span><div class="seg" data-op="jug"></div></div>
   </div>
   <div class="acc">
     <button class="go" id="jugar">Pelear</button>
@@ -244,7 +246,7 @@ body.tactil.jugando #toast{top:26%}
     <li><b>Golpes múltiples</b> (en Caos): lanzar, picar, pegar agachado o cargar contra 2 o más a la vez desata algo especial.</li>
     <li><b>Último duelo:</b> al quedar dos, la arena se encoge. Si ya te eliminaron, cubrirse pone tu apuesta o la cambia. Es anónima.</li>
     <li><b>Reliquias</b> (con 4 combatientes o más): curan toda tu vida y dan un poder. Se acumulan, pero solo duran una vida.</li>
-    <li><b>Modo Juggernaut:</b> uno, al azar, aparece con reliquias y más vida según cuántos lo enfrenten; cambian cada vez que reaparece. Los demás no se lastiman entre sí y ganan juntos si lo eliminan.</li>
+    <li><b>Modo Juggernaut:</b> uno, el que escojan o al azar, aparece con reliquias y más vida según cuántos lo enfrenten; cambian cada vez que reaparece. Los demás no se lastiman entre sí y ganan juntos si lo eliminan. Ataquen a la vez: casi no tiene protección entre golpe y golpe.</li>
     <li><b>Modo Al agua:</b> solo el agua quita vidas. Cada golpe empuja más que el anterior; con 5 encima, sales volando.</li>
     <li><b>Modo Personalizado:</b> tú decides las reglas y los ajustes de cada jugador. Se guardan en este navegador.</li>
     <li><b>Metas de daño</b> (en Caos): a los 50, 120, 200, 300 y 400 ganas una mejora para toda la partida.</li>
@@ -295,7 +297,7 @@ const CFG={
   HP_POR_ELIMINADO:20,                          // vida máxima adicional para los demás cuando alguien pierde su última vida
   GOLPES:3, GOLPES_TOPE:6, GOLPES_ELIM:1,       // Normal y Esgrima: golpes que aguanta cada vida. Solo Normal: máximo y lo que ganan los demás con cada eliminado
   MAX_COMBATIENTES:5,                           // en Caos y Personalizado caben 8; en los demás modos, estos
-  JUG_GOLPES:[3,4,8,10], JUG_RELIQUIAS:[1,2,3,4],   // Juggernaut contra 1, 2, 3 y 4 cazadores: golpes que aguanta cada vida y reliquias con las que aparece
+  JUG_GOLPES:[3,5,6,8], JUG_RELIQUIAS:[1,1,2,2], JUG_INVUL:10, JUG_PAUSA:100,   // Juggernaut contra 1, 2, 3 y 4 cazadores: golpes que aguanta cada vida, reliquias con las que aparece, cuadros sin recibir daño tras un golpe (pocos: atacar en equipo sí cuenta) y descanso entre poderes
   AGUA_GOLPES:5, AGUA_EMPUJE:2.8, AGUA_EXTRA:1, AGUA_ATURDIDO:6,   // Al agua: golpes hasta el empuje máximo, cuánto multiplica el retroceso, cuánto más por golpe recibido y cuadros de vuelo por golpe
   ESG_CUBRIR:60,                                // modo Esgrima: cuadros menos que se puede sostener la guardia
   ADREN_HP:20, ADREN_X:2,                       // adrenalina: vida a la que se activa en la última vida; cuánto multiplica daño y guardia
@@ -456,11 +458,11 @@ function leer(dev){
 /* =====================================================================
    4. ESTADO
    ===================================================================== */
-const OP={total:4,vidas:3,nivel:1,arena:0,modo:'normal',fantasma:true};
+const OP={total:4,vidas:3,nivel:1,arena:0,modo:'normal',fantasma:true,jug:-1};
 const MODOS={ // oculto: el modo sigue en el código, pero no sale en el menú
   normal:{n:'Normal',d:'Cada vida aguanta 3 golpes. Hay reliquias, y con cada eliminado los demás ganan un golpe.'},
   caos:{n:'Caos',d:'Hasta 8. Mucha vida, metas de daño, reliquias y golpes múltiples.'},
-  jugger:{n:'Juggernaut',d:'Uno, al azar, aparece con reliquias y más vida. Los demás van juntos contra él.'},
+  jugger:{n:'Juggernaut',d:'Uno aparece con reliquias y más vida; escoge quién o déjalo al azar. Los demás van juntos contra él.'},
   agua:{n:'Al agua',d:'Cada golpe empuja muchísimo y cada vez más. Los golpes no matan: solo el agua.'},
   raw:{oculto:true,n:'Raw',d:'Pura esgrima: sin reliquias, mejoras, vida extra, adrenalina ni fantasmas.'},
   esgrima:{oculto:true,n:'Esgrima',d:'Como Raw, pero cada vida aguanta solo 3 golpes, te cubres un segundo menos y no hay espadas tiradas.'},
@@ -523,7 +525,7 @@ function crearPJ(i,dev){
 function iniciar(demo,practica=false){
   G.pers=OP.modo==='personal'&&!demo?PERS:null; G.reg=G.pers?PERS.reg:REG0; G.demo=demo; G.practica=practica; G.cliente=false; G.red=false; G.arena=ARENAS[OP.arena]; G.F=[]; G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&!esRaw()&&!demo&&!practica; G.raw=esRaw()&&!demo&&!practica; G.esg=G.raw&&OP.modo==='esgrima'; if(G.esg)G.reg=REGE; G.empuje=OP.modo==='agua'&&!demo&&!practica; G.golpes=G.esg||G.empuje||(OP.modo==='normal'||OP.modo==='jugger')&&!demo&&!practica; G.flash=null; G.perd=G.elim=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null; G.arenaN=OP.arena;
   const n=demo?6:practica?humanos.length:cuantos();
-  G.nJug=n; G.jug=OP.modo==='jugger'&&!demo&&!practica?jugFijo>=0?jugFijo:R()*n|0:-1;
+  G.nJug=n; G.jug=OP.modo==='jugger'&&!demo&&!practica?jugFijo>=0?jugFijo:OP.jug>=0&&OP.jug<n?OP.jug:R()*n|0:-1;
   for(let i=0;i<n;i++)G.F.push(crearPJ(i,demo?null:humanos[i]||null));
   for(const f of G.F)donesIni(f);
   if(practica)for(const f of G.F)f.vidas=Infinity;          // sin límite de vidas ni final
@@ -681,6 +683,7 @@ function pasoFen(){
 function laser(x,y,d,E){G.parts.push({x,y,x1:x+d*2600,y1:y,vx:0,vy:0,c:DONES.laser.c,r:E,v:18,v0:18,g:0,tipo:6});}
 function rayo(x0,y0,x1,y1){G.parts.push({x:x0,y:y0,x1,y1,vx:0,vy:0,c:DONES.rayo.c,r:3,v:13,v0:13,g:0,tipo:5,s:R()*1e6|0});}
 function efectoAtaque(f){ // al salir el golpe, pegue o no
+  const jug=f.i===G.jug; if(jug&&G.t<f.cdDon)return;                 // el juggernaut no suelta poderes en cada golpe
   if(tiene(f,'lluvia')){const y=f.y-44*TAM(f);for(let i=0;i<12;i++){const a=i*PI/6+(f.cara<0?PI:0),vx=Math.cos(a)*19,vy=Math.sin(a)*19;G.armas.push({x:f.x+vx,y:y+vy,px:f.x,py:y,vx,vy,a,va:0,est:'vuelo',de:f,t:0,c:DONES.lluvia.c,efim:true});}Snd.fx('lanzar',f.x);}
   if(tiene(f,'iman')){ // jala a todos justo cuando sale la hoja
     Snd.fx('iman',f.x);anillo(f.x,f.y-42,DONES.iman.c);
@@ -698,6 +701,7 @@ function efectoAtaque(f){ // al salir el golpe, pegue o no
     Snd.fx('viento',f.x); for(let i=0;i<20;i++)part(f.x+f.cara*rnd(20,120),f.y-rnd(4,90),f.cara*rnd(12,28),rnd(-2,1),i%2?DONES.huracan.c:'#fffdf0',rnd(3,7),rnd(10,22),0,2);
     for(const o of G.F){const d=(o.x-f.x)*f.cara;if(!rival(o,f)||o.inv||d<10||d>330||Math.abs(o.y-f.y)>130)continue;const g=o.guardia?.45:1;o.vx+=f.cara*(20-d*.03)*g;o.vy=-6.5*g;o.suelo=false;if(!o.guardia&&o.est!=='aturd'){o.est='aturd';o.aturd=14;o.ext=0;o.picada=false;}o.ult=f;o.ultT=200;}
   }
+  if(jug)f.cdDon=G.t+CFG.JUG_PAUSA;
 }
 function pisoton(f,caia){ // el gigante cae y levanta a los que estén cerca
   temblor(14);Snd.fx('boom',f.x);anillo(f.x,f.y-4,DONES.gigante.c);
@@ -891,7 +895,7 @@ function herir(v,a,dano,dir,x,y){
   dano=Math.round(dano*v.r.recibe/100);
   const quita=G.golpes?a&&adren(a)?a.r.adrenX/100:1:dano;   // en Normal y Esgrima cuentan los golpes, no el daño
   const van=hpMax(v)-v.hp;                            // golpes que ya llevaba
-  v.hp-=quita; if(G.empuje)v.hp=Math.max(0,v.hp); v.flash=7; v.inv=CFG.INVUL_GOLPE; v.est='aturd'; v.aturd=CFG.ATURDIDO; v.dashA=1; v.guardia=false; v.picada=false; v.ext=0;
+  v.hp-=quita; if(G.empuje)v.hp=Math.max(0,v.hp); v.flash=7; v.inv=v.i===G.jug?CFG.JUG_INVUL:CFG.INVUL_GOLPE; v.est='aturd'; v.aturd=CFG.ATURDIDO; v.dashA=1; v.guardia=false; v.picada=false; v.ext=0;
   const k=(CFG.EMPUJE+clamp((hpMax(v)-v.hp)*(G.golpes?CFG.HP/hpMax(v):1),0,CFG.HP)*CFG.EMPUJE_EXTRA)*(dano<10?.7:1)*(a&&tiene(a,'gigante')?1.8:1)*(tiene(v,'gigante')?.4:1)*(a?a.r.empuje/100:1)*(G.empuje?CFG.AGUA_EMPUJE+van*CFG.AGUA_EXTRA:1);
   v.vx=dir*k; v.vy=-3.8-k*.14; v.suelo=false; v.stop=7; if(G.empuje){v.aturd+=(van+1)*CFG.AGUA_ATURDIDO;}
   if(a){a.stop=6;a.dano+=quita;v.ult=a;v.ultT=G.empuje?420:260;}
@@ -1710,10 +1714,12 @@ function plazas(){
   [...document.querySelector('.seg[data-op=total]').children].forEach((b,i)=>{b.hidden=i>=cupo();b.setAttribute('aria-pressed',i+1===Math.min(OP.total,cupo()));});
   PJS.slice(0,ver).forEach((p,i)=>{const d=document.createElement('div'),h=humanos[i];d.className='plaza'+(h?'':i<n?' bot':' vacia');d.style.setProperty('--col',p.c);
     d.innerHTML='<strong></strong><span></span>';d.firstChild.textContent=h?'J'+(i+1):i<n?'Bot':'Libre';d.lastChild.textContent=h?p.n+', '+nomDev(h):i<n?p.n:'';$('#plazas').append(d);});
+  $('#opJug').hidden=OP.modo!=='jugger'; if(OP.jug>=n)OP.jug=-1; const sj=$('#opJug .seg'); sj.innerHTML='';
+  for(let i=-1;i<n;i++){const b=document.createElement('button'),h=humanos[i];b.textContent=i<0?'Al azar':h?h[0]==='n'?nickDe(h):'J'+(i+1)+' '+PJS[i].n:'Bot '+PJS[i].n;b.setAttribute('aria-pressed',OP.jug===i);b.onclick=()=>{OP.jug=i;Snd.init();Snd.ui('boton');plazas();};sj.append(b);}
   $('#bK1').setAttribute('aria-pressed',humanos.includes('k1'));$('#bK2').setAttribute('aria-pressed',humanos.includes('k2'));
 }
 function unir(d,v){const i=humanos.indexOf(d);if(v===undefined)v=i<0;if(v&&i<0&&humanos.length<cupo())humanos.push(d);else if(!v&&i>=0)humanos.splice(i,1);else return;Snd.ui('boton');plazas();}
-const OPS={total:[1,2,3,4,5,6,7,8].map(v=>[v,v]),vidas:[1,2,3,5].map(v=>[v,v]),nivel:[[0,'Fácil'],[1,'Normal'],[2,'Difícil']]};
+const OPS={total:[1,2,3,4,5,6,7,8].map(v=>[v,v]),vidas:[1,2,3,5].map(v=>[v,v]),nivel:[[0,'Fácil'],[1,'Normal'],[2,'Difícil']],jug:[]};
 for(const el of document.querySelectorAll('.seg')){const k=el.dataset.op;for(const [v,t] of OPS[k]){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',OP[k]===v);
   b.onclick=()=>{OP[k]=v;[...el.children].forEach(q=>q.setAttribute('aria-pressed',q===b));Snd.init();Snd.ui('boton');plazas();};el.append(b);}}
 function ir(m){
