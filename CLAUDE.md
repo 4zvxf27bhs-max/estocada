@@ -119,6 +119,12 @@ Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODO
 - Molesta en silencio: sin nombre ni forma a la vista de los demás en línea, no recibe golpes y no suma bajas ni daño.
 - Con humanos vivos en la misma pantalla, la cámara los sigue a ellos y el fantasma no sale del cuadro. Si no, sigue al fantasma.
 
+**Controles táctiles** (celulares y tabletas; clase `tactil` en `body`)
+- Aparecen solos con pantalla táctil y se quitan al usar un teclado. Hacen de Teclado 1: escriben `T_izq`, `T_atq`, etc. en `abajo` y `latch`, así que también sirven en línea.
+- Palanca flotante a la izquierda; Atacar, Saltar, Cubrir, Impulso y Lanzar a la derecha, y pausa arriba. En Práctica salen también Diana y Reliquia.
+- Con controles táctiles el HUD va arriba; con el celular de lado, además, se achica y la cámara baja la acción para que no la tape.
+- Lo que solo va con teclado lleva la clase `tecl`; lo que solo va en táctil, `sinTecl`.
+
 ## Ideas descartadas (no regresarlas sin preguntar)
 
 - Tener que cubrirse a la misma altura del golpe.
