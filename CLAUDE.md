@@ -139,7 +139,9 @@ Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODO
   - **Dentro de claude.ai:** la capacidad `room` de los artefactos (`claude.use('room')`).
   - **En cualquier otra página web (Vercel):** sala directa (`salaDirecta`), sin cuentas. Quien crea la sala comparte un enlace que termina en `#sala-código`. Las computadoras se conectan entre sí por WebRTC; PeerJS (cargado de jsDelivr con versión y huella fijas, solo al crear o entrar) las presenta con su servidor público gratuito.
 - En una sala, pausa y fin muestran "Continuar en sala" grande (también es Enter) y "Salir de la sala" en pequeño (`botonesSala`). El anfitrión tiene además "Terminar la pelea" y "Revancha".
-- Cuando alguien sale o el anfitrión cierra, todos ven un aviso (`toast`). El anfitrión lo reparte en la clave `m`.
+- Salir de la sala siempre pregunta antes (`preguntarSalir`); el botón grande es "Quedarme". Cerrar la pestaña también pregunta.
+- Chat de la sala (`chatear`, `leerChat`, `decir`): estilo Minecraft, con avisos en amarillo ("ANA salió de la partida", "entró a la sala"). En la pelea flota y cada línea se borra a los 8 s; se abre con T o Enter, o con el botón Chat en táctil. En menú, pausa y fin va en `.sitioChat`. El amigo manda su mensaje en la clave `c`; el anfitrión reparte los últimos en `ch`. Todo texto se pinta con `textContent`.
+- Si el anfitrión cierra, los demás ven un aviso (`toast`) y regresan al menú.
 - Todos ven quién está en la sala y quién se fue: en los lugares del menú, en la sección En línea, en la pausa y al final. El anfitrión manda la lista en la clave `l` (`publicarSala`); los amigos la leen con `leerLista`.
 - Al abrir el archivo suelto (`file://`), la sección se oculta.
 - En la sala directa, el estado (`s`) y los botones (`i`) van por un canal rápido que puede perder mensajes; lo demás, por uno seguro. Algunas redes (escuelas, datos móviles) pueden bloquearla; para asegurarlas haría falta un servidor TURN propio.

@@ -145,6 +145,22 @@ body.tactil.jugando #toast{top:26%}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;width:max-content;max-width:90%;padding:12px 20px;font:22px/1.15 var(--display);letter-spacing:.02em;text-align:center;background:#0b2227;box-shadow:inset 0 0 0 4px var(--lima);pointer-events:none}
 .pila{flex-direction:column;margin-bottom:0}
 .pila .go{font-size:36px;padding:17px 40px}
+#seguro{z-index:10;text-align:center}
+#chat{width:min(440px,100%);text-align:left;margin:10px 0}
+.centro #chat{margin:0 auto 18px}
+#chat ul{list-style:none;padding:8px 10px;height:112px;overflow-y:auto;background:rgba(9,29,33,.6);font-size:14px;overflow-wrap:anywhere}
+#chat .aviso{color:#ffe14a}
+#chat form{display:flex}
+#chat #chatTx{flex:1;min-width:0;width:auto;margin:0;padding:9px 10px;font:inherit;color:inherit;text-transform:none;background:rgba(239,231,207,.16);border:0;border-radius:0}
+#chat.flota{position:fixed;left:calc(14px + env(safe-area-inset-left));bottom:128px;width:min(400px,70vw);margin:0;z-index:5;pointer-events:none}
+#chat.flota ul{height:auto;max-height:170px;padding:0;background:none}
+#chat.flota li{width:max-content;max-width:100%;padding:2px 8px;background:rgba(9,29,33,.72)}
+#chat.flota:not(.abierto) .vieja,#chat.flota:not(.abierto) form{display:none}
+#chat.flota.abierto{pointer-events:auto}
+#chat.flota.abierto form{background:#0b2227}
+.tactil #chat.flota{bottom:auto;top:calc(100px + env(safe-area-inset-top))}
+.tactil #chatTx{font-size:16px!important}
+#tChat{right:calc(60px + env(safe-area-inset-right))}
 /* ---------- Controles táctiles: solo en celulares y tabletas (body.tactil) ---------- */
 #tactil{--u:clamp(50px,15vmin,78px);position:fixed;inset:0;display:none;touch-action:none}
 .tactil.jugando #tactil,.tactil.jugando .tapa{display:block}
@@ -164,7 +180,8 @@ body.tactil.jugando #toast{top:26%}
 .tactil .tecl,.tactil #pista,body:not(.tactil) .sinTecl{display:none!important}
 .tactil #nick{font-size:16px}
 .tactil .pantalla{padding:max(24px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
-@media(orientation:landscape) and (max-height:520px){.tactil #hud{zoom:.66;padding-right:90px}.tactil #duelo{zoom:.75;padding-right:84px}.tactil #hud.duelo{top:112px}#tDiana{top:70px}#tReli{top:120px}}
+@media(orientation:landscape) and (max-height:520px){.tactil #chat.flota{top:62px;width:46vw}.tactil #chat.flota.abierto{top:6px}.tactil #chat.flota.abierto ul{max-height:64px}.tactil #hud{zoom:.66;padding-right:90px}.tactil.ensala #hud{padding-right:190px}.tactil.ensala #duelo{padding-right:164px}.tactil #duelo{zoom:.75;padding-right:84px}.tactil #hud.duelo{top:112px}#tDiana{top:70px}#tReli{top:120px}}
+@media(orientation:portrait){.tactil.ensala #hud{padding-right:132px}.tactil.ensala #duelo{padding-right:132px}}
 @media(orientation:portrait){.tactil.jugando #gira{display:block}}
 @media(max-width:820px){#duelo .rostro{display:none}#plazas{grid-template-columns:repeat(4,1fr)}.ops{grid-template-columns:repeat(2,1fr)}#modos{grid-template-columns:1fr}#persoPj{grid-template-columns:repeat(4,1fr)}#perso .ops3{grid-template-columns:1fr}#perso .desls{grid-template-columns:repeat(2,1fr)}.tec{columns:1}.pj{padding:4px 5px 6px}.pj .cara{display:none}.pj .vidas b{width:5px;height:5px}}
 @media(prefers-reduced-motion:reduce){#aviso.ver{animation-timing-function:steps(1)}.pj.golpe,.pj.adren,#duelo,#duelo .adren .bv{animation:none}}
@@ -185,9 +202,15 @@ body.tactil.jugando #toast{top:26%}
 </div>
 <button class="tapa" id="tPausa" aria-label="Pausa">II</button>
 <button class="tapa" id="tDiana" hidden>Diana</button><button class="tapa" id="tReli" hidden>Reliquia</button>
+<button class="tapa" id="tChat" hidden>Chat</button>
 <p id="gira">Gira el celular para ver mejor</p>
 
 <div id="toast" role="status" hidden></div>
+<div id="chat" hidden><ul aria-live="polite" aria-label="Chat de la sala"></ul><form><input id="chatTx" maxlength="80" autocomplete="off" aria-label="Escribe en el chat" placeholder="Escribe y presiona Enter"><button class="sec">Enviar</button></form></div>
+<section id="seguro" class="pantalla centro" role="alertdialog" aria-labelledby="seguroT" aria-describedby="seguroTx" hidden><div class="caja" style="width:min(620px,100%)">
+  <h2 id="seguroT">¿Seguro que quieres salir de la sala?</h2><p id="seguroTx" style="margin:12px 0 20px"></p>
+  <div class="acc pila"><button class="go" id="quedarme">Quedarme</button><button class="lnk" id="irme">Sí, salir</button></div>
+</div></section>
 
 <section id="menu" class="pantalla"><div class="caja">
   <h1>ESTOCADA</h1>
@@ -220,7 +243,7 @@ body.tactil.jugando #toast{top:26%}
   </div>
   <div id="linea" hidden>
     <strong>En línea</strong> <span id="lineaTx" aria-live="polite"></span>
-    <p class="quienes" hidden></p>
+    <p class="quienes" hidden></p><div class="sitioChat"></div>
     <div class="acc" style="margin:9px 0 0"><label id="lineaNick">Tu nombre <input id="nick" maxlength="8" autocomplete="off" spellcheck="false" placeholder="AMIGO"></label><span id="lineaBt" class="acc" style="margin:0"></span><claude-share></claude-share></div>
   </div>
   <p class="nota sinTecl"><b>En el celular:</b> mueve la palanca con el pulgar izquierdo; también sube y baja la hoja. Los botones de la derecha atacan, saltan, cubren, dan impulso y lanzan la espada. Se ve mejor de lado.</p>
@@ -250,6 +273,7 @@ body.tactil.jugando #toast{top:26%}
     <li><b>Reliquias</b> (con 4 combatientes o más): curan toda tu vida y dan un poder. Se acumulan, pero solo duran una vida.</li>
     <li><b>Modo Juggernaut:</b> uno, el que escojan o al azar, aparece con reliquias y más vida según cuántos lo enfrenten; cambian cada vez que reaparece. Los demás no se lastiman entre sí y ganan juntos si lo eliminan. Ataquen a la vez: casi no tiene protección entre golpe y golpe.</li>
     <li><b>Modo Al agua:</b> solo el agua quita vidas. Cada golpe empuja más que el anterior; con 5 encima, sales volando.</li>
+    <li><b>Chat de la sala</b> (en línea): en la pelea, T o Enter para escribir; en el celular, el botón Chat.</li>
     <li><b>Modo Personalizado:</b> tú decides las reglas y los ajustes de cada jugador. Se guardan en este navegador.</li>
     <li><b>Metas de daño</b> (en Caos): a los 50, 120, 200, 300 y 400 ganas una mejora para toda la partida.</li>
     <li><b>Fantasmas</b> (opción): si te eliminan, vuelas y molestas como pared, viento o trampa. Atacar la usa y saltar cambia de forma. Cubrirse resiste el viento.</li>
@@ -258,14 +282,14 @@ body.tactil.jugando #toast{top:26%}
 
 <section id="pausa" class="pantalla centro" hidden><div class="caja" style="width:auto;text-align:center">
   <h2>PAUSA</h2><p style="margin:10px 0 18px"><span class="tecl">Esc o P para seguir</span></p>
-  <p class="quienes" style="margin:0 auto 18px;max-width:44ch" hidden></p>
+  <p class="quienes" style="margin:0 auto 18px;max-width:44ch" hidden></p><div class="sitioChat"></div>
   <div class="acc" style="justify-content:center"><button class="go" id="seguir">Seguir</button><button class="sec" id="cortar" hidden>Terminar la pelea</button><button class="sec" id="salir">Salir al menú</button></div>
 </div></section>
 
 <section id="fin" class="pantalla centro" hidden><div class="caja" style="width:min(640px,100%)">
   <h2 id="ganador"></h2>
   <table class="ctl" id="tabla" style="margin:16px 0 22px"></table>
-  <p class="quienes" style="margin-bottom:18px" hidden></p>
+  <p class="quienes" style="margin-bottom:18px" hidden></p><div class="sitioChat"></div>
   <div class="acc"><button class="go" id="continuar" hidden>Continuar en sala</button><button class="go" id="revancha">Revancha</button><button class="sec" id="otra">Menú</button></div>
 </div></section>
 
@@ -515,7 +539,7 @@ function largo(c){ // si algo falta o viene raro, queda el valor normal
 const PERS_CLAVE='estocada-personal-2';              // si cambian las listas de arriba, sube el número: lo guardado antes ya no sirve
 let PERS=nuevoPers(); try{let j=localStorage.getItem(PERS_CLAVE);if(j)PERS=largo(JSON.parse(j));else if(j=localStorage.getItem('estocada-personal-1')){PERS=largo(JSON.parse(j));if(PERS.reg.espadas===12)PERS.reg.espadas=CFG.ESPADAS;}   // la versión 1 traía 12 espadas de fábrica
 }catch(e){}
-const red={sala:null,rol:'',msg:'',estado:'nada',anf:'',nick:'',ent:new Map(),ev:[],seq:0,gid:0,vistos:0,atAnt:0,mal:0,snaps:[],rt:0,k:0,hist:[],cnt:[0,0,0,0,0],prev:vacio(),yo:-1,partida:'',nombres:new Map(),mK:0,mVisto:0,lista:null,fueron:[],listaJ:''};   // en línea (sección 12); va aquí porque el menú lo lee al cargar
+const red={sala:null,rol:'',msg:'',estado:'nada',anf:'',nick:'',ent:new Map(),ev:[],seq:0,gid:0,vistos:0,atAnt:0,mal:0,snaps:[],rt:0,k:0,hist:[],cnt:[0,0,0,0,0],prev:vacio(),yo:-1,partida:'',nombres:new Map(),chat:[],chatN:0,ch:[],chK:0,chVisto:0,cK:0,cVisto:new Map(),lista:null,fueron:[],listaJ:''};   // en línea (sección 12); va aquí porque el menú lo lee al cargar
 const G={modo:'menu',demo:true,practica:false,rel:[],anun:[],fen:[],fan:[],tram:[],fantasma:false,raw:false,esg:false,golpes:false,jug:-1,empuje:false,reg:REG0,flash:null,perd:0,elim:0,F:[],armas:[],parts:[],textos:[],proy:[],t:0,intro:0,lento:0,fin:0,arena:ARENAS[0],faltan:0,duelo:null,arenaN:0};
 const cam={x:0,y:-120,z:.7,px:0,py:-120,pz:.7,sh:0};
 
@@ -1758,14 +1782,48 @@ function terminar(){
   $('#tabla').innerHTML='<thead><tr><th>Combatiente</th><th>Bajas</th><th>'+(G.golpes?'Golpes':'Daño')+'</th>'+(G.raw||G.golpes?'':'<th>Metas</th>')+'<th>Paradas perfectas</th></tr></thead><tbody>'+L.map(f=>`<tr><td><i style="background:${f.p.c}"></i>${f.dev||f.tag?f.nom+' ':''}${f.p.n}</td><td>${f.kills}</td><td>${f.dano}</td>${G.raw||G.golpes?'':`<td>${f.meta}</td>`}<td>${f.paradas}</td></tr>`).join('')+'</tbody>';
   Snd.ui('victoria'); ir('fin');
 }
-$('#jugar').onclick=$('#revancha').onclick=jugar; $('#otra').onclick=$('#salir').onclick=()=>{if(red.rol)dejarSala();else menu();}; $('#seguir').onclick=()=>pausar(false); $('#continuar').onclick=$('#cortar').onclick=()=>menu();
+$('#jugar').onclick=$('#revancha').onclick=jugar; $('#otra').onclick=$('#salir').onclick=()=>{if(red.rol)preguntarSalir();else menu();}; $('#seguir').onclick=()=>pausar(false); $('#continuar').onclick=$('#cortar').onclick=()=>menu();
 /* En una sala, seguir en ella es el botón grande y el de Enter; salir queda en pequeño. */
 function botonesSala(){
-  const s=!!red.rol,host=red.rol==='host'; pintarSala();
+  const s=!!red.rol,host=red.rol==='host'; pintarSala(); ponerChat();
   $('#seguir').textContent=s?'Continuar en sala':'Seguir'; $('#salir').textContent=s?'Salir de la sala':'Salir al menú'; $('#otra').textContent=s?'Salir de la sala':'Menú';
   $('#salir').className=$('#otra').className=s?'lnk':'sec'; $('#cortar').hidden=!host; $('#continuar').hidden=!s; $('#revancha').hidden=red.rol==='cliente'; $('#revancha').className=s?'sec':'go';
   for(const q of ['#seguir','#continuar'])$(q).parentElement.classList.toggle('pila',s);
 }
+function preguntarSalir(){
+  $('#seguroTx').textContent=red.rol==='host'?'Tú la creaste: si sales, se cierra para todos.':G.modo==='menu'?'Puedes regresar con el mismo enlace.':'Un bot tomará tu lugar en la pelea. Puedes regresar con el mismo enlace.';
+  $('#seguro').hidden=false; $('#quedarme').focus();
+}
+$('#quedarme').onclick=()=>$('#seguro').hidden=true; $('#irme').onclick=()=>{$('#seguro').hidden=true;if(red.rol)dejarSala();};
+addEventListener('beforeunload',e=>{if(red.rol){e.preventDefault();e.returnValue='';}});   // también al cerrar la pestaña
+/* ---------- Chat de la sala ----------
+   El amigo manda c = [número, texto]; el anfitrión junta todo y reparte ch = últimos [número, nombre, texto, aviso].
+   En la pelea flota y cada línea se borra sola; en menú, pausa y fin va dentro de la pantalla. */
+const limpiaChat=t=>String(t||'').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u2028-\u202e\u2066-\u2069]/g,' ').trim().slice(0,80);
+function chatear(n,t,a=0){ // solo el anfitrión
+  t=limpiaChat(t); if(red.rol!=='host'||!t)return; const L=red.ch; L.push([++red.chK,n,t,a]); while(L.length>(red.sala.directa?8:3))L.shift();
+  red.sala.presence({ch:L.slice()}).catch(()=>{}); anotar(n,t,a);
+}
+function anotar(n,t,a,callado){red.chatN++;red.chat.push({n,t,a,hora:callado?0:Date.now()});if(red.chat.length>60)red.chat.shift();if(a===2&&!callado&&G.modo!=='juego')toast(t);pintarChat();setTimeout(pintarChat,8100);}
+function leerChat(L){
+  if(!Array.isArray(L))return; const nuevo=!red.chVisto;
+  for(const q of L.slice(0,8))if(Array.isArray(q)&&N0(q[0],0,1e9)>red.chVisto){red.chVisto=N0(q[0],0,1e9);const t=limpiaChat(q[2]);if(t)anotar(limpio(q[1]),t,N0(q[3],0,2)|0,nuevo);}
+}
+function decir(t){t=limpiaChat(t);if(!t||!red.rol)return;if(red.rol==='host')chatear(red.nick,t);else red.sala.presence({c:[++red.cK,t]}).catch(()=>{});}
+function pintarChat(){
+  const u=$('#chat ul'),L=red.chat; if(u.dataset.n!==''+red.chatN){u.dataset.n=red.chatN;
+    u.replaceChildren(...L.map(q=>{const e=document.createElement('li');e.textContent=q.a?q.t:'<'+q.n+'> '+q.t;if(q.a)e.className='aviso';return e;})); u.scrollTop=1e6;}
+  [...u.children].forEach((e,i)=>e.classList.toggle('vieja',Date.now()-L[i].hora>8000));
+}
+function ponerChat(){ // lo lleva a la pantalla que se ve
+  const e=$('#chat'),j=G.modo==='juego',d=j?document.body:$('#'+G.modo+' .sitioChat'); const mueve=e.parentElement!==d; if(mueve)d.append(e);
+  e.classList.toggle('flota',j); e.classList.remove('abierto'); e.hidden=!red.rol; $('#tChat').hidden=!red.rol; document.body.classList.toggle('ensala',!!red.rol); if(mueve)$('#chat ul').scrollTop=1e6;
+}
+function abrirChat(){if(!red.rol)return;soltarToques();for(const k in abajo)abajo[k]=false;$('#chat').classList.add('abierto');$('#chat ul').scrollTop=1e6;$('#chatTx').focus();}
+function cerrarChat(){$('#chat').classList.remove('abierto');$('#chatTx').blur();}
+$('#chat form').onsubmit=e=>{e.preventDefault();decir($('#chatTx').value);$('#chatTx').value='';if(G.modo==='juego')cerrarChat();};
+$('#chatTx').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();cerrarChat();}});
+$('#tChat').onclick=()=>$('#chat').classList.contains('abierto')?cerrarChat():abrirChat();
 function dejarSala(){const host=red.rol==='host',m=host?'Cerraste la sala.':'Saliste de la sala.';salirSala(m);if(G.modo!=='menu')menu();toast(m);}
 const trasPelea=()=>{if(red.rol)menu();else jugar();};   // Enter o el control al terminar
 let toastT=0; function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3500);}
@@ -1824,6 +1882,8 @@ $('#bSon').onclick=()=>alterna('#bSon','on'); $('#bMus').onclick=()=>alterna('#b
 
 addEventListener('keydown',e=>{
   if(e.target&&e.target.tagName==='INPUT')return;
+  if(!$('#seguro').hidden){if(e.code==='Escape')$('#seguro').hidden=true;return;}
+  if(red.rol&&G.modo==='juego'&&!e.repeat&&!USADAS.has(e.code)&&(e.code==='KeyT'&&!G.practica||e.code==='Enter')){e.preventDefault();return abrirChat();}
   if(e.metaKey||e.altKey||e.ctrlKey&&!e.code.startsWith('Control')&&G.modo!=='juego')return;
   const c=e.code,enJuego=G.modo==='juego'; if(enJuego&&(USADAS.has(c)||c==='Tab'))e.preventDefault(); if(e.repeat)return;
   abajo[c]=latch[c]=true; Snd.init();
@@ -1899,7 +1959,7 @@ function botonEn(x,y){let m='',md=1e9;for(const b of document.querySelectorAll('
 {
   const T=$('#tactil');
   T.addEventListener('pointerdown',e=>{
-    e.preventDefault(); Snd.init(); const x=e.clientX,y=e.clientY,st=x<innerWidth*.45; if(st&&[...dedos.values()].some(d=>d.st))return;
+    e.preventDefault(); if($('#chat').classList.contains('abierto'))cerrarChat(); Snd.init(); const x=e.clientX,y=e.clientY,st=x<innerWidth*.45; if(st&&[...dedos.values()].some(d=>d.st))return;
     try{T.setPointerCapture(e.pointerId);}catch(q){} dedos.set(e.pointerId,{st,x,y,x0:x,y0:y,k:st?'':botonEn(x,y)}); leerToques();
   });
   T.addEventListener('pointermove',e=>{
@@ -2001,7 +2061,7 @@ function empaquetar(){
     G.armas.map(w=>[w.id||(w.id=++red.seq),r(w.x),r(w.y),r(w.a*100),w.est[0]==='c'?0:w.est[0]==='v'?1:2,Math.max(0,COLW.indexOf(w.c)),r(w.vx),w.n||0]),
     G.rel.map(q=>[r(q.x),r(q.y),q.suelo?1:0,LDON.indexOf(q.k)]),G.anun.map(q=>[q.x,q.y,q.t,q.t0,LDON.indexOf(q.k)]),red.ev,G.fen.map(q=>[q.k,r(q.x),r(q.y),q.t]),[G.perd,G.elim],
     G.fan.map(g=>[g.i,r(g.x),r(g.y),g.k,g.act,g.cd,g.cara,r(g.vx*10)]),G.tram.map(q=>[r(q.x),r(q.y),q.t]),G.duelo&&G.duelo.ap?[G.duelo.t,G.duelo.a,G.duelo.b,G.duelo.ap]:0,G.lento>0?1:0];
-  const peso=(G.pers?600:0)+(red.sala.directa?0:250);                         // las reglas personalizadas también ocupan parte de los 4 KB
+  const peso=(G.pers?600:0)+(red.sala.directa?0:600);                         // las reglas personalizadas también ocupan parte de los 4 KB
   while(JSON.stringify(s).length>3300-peso&&s[7].length)s[7]=s[7].slice(4);
   while(JSON.stringify(s).length>3700-peso&&s[4].length)s[4]=s[4].slice(0,-5);
   return s;
@@ -2104,14 +2164,14 @@ function alCambiar(){
   const P=pares();
   if(red.rol==='host'){
     const den=P.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.j===red.anf),ids=new Set(den.map(p=>'n:'+p.peer)); let cam2=false;
-    for(const h of humanos.slice())if(h[0]==='n'&&!ids.has(h)){const q=red.nombres.get(h)||'AMIGO';red.fueron=red.fueron.filter(n=>n!==q).concat(q);anunciarSala(q+' salió de la sala');humanos.splice(humanos.indexOf(h),1);cam2=true;const f=G.F.find(q=>q.dev===h);if(f&&G.red){f.dev=null;f.ant=vacio();}} // quien se va deja un bot
-    for(const d of ids)if(!humanos.includes(d)&&humanos.length<cupo()){humanos.push(d);cam2=true;const q=nickDe(d);red.fueron=red.fueron.filter(n=>n!==q);}
-    for(const p of den){red.nombres.set('n:'+p.peer,limpio(p.presence.n)||'AMIGO');recibirBotones(p);} if(cam2&&G.modo==='menu'){Snd.ui('boton');plazas();}else if(cam2)publicarSala();
+    for(const h of humanos.slice())if(h[0]==='n'&&!ids.has(h)){const q=red.nombres.get(h)||'AMIGO';red.fueron=red.fueron.filter(n=>n!==q).concat(q);chatear('',q+(G.modo==='menu'?' salió de la sala':' salió de la partida'),2);humanos.splice(humanos.indexOf(h),1);cam2=true;const f=G.F.find(q=>q.dev===h);if(f&&G.red){f.dev=null;f.ant=vacio();}} // quien se va deja un bot
+    for(const d of ids)if(!humanos.includes(d)&&humanos.length<cupo()){humanos.push(d);cam2=true;const q=nickDe(d);red.fueron=red.fueron.filter(n=>n!==q);chatear('',q+' entró a la sala',1);}
+    for(const p of den){const q=limpio(p.presence.n)||'AMIGO',C=p.presence.c;red.nombres.set('n:'+p.peer,q);if(Array.isArray(C)&&N0(C[0],0,1e9)>(red.cVisto.get(p.peer)||0)){red.cVisto.set(p.peer,N0(C[0],0,1e9));chatear(q,C[1]);}recibirBotones(p);} if(cam2&&G.modo==='menu'){Snd.ui('boton');plazas();}else if(cam2)publicarSala();
   }else if(red.rol==='cliente'){
     const h=P.find(p=>p.peer===red.anf);
     if(!h||!h.presence.a){if(P.length){const t=(red.anfN||'Tu amigo')+' cerró la sala.';salirSala(t);if(G.modo!=='menu')menu();toast(t);}return;}
     const lj=JSON.stringify(h.presence.l||0); if(lj!==red.listaJ){red.listaJ=lj;red.lista=leerLista(h.presence.l);pintarSala();if(G.modo==='menu')plazas();}
-    red.anfN=limpio(h.presence.n); const M=h.presence.m; if(Array.isArray(M)&&N0(M[0])>red.mVisto){red.mVisto=N0(M[0]);toast(String(M[1]).slice(0,40));}
+    red.anfN=limpio(h.presence.n); leerChat(h.presence.ch);
     const H=h.presence.h; if(H&&H.g!==red.partida){red.partida=H.g;clienteEmpieza(H);}else if(!H&&red.partida){red.partida='';if(G.cliente)menu();}
     if(h.presence.s)recibirEstado(h.presence.s);
   }
@@ -2129,17 +2189,16 @@ function leerLista(l){
 }
 function textoSala(){const L=red.lista;return L?'En la sala ('+L.en.length+'): '+L.en.map(q=>q.n+(q.yo?' (tú)':'')).join(', ')+'.'+(L.fueron.length?' Ya no están: '+L.fueron.join(', ')+'.':'')+(red.rol==='cliente'&&!L.en.some(q=>q.yo)?' Tú esperas un lugar: la sala está llena.':''):'';}
 function pintarSala(){for(const e of document.querySelectorAll('.quienes')){e.textContent=red.rol?textoSala():'';e.hidden=!e.textContent;}}
-function anunciarSala(t){toast(t);if(red.sala)red.sala.presence({m:[++red.mK,t]}).catch(()=>{});}   // el anfitrión avisa a todos
 function salirSala(msg){
-  const era=red.rol; red.lista=null;red.fueron=[];red.listaJ=''; red.rol='';red.anf='';red.partida=''; for(const h of humanos.slice())if(h[0]==='n')humanos.splice(humanos.indexOf(h),1);
-  if(red.sala)red.sala.presence({a:null,h:null,s:null,j:null,i:null,m:null,l:null}).catch(()=>{});
+  const era=red.rol; red.lista=null;red.fueron=[];red.listaJ=''; red.chat=[];red.chatN++;red.ch=[];red.chK=red.chVisto=0;pintarChat();$('#seguro').hidden=true; red.rol='';red.anf='';red.partida=''; for(const h of humanos.slice())if(h[0]==='n')humanos.splice(humanos.indexOf(h),1);
+  if(red.sala)red.sala.presence({a:null,h:null,s:null,j:null,i:null,l:null,c:null,ch:null}).catch(()=>{});
   if(era==='cliente'&&G.cliente)menu();else plazas(); pintarLinea(msg);
 }
 function pintarLinea(msg){
   if(msg)red.msg=msg;else if(red.rol)red.msg='';else msg=red.msg;
   const L=$('#linea'); if(red.estado==='nada'){L.hidden=true;return;} L.hidden=false; const t=$('#lineaTx'),b=$('#lineaBt'); b.innerHTML='';
   const bot=(tx,fn)=>{const q=document.createElement('button');q.className='sec';q.textContent=tx;q.onclick=()=>{Snd.init();fn();};b.append(q);};
-  pintarSala(); $('#lineaNick').hidden=red.estado!=='lista'||!!red.rol; $('#jugar').disabled=red.rol==='cliente';
+  pintarSala(); ponerChat(); $('#lineaNick').hidden=red.estado!=='lista'||!!red.rol; $('#jugar').disabled=red.rol==='cliente';
   const dir=red.sala&&red.sala.directa?red.sala:null;
   if(red.estado==='conectando')t.textContent='Conectando…';
   else if(red.estado==='abriendo')t.textContent='Abriendo la sala…';
@@ -2147,10 +2206,10 @@ function pintarLinea(msg){
   else if(red.estado==='no')t.textContent='Para jugar en línea, abre el enlace con tu cuenta de Claude y con una invitación de quien lo compartió.';
   else if(red.rol==='host'){const n=humanos.filter(h=>h[0]==='n').length;t.textContent='Tu sala está abierta. '+(n?n+(n===1?' amigo dentro.':' amigos dentro.')+' Presiona Pelear cuando estén listos.':dir?'Manda este enlace a tus amigos: '+dir.enlace+' .':'Pide a tus amigos que abran el enlace y entren.')+' Deja esta pestaña a la vista: aquí corre la partida.';
     if(dir)bot('Copiar enlace',async()=>{let ok=true;try{await navigator.clipboard.writeText(dir.enlace);}catch(e){ok=false;}t.textContent=ok?'Enlace copiado. Mándalo a tus amigos.':'Copia este enlace: '+dir.enlace;});
-    bot('Cerrar sala',dejarSala);}
-  else if(red.rol==='cliente'){t.textContent='Estás en la sala de '+(limpio((pares().find(p=>p.peer===red.anf)||{presence:{}}).presence.n)||'tu amigo')+(red.lista?'. Modo: '+MODOS[red.lista.modo].n:'')+'. La pelea empieza cuando esa persona presione Pelear.';bot('Salir de la sala',dejarSala);}
+    bot('Cerrar sala',preguntarSalir);}
+  else if(red.rol==='cliente'){t.textContent='Estás en la sala de '+(limpio((pares().find(p=>p.peer===red.anf)||{presence:{}}).presence.n)||'tu amigo')+(red.lista?'. Modo: '+MODOS[red.lista.modo].n:'')+'. La pelea empieza cuando esa persona presione Pelear.';bot('Salir de la sala',preguntarSalir);}
   else{const S=pares().filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.a);t.textContent=msg||(S.length?'Hay salas abiertas:':dir?dir.cod?'Tu amigo cerró la sala. Cuando la vuelva a abrir, podrás entrar.':'Crea una sala y manda el enlace a tus amigos. No necesitan cuenta.':'Crea una sala y tus amigos entran desde este mismo enlace.');
-    for(const p of S)bot('Entrar con '+(limpio(p.presence.n)||'AMIGO'),()=>{pantallaCompleta();red.nick=limpio($('#nick').value)||'AMIGO';guardarNick();red.rol='cliente';red.anf=p.peer;red.mVisto=Array.isArray(p.presence.m)?N0(p.presence.m[0]):0;red.partida=p.presence.h?p.presence.h.g:'';red.sala.presence({j:p.peer,n:red.nick,a:null});alCambiar();});
+    for(const p of S)bot('Entrar con '+(limpio(p.presence.n)||'AMIGO'),()=>{pantallaCompleta();red.nick=limpio($('#nick').value)||'AMIGO';guardarNick();red.rol='cliente';red.anf=p.peer;red.partida=p.presence.h?p.presence.h.g:'';red.sala.presence({j:p.peer,n:red.nick,a:null});alCambiar();});
     if(!dir||!dir.cod)bot('Crear sala',crearSala);}
 }
 function guardarNick(){try{localStorage.setItem('estocada-nick',red.nick);}catch(e){}}
@@ -2159,7 +2218,7 @@ function guardarNick(){try{localStorage.setItem('estocada-nick',red.nick);}catch
    Todos se conectan al anfitrión. Lo importante viaja por un canal seguro; el estado (s) y los botones (i), por uno
    rápido que puede perder mensajes: siempre llega otro más nuevo. */
 const PEERJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',PEERJS_SRI='sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
-const LLAVES=['a','n','h','j','s','i','m','l'],codigoSala=()=>(location.hash.match(/^#sala-([a-z0-9]{8})$/)||[])[1]||'';
+const LLAVES=['a','n','h','j','s','i','l','c','ch'],codigoSala=()=>(location.hash.match(/^#sala-([a-z0-9]{8})$/)||[])[1]||'';
 const azarId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(v=>'abcdefghjkmnpqrstuvwxyz23456789'[v%31]).join('');
 function cargarPeerJS(){return window.Peer?Promise.resolve():new Promise((si,no)=>{const k=document.createElement('script');k.src=PEERJS;k.integrity=PEERJS_SRI;k.crossOrigin='anonymous';k.onload=si;k.onerror=()=>{k.remove();no(new Error('red'));};document.head.append(k);});}
 function salaDirecta(cod){ // con código entra a esa sala; sin código puede abrir la suya
