@@ -125,6 +125,7 @@ h2{font:clamp(38px,6vw,72px)/1 var(--display)}
 .ctl th,.ctl td{text-align:left;padding:5px 10px 5px 0;border-top:1px solid rgba(239,231,207,.17);vertical-align:top}
 .ctl thead th{border:0;font-weight:400;font-size:13px;color:var(--lima)}
 #linea{background:rgba(239,231,207,.09);padding:12px 14px;margin:0 0 16px}
+#linea{overflow-wrap:anywhere}
 #linea strong{font:22px/1 var(--display);font-weight:400;color:var(--lima);margin-right:8px}
 #linea input{font:inherit;color:inherit;background:rgba(239,231,207,.14);border:0;padding:10px;width:120px;margin-left:6px;text-transform:uppercase}
 #linea input:focus-visible{outline:3px solid var(--lima)}
@@ -1829,7 +1830,7 @@ function bucle(t){
   muestras++; if(dt>21)lentos++; if(muestras>=120){if(lentos>45&&calidad>.5&&!document.hidden){calidad-=.15;medir();}muestras=lentos=0;}
 }
 /* =====================================================================
-   12. EN LÍNEA
+   12. EN LÍNEA  (dentro de claude.ai usa su sala; en cualquier otra página, una sala directa con enlace)
    Una persona es anfitriona: su navegador calcula la pelea. Las demás mandan
    sus botones y reciben el estado 30 veces por segundo. Tu propio personaje
    se mueve al instante en tu pantalla y se corrige con lo que diga el anfitrión.
@@ -2002,17 +2003,90 @@ function pintarLinea(msg){
   const L=$('#linea'); if(red.estado==='nada'){L.hidden=true;return;} L.hidden=false; const t=$('#lineaTx'),b=$('#lineaBt'); b.innerHTML='';
   const bot=(tx,fn)=>{const q=document.createElement('button');q.className='sec';q.textContent=tx;q.onclick=()=>{Snd.init();fn();};b.append(q);};
   $('#lineaNick').hidden=red.estado!=='lista'||!!red.rol; $('#jugar').disabled=red.rol==='cliente';
+  const dir=red.sala&&red.sala.directa?red.sala:null;
   if(red.estado==='conectando')t.textContent='Conectando…';
+  else if(red.estado==='abriendo')t.textContent='Abriendo la sala…';
+  else if(red.estado==='falla'){t.textContent=msg;bot('Volver a intentar',()=>conectarDirecto(dir?dir.cod:codigoSala()));bot('Crear mi sala',()=>{history.replaceState(null,'',location.pathname+location.search);conectarDirecto('');crearSala();});}
   else if(red.estado==='no')t.textContent='Para jugar en línea, abre el enlace con tu cuenta de Claude y con una invitación de quien lo compartió.';
-  else if(red.rol==='host'){const n=humanos.filter(h=>h[0]==='n').length;t.textContent='Tu sala está abierta. '+(n?n+(n===1?' amigo dentro.':' amigos dentro.')+' Presiona Pelear cuando estén listos.':'Pide a tus amigos que abran el enlace y entren.')+' Deja esta pestaña a la vista: aquí corre la partida.';bot('Cerrar sala',()=>salirSala());}
+  else if(red.rol==='host'){const n=humanos.filter(h=>h[0]==='n').length;t.textContent='Tu sala está abierta. '+(n?n+(n===1?' amigo dentro.':' amigos dentro.')+' Presiona Pelear cuando estén listos.':dir?'Manda este enlace a tus amigos: '+dir.enlace+' .':'Pide a tus amigos que abran el enlace y entren.')+' Deja esta pestaña a la vista: aquí corre la partida.';
+    if(dir)bot('Copiar enlace',async()=>{let ok=true;try{await navigator.clipboard.writeText(dir.enlace);}catch(e){ok=false;}t.textContent=ok?'Enlace copiado. Mándalo a tus amigos.':'Copia este enlace: '+dir.enlace;});
+    bot('Cerrar sala',()=>salirSala());}
   else if(red.rol==='cliente'){t.textContent='Estás en la sala de '+(limpio((pares().find(p=>p.peer===red.anf)||{presence:{}}).presence.n)||'tu amigo')+'. La pelea empieza cuando esa persona presione Pelear.';bot('Salir de la sala',()=>salirSala());}
-  else{const S=pares().filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.a);t.textContent=msg||(S.length?'Hay salas abiertas:':'Crea una sala y tus amigos entran desde este mismo enlace.');
+  else{const S=pares().filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.a);t.textContent=msg||(S.length?'Hay salas abiertas:':dir?dir.cod?'Tu amigo cerró la sala. Cuando la vuelva a abrir, podrás entrar.':'Crea una sala y manda el enlace a tus amigos. No necesitan cuenta.':'Crea una sala y tus amigos entran desde este mismo enlace.');
     for(const p of S)bot('Entrar con '+(limpio(p.presence.n)||'AMIGO'),()=>{red.nick=limpio($('#nick').value)||'AMIGO';guardarNick();red.rol='cliente';red.anf=p.peer;red.partida=p.presence.h?p.presence.h.g:'';red.sala.presence({j:p.peer,n:red.nick,a:null});pintarLinea();});
-    bot('Crear sala',()=>{const y=miPar();if(!y)return;red.nick=limpio($('#nick').value)||'AMIGO';guardarNick();red.rol='host';red.anf=y.peer;red.sala.presence({a:1,n:red.nick,h:null,s:null,j:null});plazas();pintarLinea();});}
+    if(!dir||!dir.cod)bot('Crear sala',crearSala);}
 }
 function guardarNick(){try{localStorage.setItem('estocada-nick',red.nick);}catch(e){}}
+/* Sala directa: fuera de claude.ai las computadoras se conectan entre sí (WebRTC). PeerJS solo las presenta.
+   Ofrece lo mismo que la sala de claude.ai (peers, onPeers, presence), así que el resto del juego no nota la diferencia.
+   Todos se conectan al anfitrión. Lo importante viaja por un canal seguro; el estado (s) y los botones (i), por uno
+   rápido que puede perder mensajes: siempre llega otro más nuevo. */
+const PEERJS='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js',PEERJS_SRI='sha384-x0YgkOr/3UOZP2CRDxGW9e0Q+2Qjyr3uJrm4xU32Y7ZCNAo7Cc7bjhrZMi/dwczu';
+const LLAVES=['a','n','h','j','s','i'],codigoSala=()=>(location.hash.match(/^#sala-([a-z0-9]{8})$/)||[])[1]||'';
+const azarId=()=>[...crypto.getRandomValues(new Uint8Array(8))].map(v=>'abcdefghjkmnpqrstuvwxyz23456789'[v%31]).join('');
+function cargarPeerJS(){return window.Peer?Promise.resolve():new Promise((si,no)=>{const k=document.createElement('script');k.src=PEERJS;k.integrity=PEERJS_SRI;k.crossOrigin='anonymous';k.onload=si;k.onerror=()=>{k.remove();no(new Error('red'));};document.head.append(k);});}
+function salaDirecta(cod){ // con código entra a esa sala; sin código puede abrir la suya
+  const clave=cod||azarId(),yo='estocada-'+(cod?'i-'+azarId():clave),mia={},otros=new Map(); let avisa=()=>{},falla=()=>{},peer=null,abriendo=null,seq=0,muerta=false;
+  const par=(id,pr,m)=>({peer:id,sameTab:m,kind:'viewer',presence:pr});
+  const fuera=o=>{if(otros.get(o.id)!==o)return;otros.delete(o.id);try{o.con.close();}catch(e){}avisa();if(cod)falla('La sala se cerró o se perdió la conexión.');};
+  const firmes=()=>{const q={};for(const k in mia)if(k!=='s'&&k!=='i')q[k]=mia[k];return q;};
+  const mandar=(o,q)=>{try{if(o.con.open)o.con.send(JSON.stringify(q));}catch(e){}};
+  function recibir(o,t,rapido){
+    let q; o.visto=Date.now(); if(typeof t!=='string'||t.length>20000)return; try{q=JSON.parse(t);}catch(e){return;} if(!q||typeof q!=='object')return;
+    if(rapido){if(!(q.q>o.q))return; o.q=q.q; if(q.s){if(!o.pr.h||q.g!==o.pr.h.g)return;o.pr.s=q.s;} if(q.i)o.pr.i=q.i;}   // lo de otra pelea no cuenta
+    else{if(q.adios)return fuera(o); if(q.vivo)return; for(const k of LLAVES)if(k in q){if(q[k]===null)delete o.pr[k];else o.pr[k]=q[k];} if('h' in q)delete o.pr.s; o.listo=true;}
+    avisa();
+  }
+  function unirCon(con){
+    const o={id:con.peer,con,pr:{},q:0,listo:false,visto:Date.now(),rap:null};
+    con.on('open',()=>{
+      const v=otros.get(o.id); if(v)try{v.con.close();}catch(e){} o.visto=Date.now(); otros.set(o.id,o);
+      try{o.rap=con.peerConnection.createDataChannel('rapido',{negotiated:true,id:50,ordered:false,maxRetransmits:0});o.rap.onmessage=e=>recibir(o,e.data,true);}catch(e){}
+      mandar(o,firmes());
+    });
+    con.on('data',t=>recibir(o,t,false)); con.on('close',()=>fuera(o)); con.on('error',()=>fuera(o));
+  }
+  const abrir=()=>abriendo=abriendo||cargarPeerJS().then(()=>new Promise((si,no)=>{
+    peer=new Peer(yo,{debug:0}); let listo=false; const plazo=setTimeout(()=>no(new Error('tiempo')),20000);
+    peer.on('open',()=>{if(listo)return;listo=true;if(cod)unirCon(peer.connect('estocada-'+cod,{reliable:true,serialization:'raw'}));else{clearTimeout(plazo);si();}});
+    if(cod){const q=setInterval(()=>{const o=otros.get('estocada-'+cod);if(o&&o.listo){clearInterval(q);clearTimeout(plazo);si();}else if(muerta)clearInterval(q);},60);}
+    else peer.on('connection',unirCon);
+    peer.on('disconnected',()=>{if(!muerta&&!peer.destroyed)setTimeout(()=>{if(!muerta&&!peer.destroyed&&peer.disconnected)peer.reconnect();},2500);});   // sin esto ya no entraría nadie nuevo
+    peer.on('error',e=>{if(!cod&&listo)return;if(e.type==='peer-unavailable')no(new Error('no-existe'));else if(!listo)no(e);});
+  })).catch(e=>{cerrar();throw e;});
+  const latido=setInterval(()=>{for(const o of [...otros.values()]){if(Date.now()-o.visto>12000)fuera(o);else mandar(o,{vivo:1});}},1500);
+  const adios=()=>{for(const o of otros.values())mandar(o,{adios:1});};
+  function cerrar(){if(muerta)return;muerta=true;adios();clearInterval(latido);removeEventListener('pagehide',adios);if(peer)setTimeout(()=>peer.destroy(),200);}
+  addEventListener('pagehide',adios);
+  return {directa:true,cod,enlace:location.href.split('#')[0]+'#sala-'+clave,abrir,cerrar,
+    peers:()=>[par(yo,mia,true),...[...otros.values()].filter(o=>o.listo).map(o=>par(o.id,o.pr,false))],
+    onPeers(f,g){avisa=f;falla=g;},
+    async presence(q){
+      const f={},r={}; for(const k in q){if(q[k]===null)delete mia[k];else mia[k]=q[k]; if((k==='s'||k==='i')&&q[k]!==null)r[k]=q[k];else f[k]=q[k];}
+      if(Object.keys(f).length)for(const o of otros.values())mandar(o,f);
+      if(Object.keys(r).length){r.q=++seq;if(r.s&&mia.h)r.g=mia.h.g;const t=JSON.stringify(r);for(const o of otros.values())if(o.rap&&o.rap.readyState==='open'&&o.rap.bufferedAmount<65536)try{o.rap.send(t);}catch(e){}}
+    }};
+}
+function conectarDirecto(cod){
+  if(red.sala&&red.sala.cerrar)red.sala.cerrar(); const r=salaDirecta(cod); red.sala=r; red.msg='';
+  r.onPeers(()=>{if(red.sala===r)alCambiar();},m=>{if(red.sala!==r)return;if(red.rol)salirSala();red.estado='falla';pintarLinea(m);});
+  if(!cod){red.estado='lista';pintarLinea();return;}
+  red.estado='conectando';pintarLinea();
+  r.abrir().then(()=>{if(red.sala===r){red.estado='lista';pintarLinea();}},e=>{if(red.sala!==r)return;red.estado='falla';
+    pintarLinea(e.message==='no-existe'?'Esa sala no está abierta. Pide a tu amigo que la abra y vuelve a intentar.':'No se pudo conectar. Revisa tu internet; algunas redes, como las de escuelas, bloquean este tipo de conexión.');});
+}
+function crearSala(){
+  const y=miPar(),r=red.sala;if(!y)return;red.nick=limpio($('#nick').value)||'AMIGO';guardarNick();
+  const ya=()=>{red.rol='host';red.anf=y.peer;r.presence({a:1,n:red.nick,h:null,s:null,j:null});plazas();pintarLinea();};
+  if(!r.directa)return ya();
+  red.estado='abriendo';pintarLinea();
+  r.abrir().then(()=>{if(red.sala===r){red.estado='lista';ya();}},()=>{if(red.sala===r){conectarDirecto('');pintarLinea('No se pudo abrir la sala. Revisa tu internet y vuelve a intentar.');}});
+}
+addEventListener('hashchange',()=>{if(red.sala&&red.sala.directa&&codigoSala()&&codigoSala()!==red.sala.cod){if(red.rol)salirSala();conectarDirecto(codigoSala());}});
 async function conectar(){
-  if(!window.claude||!claude.use)return; red.estado='conectando'; pintarLinea(); try{$('#nick').value=localStorage.getItem('estocada-nick')||'';}catch(e){}
+  try{$('#nick').value=localStorage.getItem('estocada-nick')||'';}catch(e){}
+  if(!window.claude){if(/^http/.test(location.protocol)&&window.RTCPeerConnection)conectarDirecto(codigoSala());return;}
+  if(!claude.use)return; red.estado='conectando'; pintarLinea();
   let r=null; try{r=await claude.use('room');}catch(e){} if(!r){red.estado='no';pintarLinea();return;}
   red.sala=r; red.estado='lista'; pintarLinea();
   r.onPeers(alCambiar,()=>{red.sala=null;if(red.rol)salirSala();red.estado='no';pintarLinea();});

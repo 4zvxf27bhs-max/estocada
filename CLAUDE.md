@@ -119,14 +119,19 @@ Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODO
 
 ## En línea
 
-- Usa la capacidad `room` de los artefactos de Claude (`claude.use('room')`). **Solo funciona dentro de claude.ai**; al abrir el archivo suelto, la sección se oculta.
-- Página: https://claude.ai/artifact/APczRAtTong9VwqooL7XYn. Declara las capacidades `room: {}` y `ui: {claims: "all"}`; consérvalas al actualizarla. Actualiza esa misma página, no crees otra.
-- Para jugar juntos, los amigos necesitan cuenta de Claude e invitación por correo. Con el enlace público no entran a la sala.
+- Hay dos conexiones con la misma interfaz (`peers`, `onPeers`, `presence`); el resto del juego no distingue cuál usa:
+  - **Dentro de claude.ai:** la capacidad `room` de los artefactos (`claude.use('room')`).
+  - **En cualquier otra página web (Vercel):** sala directa (`salaDirecta`), sin cuentas. Quien crea la sala comparte un enlace que termina en `#sala-código`. Las computadoras se conectan entre sí por WebRTC; PeerJS (cargado de jsDelivr con versión y huella fijas, solo al crear o entrar) las presenta con su servidor público gratuito.
+- Al abrir el archivo suelto (`file://`), la sección se oculta.
+- En la sala directa, el estado (`s`) y los botones (`i`) van por un canal rápido que puede perder mensajes; lo demás, por uno seguro. Algunas redes (escuelas, datos móviles) pueden bloquearla; para asegurarlas haría falta un servidor TURN propio.
+- Vercel publica solo cada push a `main` de GitHub. La página de claude.ai se actualiza aparte.
+- Página de claude.ai: https://claude.ai/artifact/APczRAtTong9VwqooL7XYn. Declara las capacidades `room: {}` y `ui: {claims: "all"}`; consérvalas al actualizarla. Actualiza esa misma página, no crees otra.
+- Para jugar juntos en claude.ai, los amigos necesitan cuenta de Claude e invitación por correo. Con el enlace público no entran a la sala.
 - El anfitrión calcula la pelea y manda el estado 30 veces por segundo. Los invitados mandan botones y predicen solo a su personaje.
 - Límite de 4 KB por mensaje: `empaquetar` recorta efectos y espadas fantasma si hace falta.
 - En el invitado (`G.cliente`) no se deciden golpes, muertes ni poderes. Todo efecto nuevo debe calcularse en el anfitrión y viajar en el estado o como evento (`ev` / `efecto`).
-- Falta probarlo con personas y cuentas reales. Hasta ahora solo se ha simulado.
-- Para vender el juego habría que cambiar esto por un servidor propio.
+- Falta probarlo con personas y cuentas reales. La sala directa se probó con tres ventanas en una misma computadora, no entre redes distintas.
+- Para vender el juego conviene un servidor propio para presentar y conectar jugadores.
 
 ## Pruebas
 
