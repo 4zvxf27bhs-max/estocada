@@ -316,7 +316,7 @@ body.espia #tactil{display:none!important}
     <li><b>Avanzar + mantener atacar</b>, también con arriba, carga con la espada como bayoneta.</li>
     <li><b>Abajo + atacar en el aire</b> cae en picada. Mantén saltar para atravesar plataformas finas.</li>
     <li><b>Modo Normal:</b> cada golpe empuja más que el anterior. Pierdes la vida si caes al agua o si te dan 3 golpes.</li>
-    <li><b>El mapa se derrumba</b> poco a poco, de las orillas al centro. Lo que parpadea en rojo está por caerse. A los 10 minutos queda solo el centro.</li>
+    <li><b>El mapa se derrumba</b> poco a poco, de las orillas al centro. Lo que parpadea en rojo está por caerse. A los 3 minutos queda solo el centro.</li>
     <li><b>Molino</b> (en Normal, Batalla, Personalizado y Práctica): las aspas giran. Súbete y te llevan; paradas, te avientan. El techo también se pisa.</li>
     <li><b>Perrito</b> (en todos los modos): se pisa lo que tiene contorno oscuro: el porro, la mano, la boca y la nariz. Con doble salto llegas a la boca.</li>
     <li><b>Mazmorra</b> (en Batalla, Personalizado y Práctica): los portales te cruzan, los resortes te lanzan, los barriles explotan y las cajas se rompen. La lava y el láser quitan un golpe.</li>
@@ -326,7 +326,6 @@ body.espia #tactil{display:none!important}
     <li><b>Modo Batalla:</b> cada golpe quita un cuadro de vida, sea de espada, de puño o de reliquia. Tienes 3 por vida.</li>
     <li><b>Cada eliminado</b> (en Normal y Batalla) les cura un golpe a los demás, que desde ahí aguantan uno más. El tope es 6.</li>
     <li><b>Adrenalina:</b> en tu última vida, al quedarte 2 golpes o menos, los tuyos quitan 2 y te cubres el doble de tiempo hasta morir.</li>
-    <li><b>Modo Caos:</b> cada vida aguanta 4 golpes y empieza con una reliquia al azar. Caen más reliquias, y cada rato hay un evento para todos: lluvia de meteoros, tornados, gigantes, poca gravedad…</li>
     <li><b>Equipos:</b> todo Fuego es naranja y todo Hielo es azul. Tu color propio queda en tu barra de vida y en tu cuadro. No puedes lastimar a los tuyos.</li>
     <li><b>La bomba:</b> nadie pega y todos tienen una sola vida. Si la traes, corres más: toca a alguien para pasársela. Quien la recibe se queda quieto un instante.</li>
     <li><b>La corona:</b> quien la trae es más lento y todos lo ven. Un golpe se la tumba.</li>
@@ -334,7 +333,7 @@ body.espia #tactil{display:none!important}
     <li><b>Carrera armada:</b> espada, espadón, lanzador y puño. Nadie se queda sin vidas.</li>
     <li><b>Gira de mapas:</b> una vida por ronda y el mapa se cae rápido. Gana quien junte 5 rondas.</li>
     <li><b>Skins:</b> se desbloquean pasando niveles de la Historia.</li>
-    <li><b>Golpes múltiples</b> (en Caos): lanzar, picar, pegar agachado o cargar contra 2 o más a la vez desata algo especial.</li>
+    <li><b>Golpes múltiples</b> (en Personalizado): lanzar, picar, pegar agachado o cargar contra 2 o más a la vez desata algo especial.</li>
     <li><b>Último duelo:</b> al quedar dos, la arena se encoge. Si ya te eliminaron, salta dos veces para apostar: cubrirse cambia de jugador y atacar apuesta. Es anónima y ya no se cambia.</li>
     <li><b>Reliquias</b> (con 4 combatientes o más): curan toda tu vida y dan un poder. Se acumulan, pero solo duran una vida.</li>
     <li><b>Modo Juggernaut:</b> uno, el que escojan o al azar, aparece con reliquias y más vida según cuántos lo enfrenten; cambian cada vez que reaparece. Los demás no se lastiman entre sí y ganan juntos si lo eliminan. Ataquen a la vez: casi no tiene protección entre golpe y golpe.</li>
@@ -391,7 +390,7 @@ const CFG={
   HP_TOPE:200,                                  // la vida máxima nunca pasa de aquí
   HP_POR_ELIMINADO:20,                          // vida máxima adicional para los demás cuando alguien pierde su última vida
   GOLPES:3, GOLPES_TOPE:6, GOLPES_ELIM:1,       // Normal y Esgrima: golpes que aguanta cada vida. Solo Normal: máximo y lo que ganan los demás con cada eliminado
-  MAX_COMBATIENTES:5,                           // en Caos y Personalizado caben 8; en los demás modos, estos
+  MAX_COMBATIENTES:5,                           // en Personalizado, Equipos y La bomba caben 8; en los demás modos, estos
   JUG_GOLPES:[3,7,10,14], JUG_RELIQUIAS:[1,1,3,4], JUG_INVUL:10, JUG_PAUSA:[450,100,100,100],   // Juggernaut contra 1, 2, 3 y 4 cazadores: golpes que aguanta cada vida, reliquias con las que aparece, cuadros sin recibir daño tras un golpe (pocos: atacar en equipo sí cuenta) y descanso entre poderes
   AGUA_PASOS:4, AGUA_EMPUJE:2.8, AGUA_EXTRA:1, AGUA_ATURDIDO:6,   // Modo Normal (clave agua): cuánto crece el empuje del primer golpe al último, cuánto multiplica el retroceso, cuánto más por golpe recibido y cuadros de vuelo por golpe
   ESG_CUBRIR:60,                                // modo Esgrima: cuadros menos que se puede sostener la guardia
@@ -628,7 +627,7 @@ const OP={total:4,vidas:3,nivel:1,mapas:{},modo:'agua',fantasma:true,jug:-1,eqs:
 const MODOS={ // oculto: el modo sigue en el código, pero no sale en el menú
   agua:{n:'Normal',d:'Cada golpe empuja muchísimo y cada vez más. Te matan el agua o 3 golpes, y con cada eliminado los demás aguantan uno más, hasta 6.'},   // el de siempre al abrir el juego
   normal:{n:'Batalla',d:'Cada vida aguanta 3 golpes. Hay reliquias, y con cada eliminado los demás ganan un golpe.'},
-  caos:{n:'Caos',d:'Hasta 8. Cada vida empieza con una reliquia al azar, y cada rato pasa algo que afecta a todos: meteoros, tornados, gigantes, poca gravedad…'},
+  caos:{oculto:true,n:'Caos',d:'Hasta 8. Cada vida empieza con una reliquia al azar, y cada rato pasa algo que afecta a todos: meteoros, tornados, gigantes, poca gravedad…'},
   jugger:{n:'Juggernaut',d:'Uno aparece con reliquias y más vida; escoge quién o déjalo al azar. Los demás van juntos contra él.'},
   equipos:{n:'Equipos',d:'Fuego contra Hielo, hasta 8. Los de tu equipo no se lastiman. Tú escoges quién va con quién.'},
   bomba:{n:'La bomba',d:'Hasta 8, sin golpes y con una sola vida. Toca a alguien para pasarle la bomba antes de que truene.'},
@@ -665,7 +664,7 @@ const SIS=[ // grupo, [clave, nombre]
 const LSIS=SIS.flatMap(g=>g[1].map(q=>q[0]));
 const REGN=[['apar','Las reliquias aparecen',['Nunca','Al eliminar','Cada 20 s','Las dos'],1],['muere','Al morir, las reliquias',['Caen','Se pierden','Se conservan'],1],['duelo','Último duelo',['No','Sí'],1],
   ['juego','Se gana',['Eliminando','Bomba','Corona','Carrera armada'],0],['vida','La vida es de',['Puntos','3 golpes','5 golpes','8 golpes'],0],['equipos','Por equipos',['No','Sí'],0],
-  ['ruleta','Algo cambia cada rato',['No','Ruleta','Eventos de Caos'],0],['inicio','Cada vida empieza con',['Nada','1 reliquia al azar','2 al azar'],0],['empuje','Empuje de los golpes',['Normal','Enorme'],0],['cae','El mapa se cae',['No','Lento','Rápido'],1]];
+  ['ruleta','Algo cambia cada rato',['No','Ruleta','Eventos locos'],0],['inicio','Cada vida empieza con',['Nada','1 reliquia al azar','2 al azar'],0],['empuje','Empuje de los golpes',['Normal','Enorme'],0],['cae','El mapa se cae',['No','Lento','Rápido'],1]];
 const REGK=[['espadas','Espadas en el mapa',0,20,1,CFG.ESPADAS],['min','Reliquias desde cuántos combatientes',2,8,1,CFG.RELIQUIA_MIN]];
 const TODAS=['gigante','huracan','meteoro','lluvia','rayo','laser','iman','tiempo','espadon','caos'];   // mismo orden que DONES
 const nuevoR=()=>({...Object.fromEntries(NUMS.map(q=>[q[0],q[5]])),...Object.fromEntries(LSIS.map(k=>[k,true])),ini:[]});
@@ -1094,11 +1093,11 @@ function pasoDuelo(){
 
 /* =====================================================================
    5f. MAPA: derrumbe por etapas y aparatos
-   Todos los mapas se van cayendo de las orillas al centro y de arriba hacia abajo. A los 10 minutos queda
+   Todos los mapas se van cayendo de las orillas al centro y de arriba hacia abajo. A los 3 minutos queda
    la misma arena del duelo final, y de ahí ya no se reduce. Todo sale del reloj del anfitrión (G.reloj),
    así que los invitados lo calculan igual sin recibir nada más.
    ===================================================================== */
-const DERR_T=31680,DERR_N=20,DERR_AVISO=180;        // cuadros hasta quedar en la arena del duelo, en cuántas etapas y con cuánto aviso
+const DERR_T=9504,DERR_N=20,DERR_AVISO=180;        // cuadros (3 minutos) hasta quedar en la arena del duelo, en cuántas etapas y con cuánto aviso
 const orillas=A=>A.fin||[-A.duelo,A.duelo];          // orillas de la arena del duelo; casi siempre está centrada
 function arenaEn(A,k){ // cómo está el mapa en la etapa k; en la última es la arena del duelo
   if(k<=0)return A; const q=Math.min(1,k/DERR_N),fijas=A.plats.filter(p=>!p.va),juega=fijas.filter(p=>!p.no),media=Math.max(...fijas.map(p=>Math.max(-p.x,p.x+p.w)));
@@ -1119,7 +1118,7 @@ function armarArena(k){ // k: etapa nueva. Sin k, solo cambiaron las cajas
 }
 const apoyo=(x,y)=>G.base.plats.some(p=>!p.no&&!p.mov&&Math.abs(p.y-y)<3&&x>p.x+14&&x<p.x+p.w-14);   // un aparato existe mientras tenga piso
 function pasoDerrumbe(){
-  if(G.demo||G.practica||G.duelo&&G.duelo!==true)return; if(!G.reg.cae)return; const T=DERR_T/DERR_N/(G.reg.cae===2?6:1),k=Math.min(DERR_N,G.reloj/T|0);
+  if(G.demo||G.practica||G.duelo&&G.duelo!==true)return; if(!G.reg.cae)return; const T=DERR_T/DERR_N/(G.reg.cae===2?1.8:1),k=Math.min(DERR_N,G.reloj/T|0);
   if(k>G.etapa){
     const A=G.base,P=pedazos(A,arenaEn(ARENAS[G.arenaN],k)); armarArena(k); A.perro&&k===DERR_N?pintarArenaPx():borrarPx(P);   // en la última, al Perrito se le va el porro
     for(const p of P)for(let i=0,n=Math.min(26,8+p.w/14);i<n;i++){const x=rnd(p.x,p.x+p.w);part(x,yEn(p,x)+rnd(0,Math.min(p.h,p.c?140:1e3)),rnd(-3,3),rnd(-5,2),(A.cerrada?LADRILLO:A.molino||A.perro?MADERA:PIEDRA)[1+i%5],rnd(8,24),rnd(40,80),1);}
@@ -2856,7 +2855,7 @@ const HIST=[
   {n:'La rueda decide',a:13,modo:'ruleta',vidas:3,skin:5,reto:'Ruleta',obj:'LA REGLA CAMBIA CADA 20 SEGUNDOS',tx:'En la feria manda la rueda: cada 20 segundos cambia las reglas para todos.',riv:[{s:5,n:'ESGRIMA',v:2,niv:1},{s:2,n:'CAPITÁN',v:2,niv:1},{s:0,n:'FERIANTE',v:2,niv:0}]},
   {n:'Ahora el monstruo eres tú',a:7,modo:'jugger',vidas:2,jug:'yo',reto:'Tú contra 4',obj:'TÚ ERES EL JUGGERNAUT',tx:'La luna te da un poder enorme. Los demás se juntan para quitártelo.',riv:[{s:9,n:'MALLA',v:2,niv:0},{s:4,n:'GUARDIA',v:2,niv:0},{s:1,n:'POLILLA',v:1,niv:1},{s:8,n:'SEGADOR',v:1,niv:1}]},
   {n:'La bestia de la mazmorra',a:1,modo:'jugger',vidas:3,jug:'rival',skin:10,reto:'3 contra el juggernaut',obj:'VENZAN JUNTOS A LA BESTIA',tx:'Algo enorme vive en la mazmorra. Por primera vez, tus rivales pelean de tu lado.',ali:[{s:2,n:'CAPITÁN',v:3,niv:1},{s:6,n:'MAESTRO',v:3,niv:2}],riv:[{s:10,n:'BESTIA',v:2,niv:1}]},
-  {n:'Camino de fuego',a:11,modo:'caos',vidas:3,skin:3,reto:'Caos',obj:'SOBREVIVE AL CAOS',tx:'El volcán despertó. Meteoros, tornados y un ronin que no piensa rendirse.',riv:[{s:3,n:'RONIN',v:2,niv:2},{s:5,n:'ESGRIMA',v:2,niv:1},{s:8,n:'SEGADOR',v:1,niv:1},{s:10,n:'BESTIA',v:1,niv:0}]},
+  {n:'Camino de fuego',a:11,modo:'normal',vidas:3,skin:3,reto:'Todos contra todos',obj:'QUEDA DE PIE AL FINAL',tx:'El volcán despertó y cinco llegaron a la cima. Cuidado con los géiseres y con un ronin que no piensa rendirse.',riv:[{s:3,n:'RONIN',v:2,niv:2},{s:5,n:'ESGRIMA',v:2,niv:1},{s:8,n:'SEGADOR',v:1,niv:1},{s:10,n:'BESTIA',v:1,niv:0}]},
   {n:'El sueño del perrito',a:3,modo:'normal',vidas:5,eq:1,skin:11,reto:'Jefe final',obj:'EL ÚLTIMO DUELISTA',tx:'La final se pelea donde nadie lo esperaba. El duelista de capa nunca ha dejado caer su espada.',riv:[{s:11,n:'DUELISTA',v:3,niv:2,r:{hp:4,tope:4,ini:['espadon']}}]}];
 const HIST_CLAVE='estocada-historia-1'; let hechos=0,nivSel=0,vista='hist',histAct=null;
 try{hechos=clamp(parseInt(localStorage.getItem(HIST_CLAVE))||0,0,HIST.length);nivSel=Math.min(hechos,HIST.length-1);}catch(e){}

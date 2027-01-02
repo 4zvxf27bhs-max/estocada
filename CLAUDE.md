@@ -1,6 +1,6 @@
 # Estocada
 
-Juego de pelea de plataformas en pixel art para jugar entre amigos: plataformas y caos tipo Smash, esgrima tipo Nidhogg. De 1 a 5 combatientes (4 al abrir), u 8 en Caos, Equipos, La bomba y Personalizado (`CON8`, `cupo`); los lugares sin humano los llenan bots. Todo está en `index.html` (HTML + CSS + JS), sin dependencias, a 60 fps y con audio procedural (Web Audio).
+Juego de pelea de plataformas en pixel art para jugar entre amigos: plataformas y caos tipo Smash, esgrima tipo Nidhogg. De 1 a 5 combatientes (4 al abrir), u 8 en Equipos, La bomba y Personalizado (`CON8`, `cupo`); los lugares sin humano los llenan bots. Todo está en `index.html` (HTML + CSS + JS), sin dependencias, a 60 fps y con audio procedural (Web Audio).
 
 Responde en español. El código, los comentarios y los textos del juego también van en español.
 
@@ -11,6 +11,7 @@ Responde en español. El código, los comentarios y los textos del juego tambié
 - Después de tocar combate, movimiento, bots o red, corre las pruebas de `pruebas/`.
 - **El menú PvP se queda como está.** El dueño pidió no cambiar su estilo. Solo se agregan las opciones o líneas de ayuda que hagan falta.
 - Los modos de juego no van sueltos en el menú: se agregan en `MODOS` y aparecen en el botón "Escoger modo", junto a Pelear.
+- Al terminar y probar un cambio, súbelo a `main` sin preguntar, salvo que el dueño diga que no. La página de claude.ai solo se toca cuando la pida.
 - El juego es muy rápido: evita mecánicas que obliguen a pensar demasiado. Es mejor exagerado y vistoso que sutil.
 - Al cambiar una mecánica, actualiza también la ayuda del menú y a los bots.
 - Si divides el archivo en módulos, conserva una versión de un solo archivo para compartir.
@@ -61,7 +62,7 @@ Las reglas de cada modo están en `REGM` (de la partida, sobre `REG0`) y `RM` (d
 - El dueño lo cambió porque con mucha vida y mucho caos no se sentían las consecuencias: evita regresarle vida o efectos.
 
 **Derrumbe** (automático en todos los mapas, presentes y futuros; no en Práctica ni en las peleas de fondo)
-- El mapa se cae por etapas, de las orillas al centro y de arriba hacia abajo: `DERR_N` etapas en `DERR_T` cuadros (20 en 10 minutos). Parpadea en rojo 3 segundos antes. La última etapa es la arena del duelo, y de ahí ya no se reduce.
+- El mapa se cae por etapas, de las orillas al centro y de arriba hacia abajo: `DERR_N` etapas en `DERR_T` cuadros (20 en 3 minutos, a petición del dueño; antes eran 10). Parpadea en rojo 3 segundos antes. La última etapa es la arena del duelo, y de ahí ya no se reduce.
 - `arenaEn(A,k)` da el mapa de la etapa `k`. Todo sale del reloj del anfitrión (`G.reloj`), así que el invitado lo calcula solo. El último duelo salta directo a la última etapa.
 - Un mapa nuevo solo necesita `duelo` (la mitad del ancho final), `plats` y `sp`; debe tener piso en x ±200, y 0, que es donde inicia el duelo. Si su arena final no está centrada, lleva `fin` (orillas) y `cara` (dónde empiezan los dos).
 
@@ -98,7 +99,7 @@ Las reglas de cada modo están en `REGM` (de la partida, sobre `REG0`) y `RM` (d
 - No encimar dos pisos sólidos: las espadas caen dentro y los bots se atoran. Un escalón va al lado, hasta abajo.
 - Entre bots en Caos, las muertes por caída van de 14 % (Luna) a cerca de 50 %, como en el Perrito.
 
-**Modo Caos** (rehecho a petición del dueño: el de antes, con 100 de vida, ya no le gustaba)
+**Modo Caos** (oculto: el dueño lo quitó por confuso; para locuras está Personalizado, que aún puede partir de sus reglas. No regresarlo al menú ni usarlo en la Historia)
 - Hasta 8. Cada vida aguanta 4 golpes (tope 7) y empieza con una reliquia al azar. Caen más reliquias cada 20 s y con cada eliminado. Hay golpes múltiples; no hay metas de daño.
 - Cada rato pasa un evento para todos (`GIROS` con `cao`, `CAOS_T`, `CAOS_ESPERA`): meteoros, espadas, tornados, cambio de lugares, gigantes, poca gravedad, hielo, velocidad y mega empuje.
 - Con tantos poderes, cada quien los suelta con más pausa (`calma`).
@@ -109,7 +110,7 @@ Las reglas de cada modo están en `REGM` (de la partida, sobre `REG0`) y `RM` (d
 - **La corona**: 60 puntos a 1.5 por segundo (`CORONA_V`); un golpe la tumba.
 - **Ruleta**: cada 20 s cambia una regla (`GIROS` con `rul`, `ponerGiro`), con aviso 3 s antes. Golpes: 5 por vida, tope 8.
 - **Carrera armada**: espada, espadón, lanzador y puño; dos eliminados por arma y se gana con el puño.
-- **Gira de mapas** (`giraS`): una vida por ronda, otro mapa cada vez, derrumbe 6 veces más rápido; gana quien junte 5.
+- **Gira de mapas** (`giraS`): una vida por ronda, otro mapa cada vez, derrumbe 1.8 veces más rápido (100 s); gana quien junte 5.
 - `quienGana()` y `bandos()` deciden el final en todos los modos. El dueño descartó "Infectados": le pareció feo.
 
 Lo que sigue son las reglas con vida en puntos. Hoy solo las usa Personalizado con "La vida es de: Puntos" (`R0` y `REG0`); movimiento, ataques, cubrirse y reliquias valen en todos los modos.
@@ -171,7 +172,7 @@ Lo que sigue son las reglas con vida en puntos. Hoy solo las usa Personalizado c
 - **No volver a medir ni balancear al Juggernaut con cada cambio**, hasta que el dueño lo pida explícitamente.
 - Meta que pidió el dueño: que entre bots gane el 50 % de las partidas, con 8 puntos de margen, con 2, 3, 4 y 5 combatientes. Se mide con cientos de peleas por caso. Con más rivales pesan más las reliquias que los golpes. Antes, con un balance parecido, a tres personas les resultó invencible.
 
-Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODOS`). El código sigue; para regresarlos, quita `oculto` y agrega su línea de ayuda.
+Raw, Esgrima y Caos están ocultos a petición del dueño (`oculto` en `MODOS`). El código sigue; para regresarlos, quita `oculto` y agrega su línea de ayuda.
 
 **Modo Raw** (oculto)
 - Pura esgrima: todos con 100 de vida toda la partida. Sin vida extra, metas de daño, reliquias, adrenalina, fantasmas ni golpes múltiples; la espada lanzada pega a uno y cae.
