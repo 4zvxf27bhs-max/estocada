@@ -185,7 +185,7 @@ body.espia #tactil{display:none!important}
 .tactil .tecl,.tactil #pista,body:not(.tactil) .sinTecl{display:none!important}
 .tactil #nick{font-size:16px}
 .tactil .pantalla{padding:max(24px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
-@media(orientation:landscape) and (max-height:520px){.tactil #chat.flota{top:62px;width:46vw}.tactil #chat.flota.abierto{top:6px}.tactil #chat.flota.abierto ul{max-height:64px}.tactil #hud{zoom:.66;padding-right:90px}.tactil.ensala #hud{padding-right:190px}.tactil.ensala #duelo{padding-right:164px}.tactil #duelo{zoom:.75;padding-right:84px}.tactil #hud.duelo{top:112px}#tDiana{top:70px}#tReli{top:120px}}
+@media(orientation:landscape) and (max-height:520px){.tactil #chat.flota{top:62px;width:46vw}.tactil #chat.flota.abierto{top:6px}.tactil #chat.flota.abierto ul{max-height:64px}.tactil #hud{zoom:.66;padding-right:90px}.tactil.ensala #hud{padding-right:190px}.tactil.ensala #duelo{padding-right:164px}.tactil #duelo{zoom:.75;padding-right:84px}.tactil #hud.duelo{top:auto;bottom:0;padding:0 0 6px}#tDiana{top:70px}#tReli{top:120px}}
 @media(orientation:portrait){.tactil.ensala #hud{padding-right:132px}.tactil.ensala #duelo{padding-right:132px}}
 @media(orientation:portrait){.tactil.jugando #gira{display:block}}
 @media(max-width:820px){#duelo .rostro{display:none}#plazas{grid-template-columns:repeat(4,1fr)}.ops{grid-template-columns:repeat(2,1fr)}#modos{grid-template-columns:1fr}#persoPj{grid-template-columns:repeat(4,1fr)}#perso .ops3{grid-template-columns:1fr}#perso .desls{grid-template-columns:repeat(2,1fr)}.tec{columns:1}.pj{padding:4px 5px 6px}.pj .cara{display:none}.pj .vidas b{width:5px;height:5px}}
@@ -904,7 +904,7 @@ function derrumbar(D){ // dibujo del derrumbe; también corre en los invitados
   if(G.base.cerrada)fp.clearRect(0,0,-x-EPX,fonP.height),fp.clearRect(x-EPX,0,fonP.width,fonP.height);
   for(let i=0;i<10;i++){const d=i%2?1:-1;part(d*L+rnd(-30,30),rnd(-300,60),d*rnd(1,9),rnd(-9,3),PIEDRA[i%6],rnd(8,20),rnd(30,60),1);}
   G.xAct=cam.x; temblor(12);
-  if(D.t>=DUELO_T){D.listo=true;armarArena(DERR_N);pintarArenaPx();destello('#fffdf0');}
+  if(D.t>=DUELO_T){D.listo=true;G.lavaT=0;armarArena(DERR_N);pintarArenaPx();destello('#fffdf0');}
 }
 const espadasDuelo=()=>Math.min(CFG.DUELO_ESPADAS,G.reg.espadas);
 const ventaja=()=>{const v=f=>f.vidas*hpMax(f)+f.hp;return v(G.F[G.duelo.a])>=v(G.F[G.duelo.b])?0:1;};
