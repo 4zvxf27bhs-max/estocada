@@ -26,13 +26,13 @@ Todo se dibuja en pixel art (`dibujarPx`), también las peleas de fondo de los m
 
 La simulación corre a 60 pasos por segundo fijos; el dibujo interpola. Los tiempos de `CFG` están en cuadros.
 
-Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y Práctica) y Molino (las mismas más Normal). `mapas()` dice cuáles se pueden escoger en cada modo, la primera es la de inicio, y cada modo recuerda la suya (`OP.mapas`). Mazmorra no está en Normal porque al principio no hay agua donde caer. El selector es "Mapa" (`#opMapa`). El mapa en uso es `G.arenaN`.
+Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y Práctica) y Molino (las mismas más Normal). `mapas()` dice cuáles se pueden escoger en cada modo, la primera es la de inicio, y cada modo recuerda la suya (`OP.mapas`). Mazmorra no está en Normal porque al principio no hay agua donde caer. Se escoge con el botón "Escoger mapa" (`#bMapa`, `pintarMapas`), con una miniatura de cada uno que se dibuja sola al cargar (`hacerMinis`). El mapa en uso es `G.arenaN`.
 
 ## Reglas actuales
 
 **Modo Normal** (clave `agua`; el que sale al abrir el juego; antes se llamaba "Al agua"; `G.empuje`, ajustes `RA`)
-- Los golpes no matan: solo el agua quita vidas. Cada golpe empuja más que el anterior (`AGUA_*`): el primero unos 450 de distancia y el quinto cruza el mapa.
-- La vida baja de 5 a 0 y solo mide el empuje; una reliquia la regresa a 5.
+- Te matan el agua y los golpes: cada vida aguanta 5 (el dueño pidió que los golpes sí maten). Cada golpe empuja más que el anterior (`AGUA_*`): el primero unos 450 de distancia y el quinto cruza el mapa.
+- La vida baja de 5 a 0 y también mide el empuje; una reliquia la regresa a 5.
 
 **Modo Batalla** (clave `normal`; antes se llamaba "Normal")
 - La vida son golpes (`G.golpes`, ajustes `RN`): cada vida aguanta 3 y cualquier golpe quita uno, sea de espada, puño, reliquia o trampa. El HUD muestra un cuadro por golpe.
@@ -46,15 +46,15 @@ Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y
 - Un mapa nuevo solo necesita `duelo` (la mitad del ancho final), `plats` y `sp`; debe tener piso en x ±200, y 0, que es donde inicia el duelo.
 
 **Mazmorra** (`cerrada`; cámara fija con todo el mapa a la vista, `camaraFija`)
-- Portales (también cruzan las espadas lanzadas), resortes, elevador, rejas láser que se prenden por ratos, cajas que se rompen, barriles que explotan en cadena y palanca que hace subir la lava.
-- La lava y los láseres quitan un golpe; después protegen `AMB_INVUL` cuadros. No se pega a través de los muros (`tapado`).
+- Portales (también cruzan las espadas lanzadas), resortes, elevador, un láser horizontal que se prende por ratos, cajas que se rompen y barriles que explotan en cadena. El dueño quitó la palanca que subía la lava y el láser vertical: no regresarlos.
+- La lava y el láser quitan un golpe; después protegen `AMB_INVUL` cuadros. No se pega a través de los muros (`tapado`).
 - Lo que mueve (`aparatosPJ`) también lo predice el invitado; lo que daña o se rompe (`pasoAparatos`, `romper`) solo lo decide el anfitrión y viaja al final del estado.
 - Los muros y el techo se caen completos al minuto (`e:2`): adelgazarlos dejaba que los lanzados los atravesaran.
 - Los bots usan rutas (`hacerNav`, `rutaBot`) que se calculan solas al cambiar de etapa. Si cambias saltos o velocidad, las rutas se ajustan solas si usas `CFG`.
 
-**Molino** (`molino`; abierto y del tamaño de Ruinas; ajustes en `MOL`)
+**Molino** (`molino`; abierto y un poco menos ancho que Ruinas; ajustes en `MOL`)
 - Cuatro aspas giran con `G.reloj`. Inclinadas, se pisan y te cargan; casi verticales, te avientan sin quitar vida. El techo también se pisa. La torre es sólida y por su puerta se pasa. Todo está en `pisarMolino`, que también predice el invitado.
-- Con el derrumbe se cae un aspa a la vez (`MOL.caen`) y la torre aguanta hasta la última etapa.
+- El molino nunca se cae: la torre, las aspas y dos andamios (`fijo`) siguen también en el último duelo, a petición del dueño.
 - Regla de dibujo: lo que se pisa lleva contorno oscuro y orilla clara; patas, puerta y paisaje van pálidos y sin contorno.
 - Los bots usan las mismas rutas que en Mazmorra (`conRutas`), pero no buscan las aspas a propósito.
 
@@ -89,7 +89,7 @@ Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y
 
 **Último duelo** (automático cuando empiezan 3 o más y quedan 2; no en Práctica)
 - La arena se derrumba hacia el centro (`duelo` en `ARENAS`) y los dos quedan frente a frente. El duelo es solo HUD, arena encogida y apuestas: el dueño pidió que no lleve cámara lenta.
-- HUD tipo juego de peleas: barras grandes arriba. Abajo, los eliminados muestran su apuesta sin nombre y en orden al azar; se pone o se cambia con cubrirse. De momento apostar no da nada.
+- HUD tipo juego de peleas: barras grandes arriba. Abajo, los eliminados muestran su apuesta sin nombre y en orden al azar. Saltar dos veces abre el modo apostar, cubrirse recorre a los dos y atacar apuesta; ya puesta no se cambia. Una leyenda lo explica en pantalla (`leerFuera`, `hudApostar`). De momento apostar no da nada.
 - El anfitrión manda las apuestas ya revueltas: los invitados no saben de quién es cada una.
 
 **Espadas:** siempre 3 en el piso (`ESPADAS`), ni más ni menos. Si falta una, cae otra en menos de un segundo; si sobra, desaparece la más lejana a todos, nunca la recién caída. Se toman pasando por encima.
@@ -133,7 +133,7 @@ Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODO
 - Caos usa `R0` y `REG0`; Batalla usa `RN` y Esgrima `RE` y `REGE`. Todo ajuste nuevo va en `NUMS`, `SIS` o `REGN`; al cambiar esas listas, sube el número de `PERS_CLAVE`. El código debe leer `f.r` y `G.reg`, no `CFG`, para lo que sea personalizable.
 
 **Fantasmas** (opción del menú, encendida por defecto; no es un modo; bloqueada en Raw y Esgrima)
-- Quien pierde todas sus vidas vuela por el mapa como fantasma, con una forma al azar. También los bots. Atacar usa la forma; saltar cambia a otra.
+- Quien pierde todas sus vidas vuela por el mapa como fantasma, con una forma al azar. También los bots. Atacar usa la forma; cubrirse cambia a otra.
 - Pared: muro sólido que se mueve 3.5 s; empuja, se puede pisar y sirve para rebotar. Viento: empuja a quien esté enfrente; cubrirse lo resiste. Trampa: picos que quitan 10 y lanzan hacia arriba; 9 s de recarga.
 - Molesta en silencio: sin nombre ni forma a la vista de los demás en línea, no recibe golpes y no suma bajas ni daño.
 - Con humanos vivos en la misma pantalla, la cámara los sigue a ellos y el fantasma no sale del cuadro. Si no, sigue al fantasma.
