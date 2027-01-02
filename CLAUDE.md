@@ -42,6 +42,7 @@ Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y
 - Es lo primero que se ve al abrir el juego, con su propio menú (`#historia`); el botón "Modo PvP" lleva al menú de siempre y "Historia" regresa (`vista`, `verVista`). Lo pidió el dueño, inspirado en Gun Mayhem. Quien abre un enlace de sala entra directo a PvP.
 - `HIST`: 14 niveles, uno por mapa, cada uno con algo nuevo (1 contra 2, 2 contra 2, bomba, corona, jefe, aguantar 40 s, ser el juggernaut…). Un nivel nuevo es una línea; los campos se explican arriba de la lista.
 - Usa las reglas del modo que diga `modo`. `G.H` es el nivel en juego. Uno o dos humanos en la misma computadora; no va en línea.
+- **Tutorial** (`TUTO`, `tutorial`, `pasoTuto`; letrero `#tuto`): corto y sencillo, a petición del dueño. Diez pasos que se aprenden haciéndolos: moverse, doble salto, pegar, cubrirse, los cinco ataques especiales (una frase de para qué sirve cada uno) y una pelea fácil. Sale solo antes del nivel 1 la primera vez y se repite con el botón "Tutorial"; siempre se puede saltar. Corre sobre la Práctica (`G.tuto`) y muestra las teclas que tenga puestas cada quien, los botones del control o los táctiles. Si cambian los controles, revisa sus textos.
 - El avance (`hechos`) se guarda en el navegador (`HIST_CLAVE`). Borrar los datos del navegador lo pierde.
 - Dificultad medida solo con un bot Normal en lugar de la persona: falta que la prueben personas. Los jefes (7 y 14) son los más difíciles.
 
@@ -118,20 +119,20 @@ Lo que sigue son las reglas con vida en puntos. Hoy solo las usa Personalizado c
 - Cada vez que alguien pierde una vida, todos ganan 10 de vida máxima, incluido él (no en Práctica).
 - Si esa era su última vida, los demás ganan 20 más (30 en total): `HP_POR_ELIMINADO`.
 - La vida máxima nunca pasa de 200 (`HP_TOPE`). Ya en el tope, esas ganancias solo curan a quien esté herido.
-- Tres alturas de espada (arriba, media, abajo). Dos estocadas a la misma altura chocan y rebotan.
+- Dos alturas de espada: normal y agachada. El dueño quitó la alta; no regresarla. Arriba solo sirve para el golpe hacia arriba. Dos estocadas a la misma altura chocan y rebotan, así que dos normales de frente siempre chocan.
 
 **Movimiento**
 - Velocidad de lado (`CORRER`, `AIRE_VEL`): el dueño la bajó 12 % y luego la subió 5 %.
 - Un solo toque da la altura máxima: no hay salto corto ni hay que mantener el botón, a petición del dueño. No regresarlo.
 - Salto más alto (`SALTO`, `SALTO2`) y último tirón (`TIRON`): si al doble salto le falta poco para una plataforma fina, te sube solo. El dueño lo pidió porque llegar al hocico del Perrito era muy difícil.
 - Correr, doble salto, salto contra la pared, rodar (abajo + saltar), bajar de plataformas finas.
-- Impulso: doble toque (en táctil también su botón; el dueño pidió quitar la tecla); una vez en el aire. Se encadena con salto y ataque. Un golpe acertado se cancela con salto o impulso.
+- No hay impulso (doble toque): el dueño pidió quitarlo por completo, con su botón táctil y su opción en Personalizado. No regresarlo.
 
 **Ataques**
-- Arriba + atacar sin avanzar, o en el aire: golpe hacia arriba.
+- Arriba + atacar: golpe hacia arriba, también al avanzar.
 - Abajo + atacar en el aire: picada acelerada. Mantener saltar atraviesa plataformas finas.
 - Abajo + atacar en el piso: golpe largo y muy lento (`BAJA_INICIO`, `BAJA_FIN`): tarda medio segundo en salir, para que no sea una estocada normal pero mejor. El dueño lo pidió así.
-- Arriba + avanzar + mantener atacar: carga de bayoneta, 15 % más rápida que antes (`CARGA_VEL`) y sin límite de tiempo; se puede saltar sin cortarla.
+- Avanzar + mantener atacar: carga de bayoneta, a petición del dueño (antes pedía también arriba). Empieza con una estocada y arranca si sigues presionando unos 12 cuadros (`CARGA_ESPERA`); un toque normal no la dispara. 15 % más rápida que antes (`CARGA_VEL`) y sin límite de tiempo; se puede saltar sin cortarla.
 - Cubrirse + atacar: lanza la espada en línea recta sin límite. Repetirlo la hace caer.
 
 **Cubrirse**
@@ -187,7 +188,7 @@ Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODO
 - Ajustes de cada uno de los 8 jugadores, bots incluidos (`f.r`): vidas, vida, daño, empuje, velocidad, salto, aguante, adrenalina, habilidades, ataques, metas y reliquias con las que empieza cada vida. "Aplicar para todos" copia los del jugador elegido.
 - Un ataque especial apagado sale como estocada. Las reliquias propias no caen al morir, aunque esté puesto "Caen".
 - Se guarda en el navegador (`PERS_CLAVE`) y viaja a los invitados en versión corta (`corto` y `largo`).
-- Se puede empezar con las reglas de un modo (`PARTIR`, `partirDe`) y cambiarlas: cómo se gana, vida en puntos o golpes, equipos, ruleta o eventos, reliquias al empezar cada vida, empuje y derrumbe. Lo guardado en la versión 2 se convierte solo a la 3.
+- Se puede empezar con las reglas de un modo (`PARTIR`, `partirDe`) y cambiarlas: cómo se gana, vida en puntos o golpes, equipos, ruleta o eventos, reliquias al empezar cada vida, empuje y derrumbe. Lo guardado en las versiones 2 y 3 se convierte solo a la 4.
 - Personalizado parte de `R0` y `REG0`; Batalla usa `RN`, Caos `RC` y Esgrima `RE` y `REGE`. Todo ajuste nuevo va en `NUMS`, `SIS` o `REGN`; al cambiar esas listas, sube el número de `PERS_CLAVE`. El código debe leer `f.r` y `G.reg`, no `CFG`, para lo que sea personalizable.
 
 **Fantasmas** (opción del menú, encendida por defecto; no es un modo; bloqueada en Raw y Esgrima)
@@ -198,7 +199,7 @@ Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODO
 
 **Controles táctiles** (celulares y tabletas; clase `tactil` en `body`)
 - Aparecen solos con pantalla táctil y se quitan al usar un teclado. Hacen de Teclado 1: escriben `T_izq`, `T_atq`, etc. en `abajo` y `latch`, así que también sirven en línea.
-- Palanca flotante a la izquierda; Atacar, Saltar, Cubrir, Impulso y Lanzar a la derecha, y pausa arriba. En Práctica salen también Diana y Reliquia.
+- Palanca flotante a la izquierda; Atacar, Saltar, Cubrir y Lanzar a la derecha, y pausa arriba. En Práctica salen también Diana y Reliquia.
 - Con controles táctiles el HUD va arriba; con el celular de lado, además, se achica y la cámara baja la acción para que no la tape.
 - Lo que solo va con teclado lleva la clase `tecl`; lo que solo va en táctil, `sinTecl`.
 

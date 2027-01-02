@@ -19,7 +19,7 @@ async def main():
     await A.evaluate("OP.total=4"); await A.click('#jugar'); await A.wait_for_timeout(2600)
     print('B empezo',await B.evaluate("[G.modo,G.cliente,red.yo,G.F.map(f=>f.nom)]+''"),'| D',await D.evaluate("[G.modo,red.yo]+''"))
     # aislar: bots fuera
-    await A.evaluate("G.F[3].x=-2300;G.F[3].dev='k9';TECLAS.k9={izq:[],der:[],arr:[],aba:[],salto:[],atq:[],cub:[],dash:[]};G.F[1].x=-300;G.F[1].y=0;G.F[0].x=-60;G.F[0].y=0;G.F[0].cara=-1;G.F[2].x=700"); await A.wait_for_timeout(700)
+    await A.evaluate("G.F[3].x=-2300;G.F[3].dev='k9';TECLAS.k9={izq:[],der:[],arr:[],aba:[],salto:[],atq:[],cub:[]};G.F[1].x=-300;G.F[1].y=0;G.F[0].x=-60;G.F[0].y=0;G.F[0].cara=-1;G.F[2].x=700"); await A.wait_for_timeout(700)
     dif="(async()=>1)"
     async def pos(): 
       a=await A.evaluate("[G.F[1].x,G.F[1].y,G.F[1].est,G.F[0].hp,G.F[1].hp]"); q=await B.evaluate("[G.F[1].x,G.F[1].y,G.F[1].est,G.F[0].hp,G.F[1].hp]"); return a,q
@@ -30,7 +30,6 @@ async def main():
     await B.keyboard.press('j',delay=15); await B.wait_for_timeout(700); print('B pega a A (90):',await pos())
     await A.evaluate("G.F[0].x=G.F[1].x+90;G.F[0].cara=-1;G.F[1].inv=0"); await A.wait_for_timeout(300); await A.keyboard.press('j',delay=30); await A.wait_for_timeout(180); e=await pos(); await A.wait_for_timeout(700); print('A pega a B:',e,await pos())
     x0=(await pos())[0][0]
-    await B.evaluate("TECLAS.k1.dash=['KeyL']"); await B.keyboard.press('l',delay=15); await B.wait_for_timeout(600); print('impulso red, host movio',(await pos())[0][0]-x0, await pos())
     # combate libre medido
     await A.evaluate("G.F[3].dev=null")
     for k in range(14):
