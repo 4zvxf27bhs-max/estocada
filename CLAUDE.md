@@ -30,13 +30,17 @@ De momento hay una sola arena, Ruinas. Si se agrega otra a `ARENAS`, hay que reg
 
 ## Reglas actuales
 
-**Modo Normal** (el de siempre al abrir el juego)
+**Modo Normal** (clave `agua`; el que sale al abrir el juego; antes se llamaba "Al agua"; `G.empuje`, ajustes `RA`)
+- Los golpes no matan: solo el agua quita vidas. Cada golpe empuja más que el anterior (`AGUA_*`): el primero unos 450 de distancia y el quinto cruza el mapa.
+- La vida baja de 5 a 0 y solo mide el empuje; una reliquia la regresa a 5.
+
+**Modo Batalla** (clave `normal`; antes se llamaba "Normal")
 - La vida son golpes (`G.golpes`, ajustes `RN`): cada vida aguanta 3 y cualquier golpe quita uno, sea de espada, puño, reliquia o trampa. El HUD muestra un cuadro por golpe.
 - Solo cuando alguien pierde su última vida, los demás suben 1 su máximo y se curan 1 (`GOLPES_ELIM`). Perder una vida que no es la última no da nada. Tope: 6 (`GOLPES_TOPE`).
 - Hay reliquias, adrenalina (en la última vida, con 2 golpes restantes o menos; sus golpes quitan 2) y último duelo. No hay golpes múltiples ni metas de daño.
 - El dueño lo cambió porque con mucha vida y mucho caos no se sentían las consecuencias: evita regresarle vida o efectos.
 
-**Modo Caos** (se elige en "Escoger modo"): es el Normal de antes. Lo que sigue describe Caos; los demás modos dicen en qué cambian. Usa `R0` y `REG0`, que también son los valores de inicio de Personalizado.
+**Modo Caos** (se elige en "Escoger modo"): es el Batalla de antes. Lo que sigue describe Caos; los demás modos dicen en qué cambian. Usa `R0` y `REG0`, que también son los valores de inicio de Personalizado.
 
 **Básico**
 - 100 HP. La espada quita 10, el puño 5. 3 vidas por defecto. Caer al agua cuesta una vida.
@@ -89,11 +93,7 @@ De momento hay una sola arena, Ruinas. Si se agrega otra a `ARENAS`, hay que reg
 - Uno, humano o bot, aparece con reliquias al azar (nuevas en cada vida) y más golpes por vida, según cuántos lo enfrenten: `JUG_GOLPES` y `JUG_RELIQUIAS`. Se escoge en el menú, solo visible en este modo (`OP.jug`; -1 = al azar). No tiene adrenalina ni toma reliquias del piso. Los cazadores usan `RN`.
 - Los cazadores son un equipo: no se lastiman entre sí y ganan juntos si lo eliminan. Todo ataque o efecto nuevo debe elegir víctimas con `rival(o,a)`.
 - Tras un golpe casi no queda protegido (`JUG_INVUL`), para que atacar en equipo cuente, y sus poderes al atacar descansan (`JUG_PAUSA`).
-- Cuando ganaba la mitad de las partidas entre bots, a tres personas les resultó invencible. Ahora, entre bots, gana cerca del 10 % con 4 o 5 combatientes, 25 % con 3 y la mitad con 2. Lo que vale es lo que digan las personas.
-
-**Modo Al agua** (`agua`, `G.empuje`, ajustes `RA`)
-- Los golpes no matan: solo el agua quita vidas. Cada golpe empuja más que el anterior (`AGUA_*`): el primero unos 450 de distancia y el quinto cruza el mapa.
-- La vida baja de 5 a 0 y solo mide el empuje; una reliquia la regresa a 5.
+- El dueño pidió que entre bots gane el 50 % de las partidas, con 8 puntos de margen, con 2, 3, 4 y 5 combatientes. Se mide con cientos de peleas por caso; si cambias combate, poderes o bots, vuelve a medirlo. Con más rivales pesan más las reliquias que los golpes. Antes, con un balance parecido, a tres personas les resultó invencible.
 
 Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODOS`). El código sigue; para regresarlos, quita `oculto` y agrega su línea de ayuda.
 
@@ -112,7 +112,7 @@ Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODO
 - Ajustes de cada uno de los 8 jugadores, bots incluidos (`f.r`): vidas, vida, daño, empuje, velocidad, salto, aguante, adrenalina, habilidades, ataques, metas y reliquias con las que empieza cada vida. "Aplicar para todos" copia los del jugador elegido.
 - Un ataque especial apagado sale como estocada. Las reliquias propias no caen al morir, aunque esté puesto "Caen".
 - Se guarda en el navegador (`PERS_CLAVE`) y viaja a los invitados en versión corta (`corto` y `largo`).
-- Caos usa `R0` y `REG0`; Normal usa `RN` y Esgrima `RE` y `REGE`. Todo ajuste nuevo va en `NUMS`, `SIS` o `REGN`; al cambiar esas listas, sube el número de `PERS_CLAVE`. El código debe leer `f.r` y `G.reg`, no `CFG`, para lo que sea personalizable.
+- Caos usa `R0` y `REG0`; Batalla usa `RN` y Esgrima `RE` y `REGE`. Todo ajuste nuevo va en `NUMS`, `SIS` o `REGN`; al cambiar esas listas, sube el número de `PERS_CLAVE`. El código debe leer `f.r` y `G.reg`, no `CFG`, para lo que sea personalizable.
 
 **Fantasmas** (opción del menú, encendida por defecto; no es un modo; bloqueada en Raw y Esgrima)
 - Quien pierde todas sus vidas vuela por el mapa como fantasma, con una forma al azar. También los bots. Atacar usa la forma; saltar cambia a otra.
@@ -140,6 +140,9 @@ Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODO
   - **En cualquier otra página web (Vercel):** sala directa (`salaDirecta`), sin cuentas. Quien crea la sala comparte un enlace que termina en `#sala-código`. Las computadoras se conectan entre sí por WebRTC; PeerJS (cargado de jsDelivr con versión y huella fijas, solo al crear o entrar) las presenta con su servidor público gratuito.
 - En una sala, pausa y fin muestran "Continuar en sala" grande (también es Enter) y "Salir de la sala" en pequeño (`botonesSala`). El anfitrión tiene además "Terminar la pelea" y "Revancha".
 - Salir de la sala siempre pregunta antes (`preguntarSalir`); el botón grande es "Quedarme". Cerrar la pestaña también pregunta.
+- Invitar desde la pausa (`pintarInvita`): copia el enlace de la sala; si no hay sala, la abre con la pelea que ya va.
+- Quien entra a media pelea, o con la sala llena, la ve como espectador (`red.yo` = -1, `pintarEspia`) y juega en la siguiente. También quien salió y regresa a la misma pelea (`red.tarde`): su personaje ya es de un bot. El chat avisa su llegada.
+- `G.red` = se manda el estado; `compiten()` = hay otra persona jugando. Con puros espectadores, la pausa sí detiene la pelea.
 - Chat de la sala (`chatear`, `leerChat`, `decir`): estilo Minecraft, con avisos en amarillo ("ANA salió de la partida", "entró a la sala"). En la pelea flota y cada línea se borra a los 8 s; se abre con T o Enter, o con el botón Chat en táctil. En menú, pausa y fin va en `.sitioChat`. El amigo manda su mensaje en la clave `c`; el anfitrión reparte los últimos en `ch`. Todo texto se pinta con `textContent`.
 - Si el anfitrión cierra, los demás ven un aviso (`toast`) y regresan al menú.
 - Todos ven quién está en la sala y quién se fue: en los lugares del menú, en la sección En línea, en la pausa y al final. El anfitrión manda la lista en la clave `l` (`publicarSala`); los amigos la leen con `leerLista`.

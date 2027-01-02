@@ -145,6 +145,11 @@ body.tactil.jugando #toast{top:26%}
 #toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;width:max-content;max-width:90%;padding:12px 20px;font:22px/1.15 var(--display);letter-spacing:.02em;text-align:center;background:#0b2227;box-shadow:inset 0 0 0 4px var(--lima);pointer-events:none}
 .pila{flex-direction:column;margin-bottom:0}
 .pila .go{font-size:36px;padding:17px 40px}
+#invita{margin:0 auto 18px;max-width:440px}#invitaTx{margin-top:8px;font-size:14px;overflow-wrap:anywhere;user-select:all;-webkit-user-select:all}
+#espia{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translateX(-50%);z-index:4;width:max-content;max-width:90%;padding:6px 12px;text-align:center;color:var(--lima);background:rgba(9,29,33,.72);pointer-events:none}
+.tactil #espia{top:auto;bottom:calc(14px + env(safe-area-inset-bottom))}
+@media(max-height:520px){#pausa .caja{display:flex;flex-direction:column}#pausa h2,#pausa h2+p{order:-2}#pausa .acc{order:-1;margin-bottom:18px}}   /* celular de lado: los botones primero */
+body.espia #tactil{display:none!important}
 #seguro{z-index:10;text-align:center}
 #chat{width:min(440px,100%);text-align:left;margin:10px 0}
 .centro #chat{margin:0 auto 18px}
@@ -206,6 +211,7 @@ body.tactil.jugando #toast{top:26%}
 <p id="gira">Gira el celular para ver mejor</p>
 
 <div id="toast" role="status" hidden></div>
+<p id="espia" role="status" hidden></p>
 <div id="chat" hidden><ul aria-live="polite" aria-label="Chat de la sala"></ul><form><input id="chatTx" maxlength="80" autocomplete="off" aria-label="Escribe en el chat" placeholder="Escribe y presiona Enter"><button class="sec">Enviar</button></form></div>
 <section id="seguro" class="pantalla centro" role="alertdialog" aria-labelledby="seguroT" aria-describedby="seguroTx" hidden><div class="caja" style="width:min(620px,100%)">
   <h2 id="seguroT">¿Seguro que quieres salir de la sala?</h2><p id="seguroTx" style="margin:12px 0 20px"></p>
@@ -264,15 +270,16 @@ body.tactil.jugando #toast{top:26%}
     <li><b>Arriba + atacar</b> sin avanzar golpea hacia arriba.</li>
     <li><b>Arriba + avanzar + mantener atacar</b> carga con la espada como bayoneta.</li>
     <li><b>Abajo + atacar en el aire</b> cae en picada. Mantén saltar para atravesar plataformas finas.</li>
-    <li><b>Cada golpe</b> quita un cuadro de vida, sea de espada, de puño o de reliquia. Tienes 3 por vida.</li>
-    <li><b>Cada eliminado</b> (sin vidas) les cura un golpe a los demás, que desde ahí aguantan uno más. El tope es 6.</li>
+    <li><b>Modo Normal:</b> solo el agua quita vidas. Cada golpe empuja más que el anterior; con 5 encima, sales volando.</li>
+    <li><b>Modo Batalla:</b> cada golpe quita un cuadro de vida, sea de espada, de puño o de reliquia. Tienes 3 por vida.</li>
+    <li><b>Cada eliminado</b> (en Batalla) les cura un golpe a los demás, que desde ahí aguantan uno más. El tope es 6.</li>
     <li><b>Adrenalina:</b> en tu última vida, al quedarte 2 golpes o menos, los tuyos quitan 2 y te cubres el doble de tiempo hasta morir.</li>
     <li><b>Modo Caos:</b> 100 de vida. Cada vida perdida les da 10 de vida máxima a todos y 20 extra si era la última. El tope es 200.</li>
     <li><b>Golpes múltiples</b> (en Caos): lanzar, picar, pegar agachado o cargar contra 2 o más a la vez desata algo especial.</li>
     <li><b>Último duelo:</b> al quedar dos, la arena se encoge. Si ya te eliminaron, cubrirse pone tu apuesta o la cambia. Es anónima.</li>
     <li><b>Reliquias</b> (con 4 combatientes o más): curan toda tu vida y dan un poder. Se acumulan, pero solo duran una vida.</li>
     <li><b>Modo Juggernaut:</b> uno, el que escojan o al azar, aparece con reliquias y más vida según cuántos lo enfrenten; cambian cada vez que reaparece. Los demás no se lastiman entre sí y ganan juntos si lo eliminan. Ataquen a la vez: casi no tiene protección entre golpe y golpe.</li>
-    <li><b>Modo Al agua:</b> solo el agua quita vidas. Cada golpe empuja más que el anterior; con 5 encima, sales volando.</li>
+    <li><b>Invitar</b> (en línea): en la pausa copias el enlace. Quien entre a media pelea la ve y juega en la siguiente.</li>
     <li><b>Chat de la sala</b> (en línea): en la pelea, T o Enter para escribir; en el celular, el botón Chat.</li>
     <li><b>Modo Personalizado:</b> tú decides las reglas y los ajustes de cada jugador. Se guardan en este navegador.</li>
     <li><b>Metas de daño</b> (en Caos): a los 50, 120, 200, 300 y 400 ganas una mejora para toda la partida.</li>
@@ -282,7 +289,8 @@ body.tactil.jugando #toast{top:26%}
 
 <section id="pausa" class="pantalla centro" hidden><div class="caja" style="width:auto;text-align:center">
   <h2>PAUSA</h2><p style="margin:10px 0 18px"><span class="tecl">Esc o P para seguir</span></p>
-  <p class="quienes" style="margin:0 auto 18px;max-width:44ch" hidden></p><div class="sitioChat"></div>
+  <p class="quienes" style="margin:0 auto 18px;max-width:44ch" hidden></p>
+  <div id="invita" hidden><button class="sec" id="bInvita"></button><p id="invitaTx"></p></div><div class="sitioChat"></div>
   <div class="acc" style="justify-content:center"><button class="go" id="seguir">Seguir</button><button class="sec" id="cortar" hidden>Terminar la pelea</button><button class="sec" id="salir">Salir al menú</button></div>
 </div></section>
 
@@ -325,8 +333,8 @@ const CFG={
   HP_POR_ELIMINADO:20,                          // vida máxima adicional para los demás cuando alguien pierde su última vida
   GOLPES:3, GOLPES_TOPE:6, GOLPES_ELIM:1,       // Normal y Esgrima: golpes que aguanta cada vida. Solo Normal: máximo y lo que ganan los demás con cada eliminado
   MAX_COMBATIENTES:5,                           // en Caos y Personalizado caben 8; en los demás modos, estos
-  JUG_GOLPES:[3,5,6,8], JUG_RELIQUIAS:[1,1,2,2], JUG_INVUL:10, JUG_PAUSA:100,   // Juggernaut contra 1, 2, 3 y 4 cazadores: golpes que aguanta cada vida, reliquias con las que aparece, cuadros sin recibir daño tras un golpe (pocos: atacar en equipo sí cuenta) y descanso entre poderes
-  AGUA_GOLPES:5, AGUA_EMPUJE:2.8, AGUA_EXTRA:1, AGUA_ATURDIDO:6,   // Al agua: golpes hasta el empuje máximo, cuánto multiplica el retroceso, cuánto más por golpe recibido y cuadros de vuelo por golpe
+  JUG_GOLPES:[3,8,10,14], JUG_RELIQUIAS:[1,1,3,4], JUG_INVUL:10, JUG_PAUSA:[300,100,100,100],   // Juggernaut contra 1, 2, 3 y 4 cazadores: golpes que aguanta cada vida, reliquias con las que aparece, cuadros sin recibir daño tras un golpe (pocos: atacar en equipo sí cuenta) y descanso entre poderes
+  AGUA_GOLPES:5, AGUA_EMPUJE:2.8, AGUA_EXTRA:1, AGUA_ATURDIDO:6,   // Modo Normal (clave agua): golpes hasta el empuje máximo, cuánto multiplica el retroceso, cuánto más por golpe recibido y cuadros de vuelo por golpe
   ESG_CUBRIR:60,                                // modo Esgrima: cuadros menos que se puede sostener la guardia
   ADREN_HP:20, ADREN_X:2,                       // adrenalina: vida a la que se activa en la última vida; cuánto multiplica daño y guardia
   DUELO_ESPADAS:3,                              // duelo final: espadas en el piso
@@ -486,12 +494,12 @@ function leer(dev){
 /* =====================================================================
    4. ESTADO
    ===================================================================== */
-const OP={total:4,vidas:3,nivel:1,arena:0,modo:'normal',fantasma:true,jug:-1};
+const OP={total:4,vidas:3,nivel:1,arena:0,modo:'agua',fantasma:true,jug:-1};
 const MODOS={ // oculto: el modo sigue en el código, pero no sale en el menú
-  normal:{n:'Normal',d:'Cada vida aguanta 3 golpes. Hay reliquias, y con cada eliminado los demás ganan un golpe.'},
+  agua:{n:'Normal',d:'Cada golpe empuja muchísimo y cada vez más. Los golpes no matan: solo el agua.'},   // el de siempre al abrir el juego
+  normal:{n:'Batalla',d:'Cada vida aguanta 3 golpes. Hay reliquias, y con cada eliminado los demás ganan un golpe.'},
   caos:{n:'Caos',d:'Hasta 8. Mucha vida, metas de daño, reliquias y golpes múltiples.'},
   jugger:{n:'Juggernaut',d:'Uno aparece con reliquias y más vida; escoge quién o déjalo al azar. Los demás van juntos contra él.'},
-  agua:{n:'Al agua',d:'Cada golpe empuja muchísimo y cada vez más. Los golpes no matan: solo el agua.'},
   raw:{oculto:true,n:'Raw',d:'Pura esgrima: sin reliquias, mejoras, vida extra, adrenalina ni fantasmas.'},
   esgrima:{oculto:true,n:'Esgrima',d:'Como Raw, pero cada vida aguanta solo 3 golpes, te cubres un segundo menos y no hay espadas tiradas.'},
   personal:{n:'Personalizado',d:'Tú pones las reglas: vida, daño, ataques y reliquias de cada jugador.'},
@@ -521,7 +529,7 @@ const nuevoR=()=>({...Object.fromEntries(NUMS.map(q=>[q[0],q[5]])),...Object.fro
 const nuevaReg=()=>({...Object.fromEntries(REGN.map(q=>[q[0],q[3]])),...Object.fromEntries(REGK.map(q=>[q[0],q[5]])),dones:TODAS.slice()});
 const R0=nuevoR(),REG0=nuevaReg(),nuevoPers=()=>({reg:nuevaReg(),pj:PJS.map(nuevoR)});
 const RN={...R0,hp:CFG.GOLPES,tope:CFG.GOLPES_TOPE,hpVida:0,hpElim:CFG.GOLPES_ELIM,adrenHP:2,multi:false,m0:false,m1:false,m2:false,m3:false,m4:false};   // Normal: sin golpes múltiples ni metas
-const RA={...RN,hp:CFG.AGUA_GOLPES,tope:CFG.AGUA_GOLPES,hpElim:0};   // Al agua: la vida mide cuánto falta para que salgas volando de verdad
+const RA={...RN,hp:CFG.AGUA_GOLPES,tope:CFG.AGUA_GOLPES,hpElim:0};   // Modo Normal (clave agua): la vida mide cuánto falta para que salgas volando de verdad
 const rivalesJug=n=>clamp(n-1,1,CFG.JUG_GOLPES.length),RJ=n=>({...RN,hp:CFG.JUG_GOLPES[rivalesJug(n)-1],tope:CFG.JUG_GOLPES[rivalesJug(n)-1],hpElim:0,adren:false,toma:false});   // el juggernaut; sus cazadores usan RN
 let jugFijo=-1;                                     // en línea, el anfitrión dice quién es
 const RE={...R0,hp:CFG.GOLPES,tope:CFG.GOLPES},REGE={...REG0,espadas:0},esRaw=()=>OP.modo==='raw'||OP.modo==='esgrima';   // Esgrima: la vida son golpes, y todo golpe quita uno; sin espadas repartidas
@@ -539,7 +547,7 @@ function largo(c){ // si algo falta o viene raro, queda el valor normal
 const PERS_CLAVE='estocada-personal-2';              // si cambian las listas de arriba, sube el número: lo guardado antes ya no sirve
 let PERS=nuevoPers(); try{let j=localStorage.getItem(PERS_CLAVE);if(j)PERS=largo(JSON.parse(j));else if(j=localStorage.getItem('estocada-personal-1')){PERS=largo(JSON.parse(j));if(PERS.reg.espadas===12)PERS.reg.espadas=CFG.ESPADAS;}   // la versión 1 traía 12 espadas de fábrica
 }catch(e){}
-const red={sala:null,rol:'',msg:'',estado:'nada',anf:'',nick:'',ent:new Map(),ev:[],seq:0,gid:0,vistos:0,atAnt:0,mal:0,snaps:[],rt:0,k:0,hist:[],cnt:[0,0,0,0,0],prev:vacio(),yo:-1,partida:'',nombres:new Map(),chat:[],chatN:0,ch:[],chK:0,chVisto:0,cK:0,cVisto:new Map(),lista:null,fueron:[],listaJ:''};   // en línea (sección 12); va aquí porque el menú lo lee al cargar
+const red={llego:0,tarde:'',sala:null,rol:'',msg:'',estado:'nada',anf:'',nick:'',ent:new Map(),ev:[],seq:0,gid:0,vistos:0,atAnt:0,mal:0,snaps:[],rt:0,k:0,hist:[],cnt:[0,0,0,0,0],prev:vacio(),yo:-1,partida:'',nombres:new Map(),chat:[],chatN:0,ch:[],chK:0,chVisto:0,cK:0,cVisto:new Map(),lista:null,fueron:[],listaJ:''};   // en línea (sección 12); va aquí porque el menú lo lee al cargar
 const G={modo:'menu',demo:true,practica:false,rel:[],anun:[],fen:[],fan:[],tram:[],fantasma:false,raw:false,esg:false,golpes:false,jug:-1,empuje:false,reg:REG0,flash:null,perd:0,elim:0,F:[],armas:[],parts:[],textos:[],proy:[],t:0,intro:0,lento:0,fin:0,arena:ARENAS[0],faltan:0,duelo:null,arenaN:0};
 const cam={x:0,y:-120,z:.7,px:0,py:-120,pz:.7,sh:0};
 
@@ -730,7 +738,7 @@ function efectoAtaque(f){ // al salir el golpe, pegue o no
     Snd.fx('viento',f.x); for(let i=0;i<20;i++)part(f.x+f.cara*rnd(20,120),f.y-rnd(4,90),f.cara*rnd(12,28),rnd(-2,1),i%2?DONES.huracan.c:'#fffdf0',rnd(3,7),rnd(10,22),0,2);
     for(const o of G.F){const d=(o.x-f.x)*f.cara;if(!rival(o,f)||o.inv||d<10||d>330||Math.abs(o.y-f.y)>130)continue;const g=o.guardia?.45:1;o.vx+=f.cara*(20-d*.03)*g;o.vy=-6.5*g;o.suelo=false;if(!o.guardia&&o.est!=='aturd'){o.est='aturd';o.aturd=14;o.ext=0;o.picada=false;}o.ult=f;o.ultT=200;}
   }
-  if(jug)f.cdDon=G.t+CFG.JUG_PAUSA;
+  if(jug)f.cdDon=G.t+CFG.JUG_PAUSA[rivalesJug(G.nJug)-1];
 }
 function pisoton(f,caia){ // el gigante cae y levanta a los que estén cerca
   temblor(14);Snd.fx('boom',f.x);anillo(f.x,f.y-4,DONES.gigante.c);
@@ -1785,7 +1793,7 @@ function terminar(){
 $('#jugar').onclick=$('#revancha').onclick=jugar; $('#otra').onclick=$('#salir').onclick=()=>{if(red.rol)preguntarSalir();else menu();}; $('#seguir').onclick=()=>pausar(false); $('#continuar').onclick=$('#cortar').onclick=()=>menu();
 /* En una sala, seguir en ella es el botón grande y el de Enter; salir queda en pequeño. */
 function botonesSala(){
-  const s=!!red.rol,host=red.rol==='host'; pintarSala(); ponerChat();
+  const s=!!red.rol,host=red.rol==='host'; pintarSala(); ponerChat(); pintarInvita(); pintarEspia();
   $('#seguir').textContent=s?'Continuar en sala':'Seguir'; $('#salir').textContent=s?'Salir de la sala':'Salir al menú'; $('#otra').textContent=s?'Salir de la sala':'Menú';
   $('#salir').className=$('#otra').className=s?'lnk':'sec'; $('#cortar').hidden=!host; $('#continuar').hidden=!s; $('#revancha').hidden=red.rol==='cliente'; $('#revancha').className=s?'sec':'go';
   for(const q of ['#seguir','#continuar'])$(q).parentElement.classList.toggle('pila',s);
@@ -1824,6 +1832,19 @@ function cerrarChat(){$('#chat').classList.remove('abierto');$('#chatTx').blur()
 $('#chat form').onsubmit=e=>{e.preventDefault();decir($('#chatTx').value);$('#chatTx').value='';if(G.modo==='juego')cerrarChat();};
 $('#chatTx').addEventListener('keydown',e=>{if(e.key==='Escape'){e.stopPropagation();cerrarChat();}});
 $('#tChat').onclick=()=>$('#chat').classList.contains('abierto')?cerrarChat():abrirChat();
+/* Invitar desde la pausa: si no hay sala, la abre con la pelea que ya va */
+let copiado=0;
+function pintarInvita(){
+  const r=red.sala&&red.sala.directa?red.sala:null,ab=red.estado==='abriendo'; $('#invita').hidden=!(r&&(red.rol||ab||red.estado==='lista'&&!r.cod));
+  $('#bInvita').disabled=ab; $('#bInvita').textContent=ab?'Abriendo la sala…':!red.rol?'Invitar amigos':Date.now()<copiado?'Enlace copiado':'Copiar enlace para invitar'; $('#invitaTx').textContent=red.rol&&r?r.enlace:red.msg;
+}
+async function copiarEnlace(){try{await navigator.clipboard.writeText(red.sala.enlace);copiado=Date.now()+2500;setTimeout(pintarInvita,2600);}catch(e){}pintarInvita();}   // si el navegador no deja copiar, el enlace queda a la vista
+$('#bInvita').onclick=()=>{Snd.init();if(red.rol)copiarEnlace();else crearSala();};
+/* Espectador: entró con la pelea empezada (o la sala llena); la ve y juega en la siguiente */
+function pintarEspia(){
+  const e=G.cliente&&red.yo<0&&(G.modo==='juego'||G.modo==='pausa'); document.body.classList.toggle('espia',!!e); $('#espia').hidden=!e||G.modo!=='juego'||!!G.duelo; if(!e)return;
+  const t=Date.now()-red.llego>1800?'La pelea está en pausa':'Eres espectador: '+(red.lista&&!red.lista.en.some(q=>q.yo)?'la sala está llena':'juegas en la siguiente pelea'); if($('#espia').textContent!==t)$('#espia').textContent=t;
+}
 function dejarSala(){const host=red.rol==='host',m=host?'Cerraste la sala.':'Saliste de la sala.';salirSala(m);if(G.modo!=='menu')menu();toast(m);}
 const trasPelea=()=>{if(red.rol)menu();else jugar();};   // Enter o el control al terminar
 let toastT=0; function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3500);}
@@ -1896,8 +1917,9 @@ addEventListener('keydown',e=>{
   else if(G.modo==='menu')for(const d of ['k1','k2']){if(TECLAS[d].atq.includes(c))unir(d,true);if(TECLAS[d].cub.includes(c))unir(d,false);}
 });
 addEventListener('keyup',e=>{abajo[e.code]=false;});
-addEventListener('blur',()=>{for(const k in abajo)abajo[k]=false;if(!G.red)pausar(true);});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&!G.red)pausar(true);});
+const compiten=()=>G.cliente||G.F.some(f=>f.dev&&f.dev[0]==='n');   // los espectadores no cuentan: con ellos la pausa sí detiene la pelea
+addEventListener('blur',()=>{for(const k in abajo)abajo[k]=false;if(!compiten())pausar(true);});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&!compiten())pausar(true);});
 /* Reasignar controles */
 let oye=null,distrib=null;
 const NOMT={Space:'Espacio',ArrowLeft:'←',ArrowRight:'→',ArrowUp:'↑',ArrowDown:'↓',Comma:'Coma',Period:'Punto',Slash:'/ (-)',ShiftLeft:'Shift izq',ShiftRight:'Shift der',ControlLeft:'Ctrl izq',ControlRight:'Ctrl der',Backspace:'Retroceso',Semicolon:'Ñ (;)',Quote:'{ (\')',BracketLeft:'[',BracketRight:']',Minus:'Guion',Equal:'=',Backquote:'|',Backslash:'} (\\)',IntlBackslash:'<',CapsLock:'Bloq Mayús'};
@@ -1999,16 +2021,17 @@ function paso(){
   if(G.fin&&G.modo!=='fin'&&++G.fin>95){if(G.demo)iniciar(true);else terminar();}
   for(const k in latch)delete latch[k];
 }
-let ult=0,acu=0,lentos=0,muestras=0;
+let quieto=0,ult=0,acu=0,lentos=0,muestras=0;
 function bucle(t){
   requestAnimationFrame(bucle);
   let dt=t-ult; ult=t; if(dt>100)dt=16.7; leerPads();
   if(G.modo==='fin')finT++;else finT=0;
-  if(G.modo!=='pausa'||G.red){
+  const corre=G.modo!=='pausa'||compiten();
+  if(corre){
     if(G.lento)G.lento=Math.max(0,G.lento-dt/16.67);
     acu+=dt*(G.lento>0?.3:1); let n=0; while(acu>=1000/60-.01&&n++<5){if(G.cliente){if(G.modo!=='fin')pasoCliente();}else{paso();if(G.red&&red.sala)anfitrionPaso();}acu-=1000/60;} if(acu<0)acu=0; if(n>5)acu=0;
-  }
-  dibujarPx(G.modo==='pausa'&&!G.red?1:clamp(acu/(1000/60),0,1));
+  }else if(G.red&&red.sala&&++quieto%30===0)red.sala.presence({s:empaquetar()}).catch(()=>{});   // quien entre durante la pausa también ve la pelea
+  dibujarPx(!corre?1:clamp(acu/(1000/60),0,1));
   // si el equipo no llega a 60, baja la resolución interna
   muestras++; if(dt>21)lentos++; if(muestras>=120){if(lentos>45&&calidad>.5&&!document.hidden){calidad-=.15;medir();}muestras=lentos=0;}
 }
@@ -2068,8 +2091,8 @@ function empaquetar(){
 }
 function anfitrionPaso(){ if(G.t%2===0)red.sala.presence({s:empaquetar()}).catch(()=>{}); }
 function anfitrionEmpieza(){
-  G.red=G.F.some(f=>f.dev&&f.dev[0]==='n'); red.ev=[]; red.ent.clear();
-  const yo=G.F.find(f=>f.dev&&f.dev[0]!=='n'); if(yo&&G.red){yo.nom=yo.tag=red.nick;hudNombre(yo);}
+  G.red=red.nombres.size>0; red.ev=[]; red.ent.clear();
+  const yo=G.F.find(f=>f.dev&&f.dev[0]!=='n'); if(yo){yo.nom=yo.tag=red.nick;hudNombre(yo);}
   red.sala.presence({s:null,h:{g:++red.gid+'-'+Date.now()%1e7,a:OP.arena,v:OP.vidas,j:G.jug,r:G.pers?0:Math.max(0,MODOS_RED.indexOf(OP.modo)),c:G.pers?corto(G.pers):0,p:G.F.map(f=>f.dev&&f.dev[0]==='n'?f.dev.slice(2):null),n:G.F.map(f=>f.dev?f.nom:'')}}).catch(()=>{});
 }
 
@@ -2077,7 +2100,7 @@ function anfitrionEmpieza(){
 function clienteEmpieza(h){
   const op={...OP},hs=humanos,n=Array.isArray(h.p)?Math.min(8,h.p.length):0; if(n<1)return; const yo=miPar();
   Snd.pausa(false); humanos=Array(n).fill(null); OP.total=n; OP.arena=N0(h.a,0,ARENAS.length-1)|0; OP.vidas=N0(h.v,1,9)|0; OP.modo=h.c?'personal':MODOS_RED[h.r]||'normal'; const mio=PERS; if(h.c)PERS=largo(h.c); jugFijo=OP.modo==='jugger'?N0(h.j,0,n-1)|0:-1; iniciar(false); jugFijo=-1; PERS=mio;
-  red.yo=yo?h.p.indexOf(yo.peer):-1; G.cliente=true; G.red=true; G.armas=[]; red.snaps=[]; red.hist=[]; red.vistos=0; red.rt=0;
+  red.yo=yo&&h.g!==red.tarde?h.p.indexOf(yo.peer):-1; G.cliente=true; G.red=true; G.armas=[]; red.snaps=[]; red.hist=[]; red.vistos=0; red.rt=0; red.llego=Date.now(); if(red.yo<0)G.intro=0;
   G.F.forEach((f,i)=>{const t=Array.isArray(h.n)?limpio(h.n[i]):'';if(t){f.nom=t;f.tag=t;}f.dev=i===red.yo?'local':null;});
   hudCrear(); Object.assign(OP,op); humanos=hs; ir('juego'); encuadre(true);
 }
@@ -2096,7 +2119,7 @@ function aplicarStats(f,a){ // vida, poderes y marcador: siempre lo que diga el 
   if(c3)hudDones(f); if(c1)hudGolpe(f);else if(c2||c3)hudPoner(f); if(c4)hudMeta(f);
 }
 function pasoCliente(){
-  G.t++; const S=red.snaps,U=S[S.length-1];
+  G.t++; if(G.t%20===0)pintarEspia(); const S=red.snaps,U=S[S.length-1];
   if(!U){for(const k in latch)delete latch[k];return;}
   // reloj de dibujo: un poco detrás del anfitrión para que los demás se vean fluidos
   const meta=U[0]-6,df=meta-red.rt; red.rt=Math.abs(df)>40?meta:red.rt+1+clamp(df*.06,-.35,.6);
@@ -2144,7 +2167,7 @@ function efecto(e){
 }
 function recibirEstado(s){
   if(!Array.isArray(s)||s.length<8||![3,4,5,6,7].every(i=>Array.isArray(s[i]))||!G.cliente)return; const S=red.snaps; if(S.length&&s[0]<=S[S.length-1][0])return;
-  S.push(s); if(S.length>24)S.shift(); if(Array.isArray(s[9])){G.perd=N0(s[9][0],0,99);G.elim=N0(s[9][1],0,8);} if(s[13])G.lento=12;else G.lento=0; G.F.forEach((f,i)=>{if(s[3][i])aplicarStats(f,s[3][i]);});
+  red.llego=Date.now(); S.push(s); if(S.length>24)S.shift(); if(Array.isArray(s[9])){G.perd=N0(s[9][0],0,99);G.elim=N0(s[9][1],0,8);} if(s[13])G.lento=12;else G.lento=0; G.F.forEach((f,i)=>{if(s[3][i])aplicarStats(f,s[3][i]);});
   const f=G.F[red.yo],a=f&&s[3][red.yo]; if(!a)return; const fl=a[10]|0,est=EST[a[7]]||'libre',hx=N0(a[0]),hy=N0(a[1]);
   if(fl&128||fl&256){f.muerto=1;return;}
   if(f.muerto){f.muerto=0;f.x=f.px=hx;f.y=f.py=hy;f.vx=f.vy=0;f.est='libre';f.ext=0;f.picada=f.guardia=false;f.es=100;f.agot=false;f.pose=null;f.inv=60;red.hist=[];for(const z of f.buf){z.x=z.px=hx;z.y=z.py=hy-60;}return;}
@@ -2164,13 +2187,21 @@ function alCambiar(){
   const P=pares();
   if(red.rol==='host'){
     const den=P.filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.j===red.anf),ids=new Set(den.map(p=>'n:'+p.peer)); let cam2=false;
-    for(const h of humanos.slice())if(h[0]==='n'&&!ids.has(h)){const q=red.nombres.get(h)||'AMIGO';red.fueron=red.fueron.filter(n=>n!==q).concat(q);chatear('',q+(G.modo==='menu'?' salió de la sala':' salió de la partida'),2);humanos.splice(humanos.indexOf(h),1);cam2=true;const f=G.F.find(q=>q.dev===h);if(f&&G.red){f.dev=null;f.ant=vacio();}} // quien se va deja un bot
-    for(const d of ids)if(!humanos.includes(d)&&humanos.length<cupo()){humanos.push(d);cam2=true;const q=nickDe(d);red.fueron=red.fueron.filter(n=>n!==q);chatear('',q+' entró a la sala',1);}
+    for(const [h,q] of [...red.nombres])if(!ids.has(h)){ // quien se va deja un bot
+      const f=G.F.find(o=>o.dev===h),k=humanos.indexOf(h); red.nombres.delete(h); red.fueron=red.fueron.filter(n=>n!==q).concat(q); if(k>=0){humanos.splice(k,1);cam2=true;} if(f){f.dev=null;f.ant=vacio();}
+      chatear('',q+(f?' salió de la partida':' salió de la sala'),2);
+    }
+    for(const d of ids)if(!humanos.includes(d)&&humanos.length<cupo()){humanos.push(d);cam2=true;}
+    for(const d of ids)if(!red.nombres.has(d)){
+      const q=nickDe(d),va=(G.modo==='juego'||G.modo==='pausa')&&!G.practica; red.nombres.set(d,q); red.fueron=red.fueron.filter(n=>n!==q);
+      chatear('',q+(!humanos.includes(d)?' entró como espectador: la sala está llena':va?' entró como espectador y juega en la siguiente':' entró a la sala'),1);
+      if(G.modo!=='menu'&&!G.practica)G.red=true;
+    }
     for(const p of den){const q=limpio(p.presence.n)||'AMIGO',C=p.presence.c;red.nombres.set('n:'+p.peer,q);if(Array.isArray(C)&&N0(C[0],0,1e9)>(red.cVisto.get(p.peer)||0)){red.cVisto.set(p.peer,N0(C[0],0,1e9));chatear(q,C[1]);}recibirBotones(p);} if(cam2&&G.modo==='menu'){Snd.ui('boton');plazas();}else if(cam2)publicarSala();
   }else if(red.rol==='cliente'){
     const h=P.find(p=>p.peer===red.anf);
     if(!h||!h.presence.a){if(P.length){const t=(red.anfN||'Tu amigo')+' cerró la sala.';salirSala(t);if(G.modo!=='menu')menu();toast(t);}return;}
-    const lj=JSON.stringify(h.presence.l||0); if(lj!==red.listaJ){red.listaJ=lj;red.lista=leerLista(h.presence.l);pintarSala();if(G.modo==='menu')plazas();}
+    const lj=JSON.stringify(h.presence.l||0); if(lj!==red.listaJ){red.listaJ=lj;red.lista=leerLista(h.presence.l);pintarSala();pintarEspia();if(G.modo==='menu')plazas();}
     red.anfN=limpio(h.presence.n); leerChat(h.presence.ch);
     const H=h.presence.h; if(H&&H.g!==red.partida){red.partida=H.g;clienteEmpieza(H);}else if(!H&&red.partida){red.partida='';if(G.cliente)menu();}
     if(h.presence.s)recibirEstado(h.presence.s);
@@ -2190,7 +2221,7 @@ function leerLista(l){
 function textoSala(){const L=red.lista;return L?'En la sala ('+L.en.length+'): '+L.en.map(q=>q.n+(q.yo?' (tú)':'')).join(', ')+'.'+(L.fueron.length?' Ya no están: '+L.fueron.join(', ')+'.':'')+(red.rol==='cliente'&&!L.en.some(q=>q.yo)?' Tú esperas un lugar: la sala está llena.':''):'';}
 function pintarSala(){for(const e of document.querySelectorAll('.quienes')){e.textContent=red.rol?textoSala():'';e.hidden=!e.textContent;}}
 function salirSala(msg){
-  const era=red.rol; red.lista=null;red.fueron=[];red.listaJ=''; red.chat=[];red.chatN++;red.ch=[];red.chK=red.chVisto=0;pintarChat();$('#seguro').hidden=true; red.rol='';red.anf='';red.partida=''; for(const h of humanos.slice())if(h[0]==='n')humanos.splice(humanos.indexOf(h),1);
+  const era=red.rol; red.lista=null;red.fueron=[];red.listaJ=''; red.chat=[];red.chatN++;red.ch=[];red.chK=red.chVisto=0;pintarChat();$('#seguro').hidden=true; red.rol='';red.anf='';red.partida='';red.nombres.clear(); for(const h of humanos.slice())if(h[0]==='n')humanos.splice(humanos.indexOf(h),1);
   if(red.sala)red.sala.presence({a:null,h:null,s:null,j:null,i:null,l:null,c:null,ch:null}).catch(()=>{});
   if(era==='cliente'&&G.cliente)menu();else plazas(); pintarLinea(msg);
 }
@@ -2198,7 +2229,7 @@ function pintarLinea(msg){
   if(msg)red.msg=msg;else if(red.rol)red.msg='';else msg=red.msg;
   const L=$('#linea'); if(red.estado==='nada'){L.hidden=true;return;} L.hidden=false; const t=$('#lineaTx'),b=$('#lineaBt'); b.innerHTML='';
   const bot=(tx,fn)=>{const q=document.createElement('button');q.className='sec';q.textContent=tx;q.onclick=()=>{Snd.init();fn();};b.append(q);};
-  pintarSala(); ponerChat(); $('#lineaNick').hidden=red.estado!=='lista'||!!red.rol; $('#jugar').disabled=red.rol==='cliente';
+  pintarSala(); ponerChat(); pintarInvita(); $('#lineaNick').hidden=red.estado!=='lista'||!!red.rol; $('#jugar').disabled=red.rol==='cliente';
   const dir=red.sala&&red.sala.directa?red.sala:null;
   if(red.estado==='conectando')t.textContent='Conectando…';
   else if(red.estado==='abriendo')t.textContent='Abriendo la sala…';
@@ -2209,7 +2240,7 @@ function pintarLinea(msg){
     bot('Cerrar sala',preguntarSalir);}
   else if(red.rol==='cliente'){t.textContent='Estás en la sala de '+(limpio((pares().find(p=>p.peer===red.anf)||{presence:{}}).presence.n)||'tu amigo')+(red.lista?'. Modo: '+MODOS[red.lista.modo].n:'')+'. La pelea empieza cuando esa persona presione Pelear.';bot('Salir de la sala',preguntarSalir);}
   else{const S=pares().filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.a);t.textContent=msg||(S.length?'Hay salas abiertas:':dir?dir.cod?'Tu amigo cerró la sala. Cuando la vuelva a abrir, podrás entrar.':'Crea una sala y manda el enlace a tus amigos. No necesitan cuenta.':'Crea una sala y tus amigos entran desde este mismo enlace.');
-    for(const p of S)bot('Entrar con '+(limpio(p.presence.n)||'AMIGO'),()=>{pantallaCompleta();red.nick=limpio($('#nick').value)||'AMIGO';guardarNick();red.rol='cliente';red.anf=p.peer;red.partida=p.presence.h?p.presence.h.g:'';red.sala.presence({j:p.peer,n:red.nick,a:null});alCambiar();});
+    for(const p of S)bot('Entrar con '+(limpio(p.presence.n)||'AMIGO'),()=>{pantallaCompleta();red.nick=limpio($('#nick').value)||'AMIGO';guardarNick();red.rol='cliente';red.anf=p.peer;red.partida='';red.tarde=p.presence.h?p.presence.h.g:'';red.sala.presence({j:p.peer,n:red.nick,a:null});alCambiar();});
     if(!dir||!dir.cod)bot('Crear sala',crearSala);}
 }
 function guardarNick(){try{localStorage.setItem('estocada-nick',red.nick);}catch(e){}}
@@ -2273,7 +2304,7 @@ function conectarDirecto(cod){
 }
 function crearSala(){
   const y=miPar(),r=red.sala;if(!y)return;red.nick=limpio($('#nick').value)||'AMIGO';guardarNick();
-  const ya=()=>{red.rol='host';red.anf=y.peer;r.presence({a:1,n:red.nick,h:null,s:null,j:null});plazas();pintarLinea();};
+  const ya=()=>{red.rol='host';red.anf=y.peer;r.presence({a:1,n:red.nick,h:null,s:null,j:null});plazas();pintarLinea();if(G.modo==='pausa'){if(!G.practica)anfitrionEmpieza();botonesSala();copiarEnlace();}};
   if(!r.directa)return ya();
   red.estado='abriendo';pintarLinea();
   r.abrir().then(()=>{if(red.sala===r){red.estado='lista';ya();}},()=>{if(red.sala===r){conectarDirecto('');pintarLinea('No se pudo abrir la sala. Revisa tu internet y vuelve a intentar.');}});
