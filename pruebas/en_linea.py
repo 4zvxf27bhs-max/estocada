@@ -9,7 +9,7 @@ async def main():
     c=await b.new_context(viewport={'width':1280,'height':720}); await c.add_init_script(path=str(AQUI/'sala_simulada.js'))
     A=await c.new_page(); B=await c.new_page(); D=await c.new_page()
     for n,g in (('A',A),('B',B),('D',D)):
-      g.on('pageerror',lambda e,n=n:print('ERR',n,e)); await g.goto('http://localhost:8123/index.html'); await g.evaluate("elegirModo('caos')")
+      g.on('pageerror',lambda e,n=n:print('ERR',n,e)); await g.goto('http://localhost:8123/index.html'); await g.evaluate("verVista('pvp');elegirModo('caos')")
     await A.wait_for_timeout(800)
     await A.fill('#nick','Brayan'); await A.click('text=Crear sala'); await A.wait_for_timeout(400)
     await B.screenshot(path='n0.png')

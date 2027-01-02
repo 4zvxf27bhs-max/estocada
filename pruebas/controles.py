@@ -7,7 +7,7 @@ async def main():
   async with P() as p:
     b=await p.chromium.launch(channel='chrome',args=['--no-sandbox'])
     c=await b.new_context(viewport={'width':1280,'height':720}); g=await c.new_page(); g.on('pageerror',lambda e:print('ERR',e))
-    await g.goto(AQUI.parent.joinpath('index.html').as_uri()); await g.evaluate("elegirModo('caos')")
+    await g.goto(AQUI.parent.joinpath('index.html').as_uri()); await g.evaluate("verVista('pvp');elegirModo('caos')")
     T=g.locator('.tecla'); msg=g.locator('#mapaMsg'); names=T.all_text_contents
     print(await names())
     await T.nth(5).click(); await g.wait_for_timeout(100); await g.screenshot(path='r.png'); await g.keyboard.press('ShiftLeft'); print(await msg.text_content())

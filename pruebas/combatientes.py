@@ -7,7 +7,7 @@ async def main():
   async with P() as p:
     b=await p.chromium.launch(channel='chrome',args=['--no-sandbox'])
     g=await b.new_page(viewport={'width':1280,'height':720}); g.on('pageerror',lambda e:print('ERR',e))
-    await g.goto(AQUI.parent.joinpath('index.html').as_uri()); await g.evaluate("elegirModo('caos')")
+    await g.goto(AQUI.parent.joinpath('index.html').as_uri()); await g.evaluate("verVista('pvp');elegirModo('caos')")
     for hs in ("[]","['k1']","['k1','k2']"):
       for n in range(1,9):
         await g.evaluate(f"menu();humanos={hs};plazas()"); await g.click(f'.seg[data-op=total] button:nth-child({n})')

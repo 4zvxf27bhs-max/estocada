@@ -68,6 +68,13 @@ button:focus-visible{outline:3px solid var(--lima);outline-offset:2px}
 #duelo .adren .bv{animation:adren 1.6s ease-in-out infinite}
 @keyframes duelo{0%{transform:translateY(-110px)}}
 @keyframes golpe{50%{transform:translateY(-8px)}}
+.conbomba .barra,.conbomba .vidas{display:none!important}
+.pj .etapa{display:none;margin-top:5px}.conarmas .etapa{display:block}
+#regla{position:fixed;left:50%;top:10px;transform:translateX(-50%);max-width:92%;padding:6px 12px 7px;background:rgba(11,34,39,.82);pointer-events:none;z-index:2}
+#regla canvas{display:block;max-width:100%;image-rendering:pixelated;margin:auto}
+#regla div{height:5px;margin-top:4px;background:#214449}#regla i{display:block;height:100%;background:#ffe14a}
+body:not(.jugando) #regla{display:none}
+.tactil #regla{top:calc(118px + env(safe-area-inset-top))}
 #pista{position:fixed;left:14px;top:14px;image-rendering:pixelated;pointer-events:none}
 canvas#pista[hidden]{display:none}
 #aviso canvas{image-rendering:pixelated;margin:auto;display:block}
@@ -90,7 +97,7 @@ h2{font:clamp(38px,6vw,72px)/1 var(--display)}
 .ops{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 22px;margin-bottom:16px}
 .op>span{display:block;font-size:13px;margin-bottom:5px}
 .seg{display:flex;background:rgba(239,231,207,.1)}
-#opJug{grid-column:1/-1}#opJug .seg{flex-wrap:wrap}#opJug button{padding:8px 12px}
+#opJug,#opEq{grid-column:1/-1}#opJug .seg,#opEq .seg{flex-wrap:wrap}#opJug button,#opEq button{padding:8px 12px}#opEq button{border-bottom:5px solid var(--eq)}
 .seg button{flex:1;padding:8px 4px;min-height:38px}
 .seg button:hover{background:rgba(239,231,207,.14)}
 .seg button[aria-pressed=true]{background:var(--hueso);color:#0b2227}
@@ -104,10 +111,15 @@ h2{font:clamp(38px,6vw,72px)/1 var(--display)}
 #skins{margin:-6px 0 18px}#skins .quien{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}#skins .todos{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}#skins .todos button{padding:6px;text-align:center}#skins canvas{display:block;width:100%;image-rendering:pixelated;background:#33414c;margin-bottom:6px}
 #mapas{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:-6px 0 18px}#mapas button{text-align:left;padding:8px}#mapas canvas{display:block;width:100%;aspect-ratio:16/9;margin-bottom:8px;image-rendering:auto}#mapas strong{display:block;font:22px/1.2 var(--display)}
 #modos button{text-align:left}
+#nivel{display:grid;grid-template-columns:minmax(0,1.1fr) 1fr;gap:22px;margin-bottom:18px;background:rgba(239,231,207,.09)}#nivel>canvas{width:100%;display:block;align-self:stretch;height:100%;object-fit:cover}
+#nivel .dat{padding:16px 18px 18px 0}#nivel h2{font-size:clamp(30px,4.2vw,50px);margin:4px 0 8px}#nivel .ret{color:var(--lima)}#nivel .pre{display:flex;align-items:center;gap:10px;margin:10px 0 14px}#nivel .pre canvas{width:88px;image-rendering:pixelated;background:#33414c}#nivel .go{display:block;margin-top:14px}
+#niveles{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}#niveles button{text-align:left;padding:8px;font-size:13px}#niveles canvas{display:block;width:100%;aspect-ratio:16/9;margin-bottom:7px}#niveles strong{display:block;font:20px/1.15 var(--display);font-weight:400}#niveles span,#niveles small{display:block}#niveles .hecho small{color:var(--lima)}#niveles [aria-pressed=true] small{color:inherit}
+.cerrado canvas{filter:brightness(.3) grayscale(1)}.sec.cerrado{opacity:.75}
+#premio{margin:10px 0 0}#premio canvas{width:132px;image-rendering:pixelated;background:#33414c;margin-bottom:8px}
 #modos strong{display:block;font:22px/1.2 var(--display)}
 #perso{background:rgba(239,231,207,.07);padding:16px;margin:-6px 0 18px}
 #perso h3{font:26px/1.1 var(--display);font-weight:400;color:var(--lima);margin-bottom:10px}
-#perso .ops3{display:grid;grid-template-columns:1.5fr 1.4fr .7fr;gap:12px 22px;margin-bottom:14px}
+#perso .ops3{display:grid;grid-template-columns:repeat(2,1fr);gap:12px 22px;margin-bottom:14px}
 #perso .desls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px 22px;margin-bottom:14px}
 .desl{display:flex;flex-direction:column;justify-content:flex-end;font-size:13px}
 .desl span{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
@@ -188,10 +200,11 @@ body.espia #tactil{display:none!important}
 .tactil .tecl,.tactil #pista,body:not(.tactil) .sinTecl{display:none!important}
 .tactil #nick,.tactil #nickP{font-size:16px}
 .tactil .pantalla{padding:max(24px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
-@media(orientation:landscape) and (max-height:520px){.tactil #chat.flota{top:62px;width:46vw}.tactil #chat.flota.abierto{top:6px}.tactil #chat.flota.abierto ul{max-height:64px}.tactil #hud{zoom:.66;padding-right:90px}.tactil.ensala #hud{padding-right:190px}.tactil.ensala #duelo{padding-right:164px}.tactil #duelo{zoom:.75;padding-right:84px}.tactil #hud.duelo{top:auto;bottom:0;padding:0 0 6px}#tDiana{top:70px}#tReli{top:120px}}
+@media(orientation:landscape) and (max-height:520px){.tactil #regla{top:66px}.tactil #chat.flota{top:62px;width:46vw}.tactil #chat.flota.abierto{top:6px}.tactil #chat.flota.abierto ul{max-height:64px}.tactil #hud{zoom:.66;padding-right:90px}.tactil.ensala #hud{padding-right:190px}.tactil.ensala #duelo{padding-right:164px}.tactil #duelo{zoom:.75;padding-right:84px}.tactil #hud.duelo{top:auto;bottom:0;padding:0 0 6px}#tDiana{top:70px}#tReli{top:120px}}
 @media(orientation:portrait){.tactil.ensala #hud{padding-right:132px}.tactil.ensala #duelo{padding-right:132px}}
 @media(orientation:portrait){.tactil.jugando #gira{display:block}}
-@media(max-width:820px){#duelo .rostro{display:none}#plazas{grid-template-columns:repeat(4,1fr)}.ops{grid-template-columns:repeat(2,1fr)}#modos{grid-template-columns:1fr}#mapas{gap:6px}#skins .todos{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}#skins .todos button{font-size:13px}#mapas small{display:none}#mapas strong{font-size:17px}#persoPj{grid-template-columns:repeat(4,1fr)}#perso .ops3{grid-template-columns:1fr}#perso .desls{grid-template-columns:repeat(2,1fr)}.tec{columns:1}.pj{padding:4px 5px 6px}.pj .cara{display:none}.pj .vidas b{width:5px;height:5px}}
+@media(max-width:820px){#nivel{grid-template-columns:1fr;gap:0}#nivel .dat{padding:12px 14px 16px}#nivel>canvas{height:auto;max-height:170px}#niveles{grid-template-columns:repeat(2,1fr);gap:6px}#duelo .rostro{display:none}#plazas{grid-template-columns:repeat(4,1fr)}.ops{grid-template-columns:repeat(2,1fr)}#modos{grid-template-columns:1fr}#mapas{gap:6px}#skins .todos{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));gap:6px}#skins .todos button{font-size:13px}#mapas small{display:none}#mapas strong{font-size:17px}#persoPj{grid-template-columns:repeat(4,1fr)}#perso .ops3{grid-template-columns:1fr}#perso .desls{grid-template-columns:repeat(2,1fr)}.tec{columns:1}.pj{padding:4px 5px 6px}.pj .cara{display:none}.pj .vidas b{width:5px;height:5px}}
+@media(orientation:landscape) and (max-height:520px){#historia h1{font-size:40px}#historia .sub{margin:4px 0 10px;max-width:none}#nivel{grid-template-columns:1fr 1.3fr;gap:16px}#nivel .dat{padding:10px 12px 12px 0}#nivel h2{font-size:28px}#nivel>canvas{height:100%;max-height:none}#nivel .pre{margin:6px 0}#nivel .pre canvas{width:52px}#nivel .go{margin-top:8px;padding:10px 26px}}
 @media(prefers-reduced-motion:reduce){#aviso.ver{animation-timing-function:steps(1)}.pj.golpe,.pj.adren,#duelo,#duelo .adren .bv{animation:none}}
 </style>
 </head>
@@ -199,6 +212,7 @@ body.espia #tactil{display:none!important}
 <canvas id="c"></canvas>
 <div id="hud"></div>
 <div id="duelo" hidden></div>
+<div id="regla" hidden><canvas></canvas><div><i></i></div></div>
 <canvas id="pista" role="img" aria-label="Práctica. T: diana. R: reliquia. Esc: salir" hidden></canvas>
 <div id="aviso" aria-live="polite"></div>
 <div id="tactil" aria-hidden="true">
@@ -221,7 +235,23 @@ body.espia #tactil{display:none!important}
   <div class="acc pila"><button class="go" id="quedarme">Quedarme</button><button class="lnk" id="irme">Sí, salir</button></div>
 </div></section>
 
-<section id="menu" class="pantalla"><div class="caja">
+<section id="historia" class="pantalla" hidden><div class="caja">
+  <h1>ESTOCADA</h1>
+  <p class="sub">El Torneo de la Estocada. Cada nivel es otro mapa y otro reto; pasarlos desbloquea skins. <span id="avance"></span></p>
+  <div id="nivel"></div>
+  <div class="acc">
+    <button class="sec" id="bPvp">Modo PvP</button>
+    <button class="sec" id="bSkinH" aria-expanded="false" aria-controls="skins">Escoger skin</button>
+    <button class="sec tecl" id="bDos" aria-pressed="false">Con un amigo (Teclado 2)</button>
+    <button class="sec" id="bSonH">Sonido</button>
+    <button class="sec" id="bMusH">Música</button>
+  </div>
+  <div id="sitioSkinsH"></div>
+  <p class="nota tecl" id="teclasH"></p>
+  <div id="niveles"></div>
+</div></section>
+
+<section id="menu" class="pantalla" hidden><div class="caja">
   <h1>ESTOCADA</h1>
   <p class="sub">Esgrima de plataformas para hasta 8. Cúbrete a tiempo, busca la espalda del rival y tíralo al agua.</p>
   <div id="plazas"></div>
@@ -229,10 +259,12 @@ body.espia #tactil{display:none!important}
     <div class="op"><span>Combatientes</span><div class="seg" data-op="total"></div></div>
     <div class="op"><span>Vidas</span><div class="seg" data-op="vidas"></div></div>
     <div class="op"><span>Bots</span><div class="seg" data-op="nivel"></div></div>
+    <div class="op" id="opEq" hidden><span>Equipos: toca a alguien para cambiarlo de lado</span><div class="seg"></div></div>
     <div class="op" id="opJug" hidden><span>Quién es el juggernaut</span><div class="seg" data-op="jug"></div></div>
   </div>
   <div class="acc">
     <button class="go" id="jugar">Pelear</button>
+    <button class="sec" id="bHist">Historia</button>
     <button class="sec" id="bModo" aria-expanded="false" aria-controls="modos">Escoger modo</button>
     <button class="sec" id="bPers" aria-expanded="false" aria-controls="perso" hidden>Personalizar</button>
     <button class="sec" id="bMapa" aria-expanded="false" aria-controls="mapas">Escoger mapa</button>
@@ -245,7 +277,7 @@ body.espia #tactil{display:none!important}
   </div>
   <div id="modos" hidden></div>
   <div id="mapas" hidden></div>
-  <div id="skins" hidden></div>
+  <div id="sitioSkins"><div id="skins" hidden></div></div>
   <div id="perso" hidden>
     <h3>Reglas de la partida</h3>
     <div id="persoReg"></div>
@@ -288,15 +320,22 @@ body.espia #tactil{display:none!important}
     <li><b>Modo Batalla:</b> cada golpe quita un cuadro de vida, sea de espada, de puño o de reliquia. Tienes 3 por vida.</li>
     <li><b>Cada eliminado</b> (en Normal y Batalla) les cura un golpe a los demás, que desde ahí aguantan uno más. El tope es 6.</li>
     <li><b>Adrenalina:</b> en tu última vida, al quedarte 2 golpes o menos, los tuyos quitan 2 y te cubres el doble de tiempo hasta morir.</li>
-    <li><b>Modo Caos:</b> 100 de vida. Cada vida perdida les da 10 de vida máxima a todos y 20 extra si era la última. El tope es 200.</li>
+    <li><b>Modo Caos:</b> cada vida aguanta 4 golpes y empieza con una reliquia al azar. Caen más reliquias, y cada rato hay un evento para todos: lluvia de meteoros, tornados, gigantes, poca gravedad…</li>
+    <li><b>Equipos:</b> Fuego usa colores cálidos y Hielo, colores fríos. No puedes lastimar a los tuyos.</li>
+    <li><b>La bomba:</b> los golpes no quitan vida, pero pasan la bomba. Quien la trae corre más; cubrirse evita que te la pasen.</li>
+    <li><b>La corona:</b> quien la trae es más lento y todos lo ven. Un golpe se la tumba.</li>
+    <li><b>Ruleta:</b> arriba se lee la regla de ahora y, 3 segundos antes, la que sigue.</li>
+    <li><b>Carrera armada:</b> espada, espadón, lanzador y puño. Nadie se queda sin vidas.</li>
+    <li><b>Gira de mapas:</b> una vida por ronda y el mapa se cae rápido. Gana quien junte 5 rondas.</li>
+    <li><b>Skins:</b> se desbloquean pasando niveles de la Historia.</li>
     <li><b>Golpes múltiples</b> (en Caos): lanzar, picar, pegar agachado o cargar contra 2 o más a la vez desata algo especial.</li>
     <li><b>Último duelo:</b> al quedar dos, la arena se encoge. Si ya te eliminaron, salta dos veces para apostar: cubrirse cambia de jugador y atacar apuesta. Es anónima y ya no se cambia.</li>
     <li><b>Reliquias</b> (con 4 combatientes o más): curan toda tu vida y dan un poder. Se acumulan, pero solo duran una vida.</li>
     <li><b>Modo Juggernaut:</b> uno, el que escojan o al azar, aparece con reliquias y más vida según cuántos lo enfrenten; cambian cada vez que reaparece. Los demás no se lastiman entre sí y ganan juntos si lo eliminan. Ataquen a la vez: casi no tiene protección entre golpe y golpe.</li>
     <li><b>Invitar</b> (en línea): en la pausa copias el enlace. Quien entre a media pelea la ve y juega en la siguiente.</li>
     <li><b>Chat de la sala</b> (en línea): en la pelea, T o Enter para escribir; en el celular, el botón Chat.</li>
-    <li><b>Modo Personalizado:</b> tú decides las reglas y los ajustes de cada jugador. Se guardan en este navegador.</li>
-    <li><b>Metas de daño</b> (en Caos): a los 50, 120, 200, 300 y 400 ganas una mejora para toda la partida.</li>
+    <li><b>Modo Personalizado:</b> parte de las reglas de cualquier modo y cambia lo que quieras, también por jugador. Se guardan en este navegador.</li>
+    <li><b>Metas de daño</b> (en Personalizado): a los 50, 120, 200, 300 y 400 ganas una mejora para toda la partida.</li>
     <li><b>Fantasmas</b> (opción): si te eliminan, vuelas y molestas como pared, viento o trampa. Atacar la usa y cubrirse cambia de forma. A los vivos, cubrirse los ayuda contra el viento.</li>
   </ul>
 </div></section>
@@ -310,6 +349,7 @@ body.espia #tactil{display:none!important}
 
 <section id="fin" class="pantalla centro" hidden><div class="caja" style="width:min(640px,100%)">
   <h2 id="ganador"></h2>
+  <div id="premio" hidden></div>
   <table class="ctl" id="tabla" style="margin:16px 0 22px"></table>
   <p class="quienes" style="margin-bottom:18px" hidden></p><div class="sitioChat"></div>
   <div class="acc"><button class="go" id="continuar" hidden>Continuar en sala</button><button class="go" id="revancha">Revancha</button><button class="sec" id="otra">Menú</button></div>
@@ -580,19 +620,25 @@ function leer(dev){
 /* =====================================================================
    4. ESTADO
    ===================================================================== */
-const OP={total:4,vidas:3,nivel:1,mapas:{},modo:'agua',fantasma:true,jug:-1};
+const OP={total:4,vidas:3,nivel:1,mapas:{},modo:'agua',fantasma:true,jug:-1,eqs:[0,1,0,1,0,1,0,1]};
 const MODOS={ // oculto: el modo sigue en el código, pero no sale en el menú
   agua:{n:'Normal',d:'Cada golpe empuja muchísimo y cada vez más. Te matan el agua o 3 golpes, y con cada eliminado los demás aguantan uno más, hasta 6.'},   // el de siempre al abrir el juego
   normal:{n:'Batalla',d:'Cada vida aguanta 3 golpes. Hay reliquias, y con cada eliminado los demás ganan un golpe.'},
-  caos:{n:'Caos',d:'Hasta 8. Mucha vida, metas de daño, reliquias y golpes múltiples.'},
+  caos:{n:'Caos',d:'Hasta 8. Cada vida empieza con una reliquia al azar, y cada rato pasa algo que afecta a todos: meteoros, tornados, gigantes, poca gravedad…'},
   jugger:{n:'Juggernaut',d:'Uno aparece con reliquias y más vida; escoge quién o déjalo al azar. Los demás van juntos contra él.'},
+  equipos:{n:'Equipos',d:'Fuego contra Hielo, hasta 8. Los de tu equipo no se lastiman. Tú escoges quién va con quién.'},
+  bomba:{n:'La bomba',d:'Hasta 8. Pégale a alguien para pasarle la bomba: cuando truena, quien la trae pierde una vida.'},
+  corona:{n:'La corona',d:'Trae la corona para juntar puntos; si te pegan, la sueltas. Gana quien llegue a 60.'},
+  ruleta:{n:'Ruleta',d:'Cada 20 segundos cambia una regla para todos: gigantes, puro puño, hielo, poca gravedad…'},
+  armas:{n:'Carrera armada',d:'Cada dos eliminados cambias de arma. Gana quien elimine a alguien con el puño.'},
+  gira:{n:'Gira de mapas',d:'Rondas de una sola vida, cada una en otro mapa. Gana quien junte 5.'},
   raw:{oculto:true,n:'Raw',d:'Pura esgrima: sin reliquias, mejoras, vida extra, adrenalina ni fantasmas.'},
   esgrima:{oculto:true,n:'Esgrima',d:'Como Raw, pero cada vida aguanta solo 3 golpes, te cubres un segundo menos y no hay espadas tiradas.'},
   personal:{n:'Personalizado',d:'Tú pones las reglas: vida, daño, ataques y reliquias de cada jugador.'},
   practica:{n:'Práctica',d:'Sin bots y sin límite de vidas.'}};
 let humanos=['k1'];
-const cupo=()=>OP.modo==='caos'||OP.modo==='personal'?8:CFG.MAX_COMBATIENTES;
-const mapas=()=>cuantos()<2||OP.modo==='personal'||OP.modo==='practica'?[1,2,0,3,...CON_TEMA]:OP.modo==='normal'?[1,2,0,3,...CON_TEMA]:OP.modo==='agua'?[0,2,3,...CON_TEMA]:[0,3,...CON_TEMA];   // los que se pueden escoger; en Normal hace falta poder caer al agua
+const CON8=['caos','personal','equipos','bomba'],cupo=()=>CON8.includes(OP.modo)?8:CFG.MAX_COMBATIENTES;
+const mapas=()=>cuantos()<2||OP.modo==='personal'||OP.modo==='practica'?[1,2,0,3,...CON_TEMA]:['normal','equipos','bomba','corona','armas'].includes(OP.modo)?[1,2,0,3,...CON_TEMA]:OP.modo==='agua'||OP.modo==='gira'?[0,2,3,...CON_TEMA]:[0,3,...CON_TEMA];   // los que se pueden escoger; en Normal hace falta poder caer al agua
 const AZAR=-1;                                                   // mapa aleatorio: el que sale si no se escoge otro
 const mapaDe=()=>{const L=mapas();return L.length<2?L[0]:L.includes(OP.mapas[OP.modo])?OP.mapas[OP.modo]:AZAR;};   // cada modo recuerda el suyo
 let ultMapa=-1;
@@ -607,13 +653,15 @@ const NUMS=[ // clave, nombre, mínimo, máximo, paso, valor normal, tipo
   ['arma','Daño de la espada',0,100,1,CFG.DANO_ARMA],['puno','Daño del puño',0,100,1,CFG.DANO_PUNO],['poder','Daño de reliquias y golpes múltiples',0,500,25,100,'%'],
   ['recibe','Daño que recibe',25,300,25,100,'%'],['empuje','Empuje de sus golpes',0,300,25,100,'%'],
   ['vel','Velocidad',50,200,10,100,'%'],['salto','Fuerza de salto',70,150,10,100,'%'],['energia','Aguante al cubrirse',25,400,25,100,'%'],
-  ['adrenHP','Adrenalina: se activa con',5,200,5,CFG.ADREN_HP,'hp'],['adrenX','Adrenalina: fuerza',100,500,50,CFG.ADREN_X*100,'%']];
+  ['adrenHP','Adrenalina: se activa con',5,200,5,CFG.ADREN_HP,'hp'],['adrenX','Adrenalina: fuerza',100,500,50,CFG.ADREN_X*100,'%'],['eq','Equipo (si juegan por equipos)',0,2,1,0,'equipo']];
 const SIS=[ // grupo, [clave, nombre]
   ['Habilidades',[['impulso','Impulso'],['doble','Doble salto'],['pared','Salto en pared'],['rodar','Rodar'],['cubrir','Cubrirse'],['parada','Parada perfecta']]],
   ['Ataques',[['espada','Usa espada'],['punos','Puños'],['estoc','Estocada'],['baja','Golpe agachado'],['arriba','Golpe hacia arriba'],['picada','Picada'],['carga','Carga'],['lanzar','Lanzar la espada'],['multi','Golpes múltiples']]],
   ['Mejoras',[['adren','Adrenalina'],['m0','Meta: velocidad'],['m1','Meta: aguante'],['m2','Meta: alcance'],['m3','Meta: cura'],['m4','Meta: fuerza'],['toma','Puede tomar reliquias']]]];
 const LSIS=SIS.flatMap(g=>g[1].map(q=>q[0]));
-const REGN=[['apar','Las reliquias aparecen',['Nunca','Al eliminar','Cada 20 s','Las dos'],1],['muere','Al morir, las reliquias',['Caen','Se pierden','Se conservan'],1],['duelo','Último duelo',['No','Sí'],1]];
+const REGN=[['apar','Las reliquias aparecen',['Nunca','Al eliminar','Cada 20 s','Las dos'],1],['muere','Al morir, las reliquias',['Caen','Se pierden','Se conservan'],1],['duelo','Último duelo',['No','Sí'],1],
+  ['juego','Se gana',['Eliminando','Bomba','Corona','Carrera armada'],0],['vida','La vida es de',['Puntos','3 golpes','5 golpes','8 golpes'],0],['equipos','Por equipos',['No','Sí'],0],
+  ['ruleta','Algo cambia cada rato',['No','Ruleta','Eventos de Caos'],0],['inicio','Cada vida empieza con',['Nada','1 reliquia al azar','2 al azar'],0],['empuje','Empuje de los golpes',['Normal','Enorme'],0],['cae','El mapa se cae',['No','Lento','Rápido'],1]];
 const REGK=[['espadas','Espadas en el mapa',0,20,1,CFG.ESPADAS],['min','Reliquias desde cuántos combatientes',2,8,1,CFG.RELIQUIA_MIN]];
 const TODAS=['gigante','huracan','meteoro','lluvia','rayo','laser','iman','tiempo','espadon','caos'];   // mismo orden que DONES
 const nuevoR=()=>({...Object.fromEntries(NUMS.map(q=>[q[0],q[5]])),...Object.fromEntries(LSIS.map(k=>[k,true])),ini:[]});
@@ -623,7 +671,13 @@ const RN={...R0,hp:CFG.GOLPES,tope:CFG.GOLPES_TOPE,hpVida:0,hpElim:CFG.GOLPES_EL
 const RA={...RN};   // Modo Normal (clave agua): los mismos golpes que Batalla; además la vida mide cuánto falta para que salgas volando de verdad
 const golpesJug=n=>(G.arena.jug||CFG.JUG_GOLPES)[rivalesJug(n)-1];   // un mapa puede traer los suyos para quedar parejo
 const rivalesJug=n=>clamp(n-1,1,CFG.JUG_GOLPES.length),RJ=n=>({...RN,hp:golpesJug(n),tope:golpesJug(n),hpElim:0,adren:false,toma:false});   // el juggernaut; sus cazadores usan RN
-let arenaFija=-1,jugFijo=-1;                                     // en línea, el anfitrión dice quién es
+/* Reglas de cada modo: reg (la partida) y r (cada jugador). Lo que no está aquí usa REG0 y R0. */
+const RC={...RN,hp:4,tope:7,multi:true};   // Caos: un golpe más por vida y golpes múltiples
+const REGM={caos:{apar:3,min:2,ruleta:2,inicio:1},equipos:{equipos:1},bomba:{juego:1,apar:0},corona:{juego:2,apar:0,duelo:0},armas:{juego:3,apar:0,duelo:0},ruleta:{ruleta:1,apar:0},gira:{apar:0,duelo:0,empuje:1,cae:2}};
+for(const k in REGM)REGM[k]={...REG0,...REGM[k]};
+const RM={normal:RN,jugger:RN,equipos:RN,bomba:RN,corona:RN,armas:RN,ruleta:{...RN,hp:5,tope:8},caos:RC,agua:RA,gira:{...RA,hpElim:0,adren:false}},VIDAS_G=[0,3,5,8];
+const rPers=r=>{const n=VIDAS_G[PERS_EN.reg.vida];return n?{...r,hp:n,tope:n*2,hpVida:0,hpElim:CFG.GOLPES_ELIM,adrenHP:2}:r;};   // Personalizado con la vida en golpes
+let PERS_EN=null,arenaFija=-1,jugFijo=-1,eqFijo=null;                                     // en línea, el anfitrión dice quién es
 const RE={...R0,hp:CFG.GOLPES,tope:CFG.GOLPES},REGE={...REG0,espadas:0},esRaw=()=>OP.modo==='raw'||OP.modo==='esgrima';   // Esgrima: la vida son golpes, y todo golpe quita uno; sin espadas repartidas
 // Versión corta en puros números: se guarda en el navegador y viaja a los invitados
 const bits=(L,si)=>L.reduce((s,k,i)=>s+(si(k)?2**i:0),0),deBits=(L,n)=>L.filter((k,i)=>Math.floor(n/2**i)%2===1);
@@ -636,33 +690,37 @@ function largo(c){ // si algo falta o viene raro, queda el valor normal
     const s=a[NUMS.length],n=a[NUMS.length+1];if(Number.isFinite(s))LSIS.forEach((k,j)=>r[k]=Math.floor(s/2**j)%2===1);if(Number.isFinite(n))r.ini=deBits(TODAS,n);});
   return P;
 }
-const PERS_CLAVE='estocada-personal-2';              // si cambian las listas de arriba, sube el número: lo guardado antes ya no sirve
-let PERS=nuevoPers(); try{let j=localStorage.getItem(PERS_CLAVE);if(j)PERS=largo(JSON.parse(j));else if(j=localStorage.getItem('estocada-personal-1')){PERS=largo(JSON.parse(j));if(PERS.reg.espadas===12)PERS.reg.espadas=CFG.ESPADAS;}   // la versión 1 traía 12 espadas de fábrica
+const PERS_CLAVE='estocada-personal-3';              // si cambian las listas de arriba, sube el número: lo guardado antes ya no sirve
+let PERS=nuevoPers(); try{let j=localStorage.getItem(PERS_CLAVE);if(j)PERS=largo(JSON.parse(j));
+  else if(j=localStorage.getItem('estocada-personal-2')){const c=JSON.parse(j);c[0].splice(3,0,...REGN.slice(3).map(q=>q[3]));for(const r of c.slice(1))r.splice(15,0,0);PERS=largo(c);}   // la versión 2 no traía las reglas nuevas
 }catch(e){}
 const red={llego:0,tarde:'',sala:null,rol:'',msg:'',estado:'nada',anf:'',nick:'',ent:new Map(),ev:[],seq:0,gid:0,vistos:0,atAnt:0,mal:0,snaps:[],rt:0,k:0,hist:[],cnt:[0,0,0,0,0],prev:vacio(),yo:-1,partida:'',nombres:new Map(),chat:[],chatN:0,ch:[],chK:0,chVisto:0,cK:0,cVisto:new Map(),lista:null,fueron:[],listaJ:''};   // en línea (sección 12); va aquí porque el menú lo lee al cargar
-const G={modo:'menu',demo:true,practica:false,rel:[],anun:[],fen:[],fan:[],tram:[],fantasma:false,raw:false,esg:false,golpes:false,jug:-1,empuje:false,reg:REG0,flash:null,perd:0,elim:0,F:[],armas:[],parts:[],textos:[],proy:[],t:0,intro:0,lento:0,fin:0,arena:ARENAS[0],base:ARENAS[0],etapa:0,reloj:0,prox:null,rotas:{},peso:{},mechas:[],nav:null,navG:null,faltan:0,duelo:null,arenaN:0};
+const G={modo:'menu',demo:true,practica:false,rel:[],anun:[],fen:[],fan:[],tram:[],fantasma:false,raw:false,esg:false,golpes:false,jug:-1,empuje:false,reg:REG0,flash:null,perd:0,elim:0,F:[],armas:[],parts:[],textos:[],proy:[],t:0,intro:0,lento:0,fin:0,arena:ARENAS[0],base:ARENAS[0],etapa:0,reloj:0,prox:null,juego:0,eq:false,ruleta:false,eventos:false,gira:false,ronda:0,H:null,gana:null,bomba:null,corona:null,giro:null,gD:'',gG:1,gH:false,gV:1,gP:false,gE:false,g2:false,quedan:0,firma:'',eqs:[],cols:[],rotas:{},peso:{},mechas:[],nav:null,navG:null,faltan:0,duelo:null,arenaN:0};
 const cam={x:0,y:-120,z:.7,px:0,py:-120,pz:.7,sh:0};
 
 const SKIN_CLAVE='estocada-skins',misSkins=(()=>{try{const o=JSON.parse(localStorage.getItem(SKIN_CLAVE));return o&&typeof o==='object'?o:{};}catch(e){return {};}})();   // skin de cada control de esta computadora
 const skinOk=v=>Number.isInteger(v)&&v>=0&&v<SKINS.length?v:0;
-const skinDe=dev=>skinOk(dev[0]==='n'?(pares().find(q=>q.peer===dev.slice(2))||{presence:{}}).presence.k:misSkins[dev]);   // los bots llevan uno al azar
+const skinDe=dev=>{if(dev[0]==='n')return skinOk((pares().find(q=>q.peer===dev.slice(2))||{presence:{}}).presence.k);const k=skinOk(misSkins[dev]);return abierto(k)?k:0;};   // los bots llevan uno al azar
 function crearPJ(i,dev){
-  const [x,y]=G.arena.sp[i],p=PJS[i],r=G.pers?G.pers.pj[i]:G.esg?RE:i===G.jug?RJ(G.nJug):G.empuje?RA:G.golpes?RN:R0;
-  return {i,dev,r,skin:dev?skinDe(dev):R()*SKINS.length|0,nom:dev?dev[0]==='n'?nickDe(dev):'J'+(humanos.indexOf(dev)+1):p.n,p,x,y,px:x,py:y,vx:0,vy:0,cara:x>0?-1:1,hp:r.hp,vidas:r.vidas||OP.vidas,
+  const [x,y]=G.arena.sp[i],H=G.H&&i>=G.H.nh?G.H.L[i-G.H.nh]:null,col=G.cols[i]===undefined?i:G.cols[i],p=PJS[col]; let r=G.pers?rPers(G.pers.pj[i]):G.esg?RE:i===G.jug?RJ(G.nJug):!G.demo&&!G.practica&&RM[OP.modo]||R0; if(H&&H.r)r={...r,...H.r};
+  return {i,dev,r,r0:r,col,eq:G.eqs[i]||0,pts:0,etA:-1,niv:H?H.niv:OP.nivel,skin:H?H.s:dev?skinDe(dev):R()*SKINS.length|0,nom:H?H.n:dev?dev[0]==='n'?nickDe(dev):'J'+(humanos.indexOf(dev)+1):p.n,tag:H?H.n:undefined,p,x,y,px:x,py:y,vx:0,vy:0,cara:x>0?-1:1,hp:r.hp,vidas:G.juego>1?Infinity:G.gira?1:H&&H.v||r.vidas||OP.vidas,
     est:'libre',t:0,alt:1,altT:99,by:ALTURAS[1],ext:0,arma:r.espada,suelo:true,plat:null,coyote:0,saltos:1,pared:0,
     bSalto:0,bAtq:0,bLanz:0,guardia:false,gT:0,inv:0,stop:0,aturd:0,picada:false,dones:[],cdDon:0,cadena:[],rebote:0,presos:[],presoT:0,preso:0,bala:0,balaDe:null,multi:0,pulso:false,lento:false,meta:0,bDash:0,cdDash:0,dashA:1,tapD:0,tapT:-99,dashN:0,lanzT:0,adr:false,reArma:0,sube:false,baja:false,ang:0,es:100,esT:0,agot:false,queb:0,golpeados:[],replica:0,
     muerto:0,fuera:false,ult:null,ultT:0,kills:0,dano:0,paradas:0,fase:0,squash:0,flash:0,ant:vacio(),in:vacio(),
     ia:{obj:null,plan:'',pt:0,alt:1,sel:0,salto:0,visto:null,cd:0,nav:0,atq:0},pose:null};
 }
 function iniciar(demo,practica=false){
-  G.pers=OP.modo==='personal'&&!demo?PERS:null; G.reg=G.pers?PERS.reg:REG0; G.demo=demo; G.practica=practica; G.cliente=false; G.red=false; G.arenaN=arenaFija>=0?arenaFija:demo?0:mapaJuega(); G.F=[]; G.rotas={}; G.peso={}; G.mechas=[]; G.reloj=0; G.nav=G.navG=null; G.duelo=null; armarArena(0); G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&!esRaw()&&!demo&&!practica; G.raw=esRaw()&&!demo&&!practica; G.esg=G.raw&&OP.modo==='esgrima'; if(G.esg)G.reg=REGE; G.empuje=OP.modo==='agua'&&!demo&&!practica; G.golpes=G.esg||G.empuje||(OP.modo==='normal'||OP.modo==='jugger')&&!demo&&!practica; G.flash=null; G.perd=G.elim=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null;
-  const n=demo?6:practica?humanos.length:cuantos();
+  const juega=!demo&&!practica,H=juega?histAct:null; G.H=H; G.pers=OP.modo==='personal'&&!demo?PERS_EN=PERS:null; G.reg=G.pers?PERS.reg:juega&&REGM[OP.modo]||REG0; G.juego=juega?G.reg.juego:0; G.ruleta=juega&&G.reg.ruleta===1; G.eventos=juega&&G.reg.ruleta===2; G.gira=juega&&OP.modo==='gira'; ponerGiro(-1); G.demo=demo; G.practica=practica; G.cliente=false; G.red=false; G.arenaN=arenaFija>=0?arenaFija:demo?0:G.gira?mapaGira():mapaJuega(); G.F=[]; G.rotas={}; G.peso={}; G.mechas=[]; G.reloj=0; G.nav=G.navG=null; G.duelo=null; armarArena(0); G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&!esRaw()&&juega&&!H&&!G.gira; G.raw=esRaw()&&!demo&&!practica; G.esg=G.raw&&OP.modo==='esgrima'; if(G.esg)G.reg=REGE; G.empuje=juega&&(OP.modo==='agua'||!!G.reg.empuje); G.golpes=G.esg||juega&&!!RM[OP.modo]||!!G.pers&&G.reg.vida>0; G.flash=null; G.perd=G.elim=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null;
+  const n=demo?6:practica?humanos.length:H?H.total:cuantos(); G.eq=juega&&!G.raw&&(H?!!H.eq:!!G.reg.equipos)&&n>1;
+  G.eqs=G.eq?H?Array.from({length:n},(_,i)=>i<H.nh+(H.ali||[]).length?0:1):equipos(n,eqFijo||(G.pers?PERS.pj.map((r,i)=>r.eq?r.eq-1:-1):OP.eqs)):[]; G.cols=G.eq?coloresEq(G.eqs):[]; G.quedan=H&&H.tiempo?H.tiempo*SEG:0;
   G.nJug=n; G.jug=OP.modo==='jugger'&&!demo&&!practica?jugFijo>=0?jugFijo:OP.jug>=0&&OP.jug<n?OP.jug:R()*n|0:-1;
   for(let i=0;i<n;i++)G.F.push(crearPJ(i,demo?null:humanos[i]||null));
+  if(G.gira)for(const f of G.F){const k=f.dev||'b'+f.i;f.pts=ganDe(f,f.i);if(!f.dev)f.skin=giraS.skins[k]=giraS.skins[k]===undefined?f.skin:giraS.skins[k];} if(G.gira)G.ronda=++giraS.ronda;
   for(const f of G.F)donesIni(f);
+  iniciarModo();
   if(practica)for(const f of G.F)f.vidas=Infinity;          // sin límite de vidas ni final
   for(let i=0;i<G.reg.espadas;i++)espadaAzar(false);
-  G.intro=demo||practica?0:110; pintarArenaPx(); hudCrear();
+  G.intro=demo||practica?0:110; $('#regla').hidden=true; $('#regla').dataset.t=''; pintarArenaPx(); hudCrear();
   cam.sh=0; encuadre(true);
 }
 
@@ -670,10 +728,10 @@ function iniciar(demo,practica=false){
    5. FÍSICA Y COMBATE
    ===================================================================== */
 const vivo=f=>!f.muerto&&!f.fuera;
-const rival=(o,a)=>o!==a&&vivo(o)&&!(G.jug>=0&&a&&o.i!==G.jug&&a.i!==G.jug);   // a quién puedes pegarle: en Juggernaut, los cazadores son un equipo
+const rival=(o,a)=>o!==a&&vivo(o)&&!(G.jug>=0&&a&&o.i!==G.jug&&a.i!==G.jug)&&!(G.eq&&a&&o.eq===a.eq);   // a quién puedes pegarle: en Juggernaut, los cazadores son un equipo; por equipos, cada quien con el suyo
 const adren=f=>f.adr&&vivo(f);                   // adrenalina: se enciende en herir y dura hasta morir, aunque ganes vida
 const mj=(f,n)=>f.meta>n&&f.r['m'+n];             // ya ganó esa meta y la tiene permitida
-const conArma=f=>f.r.espada||f.dones.includes('espadon');
+const conArma=f=>!G.gP&&(f.r.espada||tiene(f,'espadon'));
 const gastoEn=f=>(mj(f,1)?.65:1)/(adren(f)?f.r.adrenX/100:1)/(f.r.energia/100);              // cuánto le cuesta cubrirse
 const sostener=()=>{const e=100-CFG.EN_LEVANTAR;return G.esg?e/(e/CFG.EN_SOSTENER-CFG.ESG_CUBRIR):CFG.EN_SOSTENER;};   // lo que gasta cada cuadro
 function sueloBajo(x,y,m=0){let b=null,by=0;for(const p of G.arena.plats)if(!p.no&&x>p.x-m&&x<p.x+p.w+m){const Y=yEn(p,x);if(Y>=y-(p.c?p.s?70:14:6)&&(!b||Y<by)){b=p;by=Y;}}return b;}
@@ -733,7 +791,8 @@ const DONES={
   espadon:{n:'ESPADÓN',c:'#cfe8ff'},    // espada enorme: en vez de estocadas da tajos que barren todo el frente; agachado, gira
   caos:{n:'CAOS',c:'#c77dff'}};         // por ratos, los demás cambian de lugar entre sí y se les invierten los controles
 const LDON=Object.keys(DONES),PULSO=560,PULSO_DURA=200;   // el pulso de TIEMPO y CAOS: cada cuánto y cuánto dura
-const tiene=(f,k)=>f.dones.includes(k), TAM=f=>f.dones.includes('gigante')?3:1, hpMax=f=>Math.min(f.r.tope,f.r.hp+f.r.hpVida*G.perd+f.r.hpElim*G.elim);
+const tiene=(f,k)=>f.dones.includes(k)||G.gD===k, TAM=f=>tiene(f,'gigante')?3:1,   // gD: el poder que hoy tienen todos
+  hpMax=f=>Math.min(f.r.tope,f.r.hp+f.r.hpVida*G.perd+f.r.hpElim*G.elim);
 const AVISO_REL=360;                                // cuadros de anticipación (6 s)
 const donAzar=()=>{const usados=[...G.rel,...G.anun].map(q=>q.k).concat(...G.F.map(f=>f.dones)),D=G.reg.dones,L=D.filter(k=>!usados.includes(k));return (L.length?L:D)[R()*(L.length||D.length)|0];};
 function anunciarReliquia(t=AVISO_REL){
@@ -754,13 +813,14 @@ function soltarReliquia(x,y,cielo,k,vx){
 function destello(c){G.flash={c,t:22};}
 function darDon(f,k){
   if(tiene(f,k)){const L=G.reg.dones.filter(q=>!tiene(f,q));if(L.length)k=L[R()*L.length|0];}
-  const D=DONES[k]; f.dones.push(k); if(k==='espadon')f.arma=true; f.hp=hpMax(f); hudDones(f); hudPoner(f);
+  const D=DONES[k]; f.dones.push(k); if(k==='espadon')f.arma=conArma(f); f.hp=hpMax(f); hudDones(f); hudPoner(f);
   G.textos.push({x:f.x,y:f.y-112*TAM(f),t:-70,s:D.n,c:D.c}); aviso((f.dev||f.tag?f.nom:f.p.n)+': '+D.n);
   destello(D.c); G.lento=Math.max(G.lento,26); anillo(f.x,f.y-42,D.c); anillo(f.x,f.y-42,'#ffe14a'); temblor(16); Snd.fx('don',f.x);
   for(let i=0;i<34;i++)part(f.x+rnd(-24,24),f.y-rnd(0,90),rnd(-6,6),rnd(-13,-3),i%3?D.c:'#fffdf0',rnd(5,10),rnd(25,55),1);
 }
 function donesIni(f){if(f.i===G.jug){const L=G.reg.dones.slice();f.r.ini=[];for(let n=CFG.JUG_RELIQUIAS[rivalesJug(G.nJug)-1];n--&&L.length;)f.r.ini.push(L.splice(R()*L.length|0,1)[0]);}   // reliquias nuevas en cada vida
-  for(const k of f.r.ini)if(!tiene(f,k))f.dones.push(k);if(conArma(f))f.arma=true;}   // con las que empieza cada vida
+  else if(G.reg.inicio&&!G.demo&&!G.practica&&!G.juego){const L=G.reg.dones.filter(k=>!f.dones.includes(k));for(let n=G.reg.inicio;n--&&L.length;)f.dones.push(L.splice(R()*L.length|0,1)[0]);}   // al azar, otra en cada vida
+  for(const k of f.r.ini)if(!f.dones.includes(k))f.dones.push(k);if(conArma(f))f.arma=true;}   // con las que empieza cada vida
 function tirarDones(f,agua){ // las propias nunca caen; las demás, según las reglas
   if(G.reg.muere===2&&f.vidas>1)return; const hay=f.dones.length,L=G.reg.muere===1?[]:f.dones.filter(k=>!f.r.ini.includes(k)); f.dones=[]; if(hay)hudDones(f); if(L.length){L.forEach((k,i)=>soltarReliquia(f.x,f.y,agua,k,(i-(L.length-1)/2)*4+rnd(-1,1)));} }
 function pasoReliquias(){
@@ -815,7 +875,7 @@ function pasoFen(){
 function laser(x,y,d,E){G.parts.push({x,y,x1:x+d*2600,y1:y,vx:0,vy:0,c:DONES.laser.c,r:E,v:18,v0:18,g:0,tipo:6});}
 function rayo(x0,y0,x1,y1){G.parts.push({x:x0,y:y0,x1,y1,vx:0,vy:0,c:DONES.rayo.c,r:3,v:13,v0:13,g:0,tipo:5,s:R()*1e6|0});}
 function efectoAtaque(f){ // al salir el golpe, pegue o no
-  const jug=f.i===G.jug; if(jug&&G.t<f.cdDon)return;                 // el juggernaut no suelta poderes en cada golpe
+  const jug=f.i===G.jug,cal=!jug&&calma(); if((jug||cal)&&G.t<f.cdDon)return;                 // el juggernaut no suelta poderes en cada golpe
   if(tiene(f,'lluvia')){const y=f.y-44*TAM(f);for(let i=0;i<12;i++){const a=i*PI/6+(f.cara<0?PI:0),vx=Math.cos(a)*19,vy=Math.sin(a)*19;G.armas.push({x:f.x+vx,y:y+vy,px:f.x,py:y,vx,vy,a,va:0,est:'vuelo',de:f,t:0,c:DONES.lluvia.c,efim:true});}Snd.fx('lanzar',f.x);}
   if(tiene(f,'iman')){ // jala a todos justo cuando sale la hoja
     Snd.fx('iman',f.x);anillo(f.x,f.y-42,DONES.iman.c);
@@ -833,7 +893,7 @@ function efectoAtaque(f){ // al salir el golpe, pegue o no
     Snd.fx('viento',f.x); for(let i=0;i<20;i++)part(f.x+f.cara*rnd(20,120),f.y-rnd(4,90),f.cara*rnd(12,28),rnd(-2,1),i%2?DONES.huracan.c:'#fffdf0',rnd(3,7),rnd(10,22),0,2);
     for(const o of G.F){const d=(o.x-f.x)*f.cara;if(!rival(o,f)||o.inv||d<10||d>330||Math.abs(o.y-f.y)>130)continue;const g=o.guardia?.45:1;o.vx+=f.cara*(20-d*.03)*g;o.vy=-6.5*g;o.suelo=false;if(!o.guardia&&o.est!=='aturd'){o.est='aturd';o.aturd=14;o.ext=0;o.picada=false;}o.ult=f;o.ultT=200;}
   }
-  if(jug)f.cdDon=G.t+CFG.JUG_PAUSA[rivalesJug(G.nJug)-1];
+  if(jug)f.cdDon=G.t+CFG.JUG_PAUSA[rivalesJug(G.nJug)-1];else if(cal)f.cdDon=G.t+75;
 }
 function pisoton(f,caia){ // el gigante cae y levanta a los que estén cerca
   temblor(14);Snd.fx('boom',f.x);anillo(f.x,f.y-4,DONES.gigante.c);
@@ -934,12 +994,12 @@ function pasoFantasmas(){
     if(!usa||g.cd)continue;
     if(g.k===2){
       const p=sueloBajo(g.x,g.y); if(!p)continue;                      // sin piso debajo no hay dónde ponerla
-      g.cd=CFG.FAN_TRAMPA_CD; {const x=clamp(g.x,p.x+30,p.x+p.w-30);G.tram.push({x,y:yEn(p,x),t:0});} if(G.tram.length>8)G.tram.shift(); Snd.fx('clavar',g.x);
+      g.cd=CFG.FAN_TRAMPA_CD; {const x=clamp(g.x,p.x+30,p.x+p.w-30);G.tram.push({x,y:yEn(p,x),t:0,de:g.f});} if(G.tram.length>8)G.tram.shift(); Snd.fx('clavar',g.x);
     }else{g.act=g.k?CFG.FAN_VIENTO_T:CFG.FAN_PARED_T;if(!g.k){Snd.fx('bloqueo',g.x);temblor(4);}}
   }
   for(const q of G.tram){
     if(++q.t<CFG.FAN_ARMAR)continue; if(q.t>CFG.FAN_TRAMPA_T){q.fin=1;continue;}
-    for(const v of G.F){if(!vivo(v)||G.jug>=0&&v.i!==G.jug||v.inv||!v.suelo||Math.abs(v.y-q.y)>8||Math.abs(v.x-q.x)>24+10*TAM(v))continue;
+    for(const v of G.F){if(!vivo(v)||q.de&&!rival(v,q.de)||v.inv||!v.suelo||Math.abs(v.y-q.y)>8||Math.abs(v.x-q.x)>24+10*TAM(v))continue;
       G.xAct=q.x;q.fin=1;herir(v,null,CFG.FAN_DANO,sg(v.x-q.x||R()-.5),v.x,v.y-20);if(vivo(v)){v.vy=-19;v.aturd=Math.max(v.aturd,26);}
       anillo(q.x,q.y-10,FANS[2].c);temblor(10);Snd.fx('boom',q.x);for(let i=0;i<18;i++)part(q.x+rnd(-22,22),q.y-4,rnd(-6,6),rnd(-15,-4),i%2?FANS[2].c:'#fffdf0',rnd(5,10),rnd(16,34),1);
       break;}
@@ -948,7 +1008,7 @@ function pasoFantasmas(){
 }
 function vientoFan(f){ // cubrirse te ancla al piso
   if(G.jug>=0&&f.i!==G.jug)return;                   // los fantasmas cazadores no molestan a los suyos
-  for(const g of G.fan){if(!g.act||g.k!==1)continue;const d=(f.x-g.x)*g.cara;if(d<-20||d>VIENTO_L||Math.abs(f.y-40-g.y)>130)continue;
+  for(const g of G.fan){if(!g.act||g.k!==1||G.eq&&g.f.eq===f.eq)continue;const d=(f.x-g.x)*g.cara;if(d<-20||d>VIENTO_L||Math.abs(f.y-40-g.y)>130)continue;
     if(f.vx*g.cara<22)f.vx+=g.cara*3.8*(1-d/1000)*(f.guardia?.25:1); if(!f.suelo&&!f.picada)f.vy-=.3;}
 }
 function paredFan(f,y0){ // sólida: empuja de lado y se puede pisar o usar para rebotar
@@ -959,7 +1019,7 @@ function paredFan(f,y0){ // sólida: empuja de lado y se puede pisar o usar para
 }
 function esquivarFan(b,o){ // bots vivos: saltan la pared y, según su nivel, las trampas
   if(!b.suelo||b.est!=='libre'||b.ant.salto)return o; const d=o.x||sg(b.vx); let s=G.fan.some(g=>g.act&&!g.k)&&b.pared&&b.pared===o.x;
-  for(const q of G.tram)if(Math.abs(b.vx)>1&&Math.abs(q.y-b.y)<8&&(q.x-b.x)*d>0&&(q.x-b.x)*d<95){q.ve=q.ve||{};if(q.ve[b.i]===undefined)q.ve[b.i]=R()<NIV[OP.nivel].lee+.25;if(q.ve[b.i])s=true;}
+  for(const q of G.tram)if(Math.abs(b.vx)>1&&Math.abs(q.y-b.y)<8&&(q.x-b.x)*d>0&&(q.x-b.x)*d<95){q.ve=q.ve||{};if(q.ve[b.i]===undefined)q.ve[b.i]=R()<NIV[b.niv].lee+.25;if(q.ve[b.i])s=true;}
   if(s){o.salto=1;o.aba=0;b.ia.salto=14;b.ia.cd=24;} return o;
 }
 
@@ -1052,7 +1112,7 @@ function armarArena(k){ // k: etapa nueva. Sin k, solo cambiaron las cajas
 }
 const apoyo=(x,y)=>G.base.plats.some(p=>!p.no&&!p.mov&&Math.abs(p.y-y)<3&&x>p.x+14&&x<p.x+p.w-14);   // un aparato existe mientras tenga piso
 function pasoDerrumbe(){
-  if(G.demo||G.practica||G.duelo&&G.duelo!==true)return; const T=DERR_T/DERR_N,k=Math.min(DERR_N,G.reloj/T|0);
+  if(G.demo||G.practica||G.duelo&&G.duelo!==true)return; if(!G.reg.cae)return; const T=DERR_T/DERR_N/(G.reg.cae===2?6:1),k=Math.min(DERR_N,G.reloj/T|0);
   if(k>G.etapa){
     const A=G.base,P=pedazos(A,arenaEn(ARENAS[G.arenaN],k)); armarArena(k); A.perro&&k===DERR_N?pintarArenaPx():borrarPx(P);   // en la última, al Perrito se le va el porro
     for(const p of P)for(let i=0,n=Math.min(26,8+p.w/14);i<n;i++){const x=rnd(p.x,p.x+p.w);part(x,yEn(p,x)+rnd(0,Math.min(p.h,p.c?140:1e3)),rnd(-3,3),rnd(-5,2),(A.cerrada?LADRILLO:A.molino||A.perro?MADERA:PIEDRA)[1+i%5],rnd(8,24),rnd(40,80),1);}
@@ -1160,7 +1220,8 @@ function pisarMolino(f,y0){ // también lo predice el invitado
    Todo sale de G.reloj, así que el invitado predice lo mismo sin recibir nada: chorros de aire y géiseres, balas de cañón, la valla del tren,
    el carrito, las prensas, el hielo y las bandas. Solo avientan; el único que quita un golpe es la prensa. En el último duelo se apagan.
    Las tablas del puente sí las decide el anfitrión y viajan en el estado. */
-const grav=()=>CFG.GRAV*(G.arena.grav||1), quietoTema=()=>G.intro>0||!!G.duelo||G.etapa>=DERR_N;
+const gravM=()=>CFG.GRAV*(G.arena.grav||1),grav=()=>gravM()*G.gG,   // gravM: la del mapa, con la que se calculan las rutas de los bots
+  quietoTema=()=>G.intro>0||!!G.duelo||G.etapa>=DERR_N;
 const chorros=()=>G.duelo||G.etapa>=DERR_N?[]:(G.arena.chorros||[]).filter(q=>Math.abs(q.x)<(G.arena.X1||1e4)+200), chorroOn=q=>(G.reloj+q.f)%q.T>=q.T-q.on, chorroPre=q=>{const z=(G.reloj+q.f)%q.T;return z<q.T-q.on&&z>=q.T-q.on-70;};
 const BALA_T=480,balaEn=()=>{const u=G.reloj%BALA_T,d=(G.reloj/BALA_T|0)%2?-1:1;return {d,pre:u>=130&&u<200,on:u>=200&&u<330,x:d*((u-200)*14-900)};};   // cañones del barco, uno y uno
 const VALLA_T=900,vallaX=()=>2150-12*(G.reloj%VALLA_T);                                    // valla del tren
@@ -1198,7 +1259,7 @@ function temaAnfitrion(){
 function tablaRota(p){for(let i=0;i<18;i++)part(rnd(p.x,p.x+p.w),p.y+rnd(0,20),rnd(-4,4),rnd(-6,1),i%2?'#d99b52':'#8a4f2e',rnd(6,13),rnd(24,48),1);}
 const mascara=f=>{let m=0;for(let i=0;i<(G.arena.tablas||0);i++)if(f(i))m|=1<<i;return m;};
 function esquivarTema(b,o){ // bots: saltan lo que viene y se quitan de abajo de la prensa
-  if(!G.arena.tema||!b.suelo||b.est!=='libre')return o; const sabe=((G.reloj/240|0)*7+b.i*5)%10<(NIV[OP.nivel].lee+.25)*10; if(!sabe)return o;
+  if(!G.arena.tema||!b.suelo||b.est!=='libre')return o; const sabe=((G.reloj/240|0)*7+b.i*5)%10<(NIV[b.niv].lee+.25)*10; if(!sabe)return o;
   for(const g of golpes())if(!g.dano){const d=b.x-(g.x0+g.x1)/2;if(d*g.vx>0&&Math.abs(d)<(Math.abs(g.vx)>12?190:150)&&b.y>g.y0&&b.y-80<g.y1&&!b.ant.salto){o.salto=1;o.aba=0;o.cub=0;b.ia.salto=14;}}
   for(const q of prensas()){const z=prensaZ(q);if(z>165&&z<245&&Math.abs(b.x-q.x)<130&&Math.abs(b.y)<6)o.x=sg(b.x-q.x);}
   return o;
@@ -1208,7 +1269,7 @@ function esquivarTema(b,o){ // bots: saltan lo que viene y se quitan de abajo de
 const topa=(p,x,y)=>p.s&&x+15>p.x&&x-15<p.x+p.w&&y>yEn(p,x)+(p.c?14:1)&&y-74<bajoDe(p,x);   // un cuerpo ahí quedaría dentro de la piedra
 function probarVuelo(P,x,y,vx,vy,doble){
   for(let t=1;t<120;t++){
-    if(doble&&vy>-1){vy=-CFG.SALTO2;doble=0;} vy=Math.min(CFG.CAIDA_MAX,vy+grav()*(vy>0?CFG.CAIDA_EXTRA:vy>-2.8?CFG.CIMA:1)); const y0=y,xa=x; x+=vx;y+=vy;
+    if(doble&&vy>-1){vy=-CFG.SALTO2;doble=0;} vy=Math.min(CFG.CAIDA_MAX,vy+gravM()*(vy>0?CFG.CAIDA_EXTRA:vy>-2.8?CFG.CIMA:1)); const y0=y,xa=x; x+=vx;y+=vy;
     for(const p of P){
       if(vy>=0&&x+11>p.x&&x-11<p.x+p.w&&y0<=yEn(p,xa)+1&&y>=yEn(p,x))return p.no?null:{p,x:clamp(x,p.x+16,p.x+p.w-16),t};
       if(topa(p,x,y)){if(y0-74>=bajoDe(p,xa)-1&&vy<0){y=bajoDe(p,x)+74;vy=1;}else{x=x<p.x+p.w/2?p.x-15:p.x+p.w+15;if(!p.c)vx=0;}}
@@ -1273,17 +1334,17 @@ function herir(v,a,dano,dir,x,y){
   if(a&&adren(a))dano*=a.r.adrenX/100;
   if(a&&enCadena)dano*=a.r.poder/100;                 // reliquias y golpes múltiples
   dano=Math.round(dano*v.r.recibe/100);
-  const quita=G.golpes?a&&adren(a)?a.r.adrenX/100:1:dano;   // en Normal y Esgrima cuentan los golpes, no el daño
+  const bom=G.juego===1,quita=bom?0:(G.golpes?a&&adren(a)?a.r.adrenX/100:1:dano)*(G.g2?2:1); if(bom&&a&&G.bomba.i===a.i&&rival(v,a))pasarBomba(a,v); if(G.corona&&G.corona.de===v.i)soltarCorona(v,dir);   // en Normal y Esgrima cuentan los golpes, no el daño
   const van=(hpMax(v)-v.hp)*CFG.AGUA_PASOS/Math.max(1,hpMax(v)-1);   // qué tan lastimado iba: 0 en el primer golpe, AGUA_PASOS en el último, aguante 3 o 6
   v.hp-=quita; v.flash=7; v.inv=v.i===G.jug?CFG.JUG_INVUL:CFG.INVUL_GOLPE; v.est='aturd'; v.aturd=CFG.ATURDIDO; v.dashA=1; v.guardia=false; v.picada=false; v.ext=0;
-  const k=(CFG.EMPUJE+clamp((hpMax(v)-v.hp)*(G.golpes?CFG.HP/hpMax(v):1),0,CFG.HP)*CFG.EMPUJE_EXTRA)*(dano<10?.7:1)*(a&&tiene(a,'gigante')?1.8:1)*(tiene(v,'gigante')?.4:1)*(a?a.r.empuje/100:1)*(G.empuje?CFG.AGUA_EMPUJE+van*CFG.AGUA_EXTRA:1);
+  const k=(CFG.EMPUJE+clamp((hpMax(v)-v.hp)*(G.golpes?CFG.HP/hpMax(v):1),0,CFG.HP)*CFG.EMPUJE_EXTRA)*(dano<10?.7:1)*(a&&tiene(a,'gigante')?1.8:1)*(tiene(v,'gigante')?.4:1)*(a?a.r.empuje/100:1)*(G.empuje?CFG.AGUA_EMPUJE+van*CFG.AGUA_EXTRA:bom?1.7:1)*(G.gE?2.2:1);
   v.vx=dir*k; v.vy=-3.8-k*.14; v.suelo=false; v.stop=7; if(G.empuje){v.aturd+=(van+1)*CFG.AGUA_ATURDIDO;}
   if(a){a.stop=6;a.dano+=quita;v.ult=a;v.ultT=G.empuje?420:260;}
   pintura(x,y,dir,v.p.c,dano<10?6:16); chispa(x,y,'#fff',dano<10?.6:1);
-  G.textos.push({x:v.x,y:v.y-96,t:0,s:'-'+quita,c:v.p.l});
+  if(quita)G.textos.push({x:v.x,y:v.y-96,t:0,s:'-'+quita,c:v.p.l});
   temblor(dano<10?3:6); Snd.fx(dano<10?'puno':'golpe',x); hudGolpe(v);
   if(a&&!G.demo)revisarMetas(a);
-  if(a&&a.dones.length&&!enCadena)efectoGolpe(a,v,x,y,dir);
+  if(a&&(a.dones.length||G.gD)&&!enCadena)efectoGolpe(a,v,x,y,dir);
   if(!v.adr&&!G.demo&&!G.raw&&v.r.adren&&v.vidas===1&&v.hp>0&&v.hp<=v.r.adrenHP){v.adr=true;hudPoner(v);G.textos.push({x:v.x,y:v.y-122*TAM(v),t:-60,s:'¡ADRENALINA!',c:'#ff3f4d'});anillo(v.x,v.y-42,'#ff3f4d');anillo(v.x,v.y-42,'#ffe14a');Snd.fx('don',v.x);}
   if(v.hp<=0&&vivo(v))morir(v,dir);
 }
@@ -1293,7 +1354,7 @@ function masVida(elim){ // solo lo visible; en línea también se avisa a los de
 }
 function morir(v,dir,agua){
   if(v.muerto||v.fuera)return;
-  const a=v.ultT>0?v.ult:null; if(a&&a!==v)a.kills++;
+  const a=v.ultT>0?v.ult:null; if(a&&a!==v){a.kills++;if(G.juego===3&&!G.fin)subirArma(a);} if(G.corona&&G.corona.de===v.i)soltarCorona(v,0);
   v.presos=[]; v.bala=v.preso=0; v.cadena=[]; tirarDones(v,agua); v.hp=0; v.vidas--;
   if(!G.practica&&!G.demo&&!G.raw){const el=v.vidas<=0?1:0;G.perd++;G.elim+=el;masVida(el);for(const f of G.F)if(f!==v&&vivo(f)&&f.hp>0){f.hp=Math.min(hpMax(f),f.hp+ganaVida(f,el));hudPoner(f);}}   // quien murió la recibe al reaparecer
   v.guardia=false; v.picada=false; v.est='libre'; v.ext=0;
@@ -1302,17 +1363,17 @@ function morir(v,dir,agua){
   else{for(let i=0;i<4;i++)pintura(v.x,v.y-42,i%2?dir:0,v.p.c,20,1.5);anillo(v.x,v.y-42,v.p.c);Snd.fx('muerte',v.x);}
   temblor(agua?8:15);
   if(v.vidas<=0){v.fuera=true;}else v.muerto=CFG.REAPARECER;
-  const q=G.F.filter(f=>!f.fuera),caza=v.fuera&&v.i===G.jug;   // cayó el juggernaut: ganan todos los cazadores
-  if(!G.practica&&!G.demo&&!caza&&q.length===2&&!G.duelo&&G.F.length>2&&G.reg.duelo)G.duelo=true;                       // empieza en pasoDuelo
-  if(!G.practica&&(q.length<=1||caza)&&!G.fin){G.fin=1;G.lento=70;}else if(!agua&&!G.demo&&!G.duelo&&((a&&a.dev)||v.dev))G.lento=Math.max(G.lento,12);
-  if(v.fuera&&!caza&&!G.demo&&!G.raw&&q.length>1&&G.F.length>=G.reg.min&&G.reg.apar%2&&G.reg.dones.length){anunciarReliquia();if(q.length>2)aviso('¡VIENE UNA RELIQUIA!');}
-  if(v.fuera&&!caza&&G.fantasma&&q.length>1)crearFantasma(v);
+  const q=G.F.filter(f=>!f.fuera),caza=v.fuera&&(v.i===G.jug||!!G.H&&!G.F.some(f=>f.dev&&!f.fuera)),solo=bandos()<=1;   // cayó el juggernaut: ganan todos los cazadores. En la historia, sin humanos se acaba el nivel
+  if(!G.practica&&!G.demo&&!caza&&q.length===2&&!solo&&!G.duelo&&G.F.length>2&&G.reg.duelo)G.duelo=true;                       // empieza en pasoDuelo
+  if(!G.practica&&(solo||caza)&&!G.fin){G.fin=1;G.lento=70;}else if(!agua&&!G.demo&&!G.duelo&&((a&&a.dev)||v.dev))G.lento=Math.max(G.lento,12);
+  if(v.fuera&&!caza&&!G.demo&&!G.raw&&!solo&&G.F.length>=G.reg.min&&G.reg.apar%2&&G.reg.dones.length){anunciarReliquia();if(q.length>2)aviso('¡VIENE UNA RELIQUIA!');}
+  if(v.fuera&&!caza&&G.fantasma&&!solo)crearFantasma(v);
   hudPoner(v); Snd.intens=1-(q.length-1)/Math.max(1,G.F.length-1);
 }
 function reaparecer(f){
   let mejor=G.arena.sp[0],bd=-1e12;
   for(const s of G.arena.sp){let d=1e9;for(const o of G.F)if(o!==f&&vivo(o))d=Math.min(d,Math.hypot(o.x-s[0],o.y-s[1]));d=-Math.abs(d-650)+R()*160;if(d>bd){bd=d;mejor=s;}}
-  f.x=f.px=mejor[0]; f.y=f.py=mejor[1]-(G.arena.cerrada?6:170); f.vx=f.vy=0; f.hp=hpMax(f); f.arma=f.r.espada; donesIni(f); hudDones(f); f.inv=CFG.INVUL_REAPARECER; f.est='libre'; f.es=100; f.agot=false; f.queb=0; f.ult=null; f.suelo=false; f.saltos=1; f.stop=0; f.pose=null;
+  f.x=f.px=mejor[0]; f.y=f.py=mejor[1]-(G.arena.cerrada?6:170); f.vx=f.vy=0; f.hp=hpMax(f); f.arma=f.r.espada&&!G.gP; donesIni(f); hudDones(f); f.inv=CFG.INVUL_REAPARECER; f.est='libre'; f.es=100; f.agot=false; f.queb=0; f.ult=null; f.suelo=false; f.saltos=1; f.stop=0; f.pose=null;
   f.cara=f.x>0?-1:1;
   anillo(f.x,f.y-40,f.p.c); Snd.fx('aparecer',f.x); hudPoner(f);
 }
@@ -1356,7 +1417,7 @@ function ataque(f){
     if(tj&&vivo(v)){v.vx*=1.5;v.vy-=3;temblor(9);}
     if(f.baja&&vivo(v)){v.vx*=CFG.BAJA_EMPUJE;v.vy-=1.5;temblor(8);}
     if(f.sube&&vivo(v)){v.vy=-CFG.ELEVA;v.vx*=.35;}
-    if(G.empuje)v.vx=clamp(v.vx,-60,60);
+    if(G.empuje||G.gE)v.vx=clamp(v.vx,-60,60);
     multiple(f,v,cx,cy); if(f.picada&&!f.rebote)f.rebote=11.5;
   }
   if(f.picada&&f.rebote){f.vy=-f.rebote;f.rebote=0;f.picada=false;f.est='libre';f.ext=0;f.saltos=1;f.dashA=1;}
@@ -1382,7 +1443,7 @@ function pasoPJ(f){
   if(f.fuera)return;
   if(f.muerto){ if(G.cliente)return; if(--f.muerto===0)reaparecer(f); return; }
   const bloq=G.intro>30;
-  f.in=bloq?vacio():f.dev?(f.crudo=leer(f.dev),f.crudo):f.diana?vacio():esquivarTema(f,esquivarFan(f,pensar(f)));
+  f.in=bloq?vacio():f.dev?(f.crudo=leer(f.dev),f.crudo):f.diana?vacio():esquivarTema(f,esquivarFan(f,botModo(f,pensar(f))));
   if(G.cliente)mandarBotones(f.in);
   f.mareado=G.F.some(o=>o.pulso&&tiene(o,'caos')&&vivo(o)&&rival(f,o));
   if(f.mareado&&f.in.x&&(f.dev||sueloBajo(f.x-f.in.x*60,f.y)))f.in.x*=-1;
@@ -1402,7 +1463,7 @@ function pasoPJ(f){
   if(f.est==='rueda'&&f.t>9&&(f.bSalto&&!I.aba||f.bDash)){f.est='libre';}
   if(f.est==='atq'&&!f.picada&&f.golpeados.length&&f.t>iniAtq(f)+CFG.ATQ_ACTIVO&&(f.bSalto||f.bDash&&!f.cdDash)){f.est='libre';f.ext=0;f.sube=f.baja=false;}
   const libre=f.est==='libre';
-  if(!G.cliente&&tiene(f,'espadon')&&!f.arma){if(++f.reArma>CFG.ESPADON_VUELVE){f.arma=true;f.reArma=0;Snd.fx('tomar',f.x);chispa(f.x+f.cara*18,f.y-42,DONES.espadon.c,1);}}else f.reArma=0;   // el espadón siempre vuelve
+  if(!G.cliente&&(tiene(f,'espadon')||f.r.solo)&&!f.arma&&conArma(f)){if(++f.reArma>CFG.ESPADON_VUELVE){f.arma=true;f.reArma=0;Snd.fx('tomar',f.x);chispa(f.x+f.cara*18,f.y-42,DONES.espadon.c,1);}}else f.reArma=0;   // el espadón siempre vuelve
 
   // Altura de la hoja
   if(libre||(f.est==='atq'&&f.t<3&&!f.baja)){const n=I.arr?0:I.aba?2:1;if(n!==f.alt){f.alt=n;f.altT=0;}}
@@ -1418,7 +1479,7 @@ function pasoPJ(f){
 
   if(libre){
     if(I.x)f.cara=I.x;                                        // también al cubrirte: la guardia mira hacia donde te mueves
-    const hie=f.suelo&&f.plat&&f.plat.hielo,agach=f.alt===2&&f.suelo,max=f.guardia&&f.suelo?CFG.GUARDIA_VEL:agach?2.2:(f.suelo?CFG.CORRER:CFG.AIRE_VEL)*(f.arma?1:1.1)*(tiene(f,'gigante')?.92:1)*(mj(f,0)?1.12:1)*f.r.vel/100;
+    const hie=f.suelo&&(G.gH||f.plat&&f.plat.hielo),agach=f.alt===2&&f.suelo,max=f.guardia&&f.suelo?CFG.GUARDIA_VEL:agach?2.2:(f.suelo?CFG.CORRER:CFG.AIRE_VEL)*(f.arma?1:1.1)*(tiene(f,'gigante')?.92:1)*(mj(f,0)?1.12:1)*(G.bomba&&G.bomba.i===f.i?1.12:G.corona&&G.corona.de===f.i?.9:1)*G.gV*f.r.vel/100;
     if(I.x){const ac=f.suelo?CFG.ACEL*(hie?.3:1):CFG.ACEL_AIRE; if(f.vx*I.x<max)f.vx=I.x>0?Math.min(f.vx+ac*(f.vx<0?1.9:1),max):Math.max(f.vx-ac*(f.vx>0?1.9:1),-max); else f.vx=lerp(f.vx,I.x*max,f.suelo?.16:.035);}
     else f.vx*=f.suelo?hie?.975:CFG.FRENO:CFG.AIRE_FRENO;
     // Impulso: en el piso o una vez en el aire
@@ -1427,7 +1488,7 @@ function pasoPJ(f){
       for(let i=0;i<9;i++)part(f.x-f.cara*rnd(4,16),f.y-(f.suelo?2:rnd(10,60)),-f.cara*rnd(2,8),rnd(-2.5,.5),i%3?'#e6dcbf':f.p.l,rnd(4,8),rnd(12,22),0);
     }
     // Lanzar / atacar
-    else if(f.arma&&f.r.lanzar&&(f.bLanz||(f.bAtq&&I.cub))){f.bAtq=f.bLanz=0;lanzar(f);}
+    else if(f.arma&&f.r.lanzar&&(f.bLanz||(f.bAtq&&(I.cub||f.r.solo)))){f.bAtq=f.bLanz=0;lanzar(f);}
     else if(!f.arma&&(f.bLanz||f.bAtq&&I.cub)&&G.armas.some(w=>w.de===f&&w.est==='vuelo'&&!w.efim)){ // repetir el lanzamiento: tu espada cae donde va
       f.bAtq=f.bLanz=0;for(const w of G.armas)if(w.de===f&&w.est==='vuelo'&&!w.efim){w.est='suelta';w.vx*=.12;w.vy=-3;w.va=.35*sg(w.vx);w.t=0;chispa(w.x,w.y,f.p.l,.8);Snd.fx('tomar',f.x);}
     }
@@ -1464,7 +1525,7 @@ function pasoPJ(f){
         if(f.t===a){Snd.fx('estocadon',f.x);temblor(4);for(let i=0;i<16;i++)part(f.x-f.cara*rnd(0,30),f.y-2,-f.cara*rnd(3,12),rnd(-5,0),i%3?'#e6dcbf':f.p.l,rnd(4,9),rnd(14,28),0);}
       }
       if(f.t===a&&tajo(f))Snd.fx('estocadon',f.x);
-      if(f.t===a&&f.dones.length&&!G.cliente)efectoAtaque(f);
+      if(f.t===a&&(f.dones.length||G.gD)&&!G.cliente)efectoAtaque(f);
       if(f.t>=a&&f.t<=b)ataque(f);
       if(!f.suelo&&I.x&&f.est==='atq')f.vx=clamp(f.vx+I.x*CFG.ACEL_AIRE*.75,-Math.max(CFG.CORRER,Math.abs(f.vx)),Math.max(CFG.CORRER,Math.abs(f.vx))); // también controlas el aire al atacar
       if(f.est==='atq'&&f.t===b+1&&f.r.carga&&!f.sube&&f.alt===0&&f.arma&&f.suelo&&I.atq&&I.arr&&I.x===f.cara){ // sigue presionado: arranca la carga
@@ -1490,7 +1551,7 @@ function pasoPJ(f){
 
   // Último tirón: te faltó poquito para la plataforma fina de arriba
   if(!f.suelo&&!f.tiron&&f.est==='libre'&&!I.aba&&(!f.saltos||!f.r.doble)&&f.vy>-2&&f.vy<4)for(const p of G.arena.plats){
-    const d=f.y-yEn(p,f.x);if(!p.s&&f.x>p.x&&f.x<p.x+p.w&&d>0&&d<CFG.TIRON){f.vy=-Math.sqrt(1.75*(G.arena.grav||1)*(d+10));f.tiron=1;f.squash=-.18;break;}}
+    const d=f.y-yEn(p,f.x);if(!p.s&&f.x>p.x&&f.x<p.x+p.w&&d>0&&d<CFG.TIRON){f.vy=-Math.sqrt(1.75*(G.arena.grav||1)*G.gG*(d+10));f.tiron=1;f.squash=-.18;break;}}
   // Integración y colisiones
   if(G.fan.length)vientoFan(f);
   if(f.est==='dash')f.vy=-grav()*(Math.abs(f.vy)<2.8?CFG.CIMA:1);        // el impulso anula la gravedad
@@ -1589,11 +1650,175 @@ function pasoArmas(){
 }
 
 /* =====================================================================
+   5g. MODOS CON OBJETIVO Y REGLAS QUE CAMBIAN
+   G.juego: 0 eliminar, 1 bomba, 2 corona, 3 carrera armada. G.eq: por equipos. G.gira: rondas de una vida, cada una en otro mapa.
+   G.giro: la regla que hoy vale para todos (Ruleta) o el evento (Caos). Todo lo decide el anfitrión y viaja en U[15].
+   ===================================================================== */
+const SEG=52.8;                                     // pasos por segundo
+const CORONA_META=60,CORONA_V=1.5,GIRA_META=5;      // puntos para ganar con la corona, cuántos da por segundo, y rondas para ganar la Gira
+const EQ=[{n:'Fuego',c:'#ff8b1f'},{n:'Hielo',c:'#4fc3ff'}],EQC=[[0,6,2,3],[1,7,4,5]];   // cada equipo usa sus propios colores: cálidos contra fríos
+const coloresEq=L=>{const c=[0,0];return L.map(e=>{const n=c[e]++;return n<4?EQC[e][n]:EQC[1-e][7-n];});};
+function equipos(n,L){ // a quién le toca cada equipo; nunca quedan todos del mismo lado
+  const o=Array.from({length:n},(_,i)=>L[i]===0||L[i]===1?L[i]:i%2); return n>1&&o.every(e=>e===o[0])?o.map((e,i)=>i%2):o;
+}
+const lado=q=>G.eq?q.eq:q.i,bandos=()=>new Set(G.F.filter(f=>!f.fuera).map(lado)).size;
+function acabar(f){ // alguien cumplió el objetivo
+  if(G.fin)return; G.gana=G.eq?{eq:f.eq}:{i:f.i}; G.fin=1; G.lento=70;
+}
+function quienGana(){if(G.gana)return G.gana;const f=G.F.find(f=>!f.fuera);return f?G.eq?{eq:f.eq}:{i:f.i}:null;}
+const quietoModo=()=>G.fin||G.intro>0||G.duelo&&!G.duelo.listo||G.demo||G.practica;
+
+/* ---------- Bomba: pegarle a alguien se la pasa. Cuando truena, quien la trae pierde una vida ---------- */
+const MECHA=580,MECHA_MIN=45;
+function pasoBomba(){
+  const B=G.bomba; if(B.i<0){if(--B.t<=0){const V=G.F.filter(f=>vivo(f)&&!f.inv),L=V.filter(f=>f.i!==B.ant),Q=L.length?L:V;if(!Q.length){B.t=10;return;}const f=Q[R()*Q.length|0];B.i=f.i;B.de=null;B.t=B.T=MECHA*rnd(.8,1.15)|0;tomarBomba(f);}return;}
+  const f=G.F[B.i]; if(!vivo(f)){B.ant=B.i;B.i=-1;B.t=80;return;}                    // se cayó con ella
+  B.t--; if(B.t>0&&B.t%(B.t<160?18:53)===0)Snd.fx('cuenta',f.x);
+  if(B.t<=0){
+    const x=f.x,y=f.y-50; B.ant=B.i;B.i=-1;B.t=130; anillo(x,y,'#ff4a2b');anillo(x,y,'#ffe14a');temblor(16);Snd.fx('boom',x);
+    for(let i=0;i<36;i++)part(x,y,rnd(-16,16),rnd(-16,7),['#ff4a2b','#ffe14a','#fffdf0','#ff8b1f'][i%4],rnd(6,14),rnd(16,40),0);
+    for(const o of G.F)if(o!==f&&vivo(o)&&Math.hypot(o.x-x,o.y-45-y)<230){o.vx=sg(o.x-x)*17;o.vy=-9;o.suelo=false;o.est='aturd';o.aturd=14;o.ext=0;o.guardia=o.picada=false;}   // a los de junto solo los avienta
+    f.ult=B.de;f.ultT=B.de?1:0; morir(f,f.cara);
+  }
+}
+function tomarBomba(f){aviso('LA TRAE '+etiqueta(f));Snd.fx('alerta',f.x);anillo(f.x,f.y-60,'#ff4a2b');G.textos.push({x:f.x,y:f.y-120*TAM(f),t:-30,s:'¡PÁSALA!',c:'#ffe14a'});}
+function pasarBomba(a,v){const B=G.bomba;B.i=v.i;B.de=a;B.t=Math.max(B.t,MECHA_MIN);a.inv=Math.max(a.inv,24);Snd.fx('tomar',v.x);anillo(v.x,v.y-60,'#ff4a2b');G.textos.push({x:v.x,y:v.y-120*TAM(v),t:-30,s:'¡PÁSALA!',c:'#ffe14a'});}
+
+/* ---------- Corona: mientras la traes, juntas puntos; si te pegan, la sueltas ---------- */
+const metaCorona=()=>G.H&&G.H.meta||CORONA_META,ptsDe=f=>G.eq?G.F.reduce((s,o)=>s+(o.eq===f.eq?o.pts:0),0):f.pts;
+function soltarCorona(f,dir){const C=G.corona;C.de=-1;C.x=f.x;C.y=f.y-70;C.vx=(dir||0)*6;C.vy=-12;C.suelo=false;C.t=0;Snd.fx('reliquia',f.x);}
+function pasoCorona(){
+  const C=G.corona; C.t++;
+  if(C.de>=0){const f=G.F[C.de];if(!vivo(f)){soltarCorona(f,0);return;}
+    C.x=f.x;C.y=f.y-92*TAM(f);f.pts+=CORONA_V; if(ptsDe(f)>=metaCorona()*SEG)acabar(f);return;}
+  if(!C.suelo){const y0=C.y;C.vy=Math.min(C.vy+.5,10);C.vx*=.985;C.x+=C.vx;C.y+=C.vy;
+    for(const p of G.arena.plats){if(p.mov||p.no)continue;
+      if(C.vy>0&&C.x>p.x&&C.x<p.x+p.w&&y0<=yEn(p,C.x)+(p.c?8:1)&&C.y>=yEn(p,C.x)){C.y=yEn(p,C.x);C.suelo=true;C.vx=0;Snd.fx('clavar',C.x);break;}}
+    if(G.arena.cerrada)C.x=clamp(C.x,-860,860);}
+  else if(!G.arena.plats.some(p=>!p.no&&C.x>p.x&&C.x<p.x+p.w&&Math.abs(yEn(p,C.x)-C.y)<5)){C.suelo=false;C.vy=0;}
+  if(C.y>aguaY()||enLava(C.x,C.y)&&C.y>20||Math.abs(C.x)>3000)ponerCorona();
+  if(C.t>26)for(const f of G.F)if(vivo(f)&&f.est!=='aturd'&&Math.abs(f.x-C.x)<32*TAM(f)&&C.y-20<f.y+8&&C.y>f.y-84*TAM(f)){C.de=f.i;C.t=0;Snd.fx('don',f.x);anillo(f.x,f.y-60,'#ffe14a');aviso(etiqueta(f)+' TIENE LA CORONA');break;}
+}
+function ponerCorona(){const L=G.arena.sp,s=G.reloj<60?[0,0]:L[R()*L.length|0];G.corona={x:s[0],y:s[1]-420,vx:0,vy:0,de:-1,suelo:false,t:0};if(!sueloBajo(G.corona.x,G.corona.y))G.corona.x=L[0][0];}
+
+/* ---------- Carrera armada: eliminar te cambia el arma; gana quien elimina a alguien con el puño ---------- */
+const ARMAS=[{n:'ESPADA',k:2,r:{}},{n:'ESPADÓN',k:2,r:{ini:['espadon']}},{n:'LANZADOR',k:2,r:{solo:true,picada:false,arriba:false,carga:false,baja:false}},{n:'PUÑO',k:1,r:{espada:false}}],ARMAS_T=ARMAS.reduce((s,a)=>s+a.k,0);
+const etapaArma=f=>{let n=f.pts;for(let i=0;i<ARMAS.length;i++){if(n<ARMAS[i].k)return i;n-=ARMAS[i].k;}return ARMAS.length-1;};
+function ponerArma(f){const e=etapaArma(f);if(f.etA===e)return false;f.etA=e;f.r={...f.r0,...ARMAS[e].r};if(!G.cliente){f.dones=f.r.ini.slice();f.arma=conArma(f);hudDones(f);}return true;}
+function subirArma(f){
+  f.pts++; if(f.pts>=ARMAS_T)return acabar(f);
+  if(ponerArma(f)){const A=ARMAS[f.etA];G.textos.push({x:f.x,y:f.y-126*TAM(f),t:-50,s:A.n,c:'#ffe14a'});anillo(f.x,f.y-42,'#ffe14a');Snd.fx('don',f.x);if(f.etA===ARMAS.length-1)aviso(etiqueta(f)+' YA VA CON PUÑO');}
+}
+
+/* ---------- Ruleta y eventos de Caos ----------
+   d: todos tienen ese poder; grav, vel: multiplican; hielo, puno, emp, doble: lo que dice su nombre. rul: sale en Ruleta. cao: sale en Caos. */
+const GIROS=[
+  {n:'TODOS GIGANTES',d:'gigante',rul:1,cao:1},{n:'PUROS ESPADONES',d:'espadon',rul:1},{n:'PURO PUÑO',puno:1,rul:1},{n:'GRAVEDAD LUNAR',grav:.42,rul:1,cao:1},
+  {n:'PISO DE HIELO',hielo:1,rul:1,cao:1},{n:'SÚPER VELOCIDAD',vel:1.4,rul:1,cao:1},{n:'GOLPE DOBLE',doble:1,rul:1},{n:'MEGA EMPUJE',emp:1,rul:1,cao:1},
+  {n:'TODOS CON LÁSER',d:'laser',rul:1},{n:'TODOS CON RAYO',d:'rayo',rul:1},
+  {n:'LLUVIA DE METEOROS',met:1,cao:1},{n:'LLUVIA DE ESPADAS',esp:1,cao:1},{n:'TORNADOS',tor:1,cao:1},{n:'CAMBIO DE LUGARES',lug:1,cao:1}];
+const GIRO_T=1056,CAOS_T=530,CAOS_ESPERA=600,GIRO_AVISO=160;
+const calma=()=>!!G.gD||!!G.reg.inicio;             // con muchos poderes a la vez, cada quien los suelta con más pausa
+function ponerGiro(k){ // k: regla que empieza, o -1
+  const g=GIROS[k]||{}; G.gD=g.d||'';G.gG=g.grav||1;G.gH=!!g.hielo;G.gV=g.vel||1;G.gP=!!g.puno;G.gE=!!g.emp;G.g2=!!g.doble; if(G.giro)G.giro.k=k;
+}
+function sortearGiro(){const c=G.ruleta?'rul':'cao',L=GIROS.map((g,i)=>i).filter(i=>GIROS[i][c]&&!G.giro.ant.includes(i)),k=L[R()*L.length|0];G.giro.ant.push(k);if(G.giro.ant.length>4)G.giro.ant.shift();return k;}   // no repite las últimas 4
+function pasoGiro(){
+  const Q=G.giro,g=GIROS[Q.k]; Q.t--;
+  if(g&&!G.cliente){
+    const V=G.F.filter(vivo),u=V[R()*V.length|0];
+    if(u&&g.met&&Q.t%46===0)G.fen.push({k:1,x:u.x+u.vx*18+rnd(-130,130),y:u.y-820,vx:0,ty:u.y,t:200,de:null,g:[]});
+    if(u&&g.esp&&Q.t%11===0){const x=u.x+rnd(-420,420),y=u.y-570;G.armas.push({x,y,px:x,py:y,vx:.01,vy:18,a:PI/2,va:0,est:'vuelo',de:null,t:0,c:DONES.lluvia.c,efim:true});}
+  }
+  if(Q.sig<0&&Q.t===GIRO_AVISO&&(G.ruleta||Q.k<0)){Q.sig=sortearGiro();Snd.fx('alerta',cam.x);}
+  if(Q.t>0)return;
+  const antes=Q.k; if(Q.sig>=0){ponerGiro(Q.sig);Q.sig=-1;Q.t=Q.T=G.ruleta?GIRO_T:CAOS_T;}else{ponerGiro(-1);Q.t=Q.T=CAOS_ESPERA;}
+  const n=GIROS[Q.k]; if(n){aviso(n.n);Snd.fx('pulso',cam.x);}
+  for(const f of G.F){if(!vivo(f))continue;if(G.gP)f.arma=false;else if(n&&n.d==='espadon'||GIROS[antes]&&GIROS[antes].puno)f.arma=conArma(f);}
+  if(n&&n.tor)for(const d of [-1,1]){const V=G.F.filter(vivo),u=V[R()*V.length|0];if(u)G.fen.push({k:0,x:u.x-d*700,y:u.y,vx:d*8,t:330,de:null,g:[]});}
+  if(n&&n.lug){const L=G.F.filter(vivo),P=L.map(o=>[o.x,o.y]);L.forEach((o,i)=>{const [x,y]=P[(i+1)%L.length];anillo(o.x,o.y-42,DONES.caos.c);o.x=o.px=x;o.y=o.py=y;o.vx=0;o.vy=-6;o.suelo=false;o.inv=Math.max(o.inv,30);o.presos=[];});Q.t=90;}
+}
+
+/* ---------- Gira: cada ronda es una vida en un mapa distinto ---------- */
+let giraS=null; const ganDe=(f,i)=>giraS.gan[f.dev||'b'+i]||0;
+function empezarGira(){giraS={gan:{},skins:{},ronda:0,usados:[]};}
+function mapaGira(){let L=mapas().filter(m=>!giraS.usados.includes(m));if(!L.length){giraS.usados=[];L=mapas();}const m=L[R()*L.length|0];giraS.usados.push(m);return m;}
+function cierreGira(){const q=quienGana(),f=q&&G.F[q.i];if(!f)return;const k=f.dev||'b'+f.i;f.pts=giraS.gan[k]=(giraS.gan[k]||0)+1;hudPoner(f);Snd.ui('victoria');if(f.pts>=GIRA_META)G.gana={i:f.i};else aviso(etiqueta(f)+' GANA LA RONDA');}
+function otraRonda(){iniciar(false);if(red.rol==='host')anfitrionEmpieza();ir('juego');}
+
+/* ---------- Lo que corre en cada paso ---------- */
+function iniciarModo(){
+  G.gana=null;G.bomba=G.corona=G.giro=null;ponerGiro(-1);G.firma='';
+  if(G.juego===1)G.bomba={i:-1,t:90,T:MECHA,ant:-1,de:null}; if(G.juego===2)ponerCorona(); if(G.juego===3)for(const f of G.F){f.etA=0;}
+  if(G.ruleta||G.eventos)G.giro={k:-1,sig:-1,t:G.ruleta?300:CAOS_ESPERA,T:G.ruleta?300:CAOS_ESPERA,ant:[]};
+}
+function pasoModo(){
+  if(!quietoModo()){
+    if(G.bomba)pasoBomba(); if(G.corona)pasoCorona(); if(G.giro)pasoGiro();
+    if(G.H&&G.H.tiempo&&--G.quedan<=0)acabar(G.F[0]);
+  }
+  if(G.fin===1&&G.gira)cierreGira();
+  hudModo();
+}
+const estadoModo=()=>!(G.juego||G.giro||G.gira||G.gana)?0:[G.bomba?[G.bomba.i,G.bomba.t,G.bomba.T]:G.corona?[Math.round(G.corona.x),Math.round(G.corona.y),G.corona.de]:0,G.F.map(f=>G.juego===2?f.pts/SEG|0:f.pts),G.giro?[G.giro.k,G.giro.t,G.giro.T,G.giro.sig]:0,G.gana?G.eq?[1,G.gana.eq]:[0,G.gana.i]:0];
+function aplicarModo(u){ // el invitado solo copia lo que dice el anfitrión
+  if(!Array.isArray(u))return; const a=Array.isArray(u[0])?u[0]:[],P=Array.isArray(u[1])?u[1]:[],g=Array.isArray(u[2])?u[2]:null,n=G.F.length-1;
+  if(G.juego===1)G.bomba={...G.bomba,i:N0(a[0],-1,n)|0,t:N0(a[1],0,2e3),T:Math.max(1,N0(a[2],1,2e3))};
+  if(G.juego===2&&G.corona){const C=G.corona,x=N0(a[0]),y=N0(a[1]),l=Math.hypot(x-C.x,y-C.y)>200;C.x=l?x:lerp(C.x,x,.4);C.y=l?y:lerp(C.y,y,.4);C.de=N0(a[2],-1,n)|0;}
+  G.F.forEach((f,i)=>{f.pts=N0(P[i],0,9999)*(G.juego===2?SEG:1);if(G.juego===3)ponerArma(f);});
+  if(g&&G.giro){const k=N0(g[0],-1,GIROS.length-1)|0;if(k!==G.giro.k)ponerGiro(k);G.giro.t=N0(g[1],0,5e3);G.giro.T=Math.max(1,N0(g[2],1,5e3));G.giro.sig=N0(g[3],-1,GIROS.length-1)|0;}
+  G.gana=Array.isArray(u[3])?u[3][0]?{eq:N0(u[3][1],0,1)|0}:{i:N0(u[3][1],0,n)|0}:null; hudModo();
+}
+
+/* ---------- Letrero de arriba: qué regla vale, quién trae la bomba, quién tiene la corona ---------- */
+const OBJETIVO=['','PÁSALA ANTES DE QUE TRUENE','','ELIMINA PARA CAMBIAR DE ARMA'];
+function textoModo(){
+  if(G.H&&G.H.tiempo)return ['AGUANTA '+Math.max(0,Math.ceil(G.quedan/SEG)),'#ffe14a',G.quedan/(G.H.tiempo*SEG)];
+  if(G.H&&G.reloj<430)return [G.H.obj,'#ffe14a',0];
+  if(G.giro){const q=G.giro,s=GIROS[q.sig],g=GIROS[q.k];return s?['SIGUE: '+s.n,'#ffe14a',q.t/GIRO_AVISO]:g?[g.n,'#fff8df',q.t/q.T]:null;}
+  if(G.reloj<380&&G.juego)return [G.juego===2?'JUNTA '+metaCorona()+' PUNTOS CON LA CORONA':OBJETIVO[G.juego],'#ffe14a',0];
+  if(G.bomba)return G.bomba.i<0?null:['LA TRAE '+etiqueta(G.F[G.bomba.i]),G.F[G.bomba.i].p.c,G.bomba.t/G.bomba.T];
+  if(G.corona){const f=G.F[G.corona.de]||G.F.reduce((a,b)=>ptsDe(b)>ptsDe(a)?b:a),n=ptsDe(f)/SEG|0;return n||G.corona.de>=0?[(G.eq?EQ[f.eq].n:etiqueta(f))+': '+n+' DE '+metaCorona(),G.eq?EQ[f.eq].c:f.p.c,ptsDe(f)/SEG/metaCorona()]:['VE POR LA CORONA','#ffe14a',0];}
+  if(G.gira&&G.reloj<300)return ['RONDA '+G.ronda+'   GANA QUIEN LLEGUE A '+GIRA_META,'#ffe14a',0];
+  return null;
+}
+function hudModo(){
+  const E=$('#regla'),q=G.demo||G.practica||G.duelo?null:textoModo(),s=q?q[0]+q[1]+(q[2]*50|0):''; if(s!==G.firma){G.firma=s;E.hidden=!q;if(q){const k=E.firstElementChild;if(E.dataset.t!==q[0]+q[1]){E.dataset.t=q[0]+q[1];ponerTx(k,q[0],q[1],Math.min(innerWidth,innerHeight*1.3)<700?2:3);}E.lastElementChild.hidden=!q[2];E.lastElementChild.firstElementChild.style.width=clamp(q[2]*100,0,100)+'%';}}
+  if(G.juego||G.gira)for(const f of G.F){const n=G.juego===2?f.pts/SEG|0:f.pts;if(f.ptsV!==n){f.ptsV=n;hudPoner(f);}}
+}
+function dibujarModo(m,sx,sy,al,marca){
+  if(G.eq)for(const f of G.F)if(vivo(f)){const x=sx(lerp(f.px,f.x,al)),y=sy(lerp(f.py,f.y,al))-(f.dev||f.tag?46:29)*TAM(f);for(let i=0;i<4;i++){m.fillStyle=TINTA;m.fillRect(x-4+i,y+i,9-i*2,2);}for(let i=0;i<3;i++){m.fillStyle=EQ[f.eq].c;m.fillRect(x-3+i,y+i,7-i*2,1);}}
+  const B=G.bomba,f=B&&G.F[B.i]; if(f&&vivo(f)){
+    const x=sx(lerp(f.px,f.x,al)),y=sy(lerp(f.py,f.y,al))-34*TAM(f)-4,s=Math.ceil(B.t/SEG);
+    ['...kkk...','..kdddk..','.kdwwddk.','.kdwdddk.','.kdddddk.','..kdddk..','...kkk...'].forEach((r,j)=>[...r].forEach((v,i)=>{if(v==='.')return;m.fillStyle=v==='k'?TINTA:v==='w'?'#fffdf0':B.t<160?'#c2352a':'#3b4a58';m.fillRect(x-4+i,y+j,1,1);}));
+    m.fillStyle='#e6dcbf';m.fillRect(x+2,y-2,1,2);m.fillRect(x+3,y-3,2,1);m.fillStyle=G.t>>2&1?'#ffe14a':'#ff8b1f';m.fillRect(x+4,y-5,2,2);
+    const t=textoPx(''+s,s<4?'#ff6a5a':'#fffdf0');m.drawImage(t,x-(t.width>>1),y-16);marca(x,y,'#ff4a2b',1);}
+  const C=G.corona; if(C){const d=G.F[C.de],x=d?sx(lerp(d.px,d.x,al)):sx(C.x),y=(d?sy(lerp(d.py,d.y,al))-34*TAM(d):sy(C.y)-9+(C.suelo?Math.round(Math.sin(G.t*.08)*2):0))-(d&&(d.dev||d.tag)?7:0);
+    m.fillStyle='#ffe14a';if(!d)for(let j=0;j<60;j++)for(let i=-4;i<=4;i++)if((1-j/60)*(1-Math.abs(i)/5)*.5>bay(i+x+4e3,j+(G.t>>2)))m.fillRect(x+i,y-j,1,1);
+    ['k..kk..k','yk.yy.ky','yykyykyy','yyyyyyyy','yryyyyry','oooooooo','kkkkkkkk'].forEach((r,j)=>[...r].forEach((v,i)=>{if(v==='.')return;m.fillStyle=v==='k'?TINTA:v==='y'?'#ffe14a':v==='r'?'#ff3f4d':'#d99a2b';m.fillRect(x-4+i,y+j-1,1,1);}));marca(x,y,'#ffe14a',1);}
+}
+
+/* ---------- Bots: buscan la corona y a quien la trae, y huyen de la bomba ---------- */
+function objetivoBot(b){ // [rival, lugar al que va]
+  if(G.bomba&&G.bomba.i===b.i){let m=null,d=1e9;for(const f of G.F)if(rival(f,b)){const q=Math.hypot(f.x-b.x,(f.y-b.y)*1.5)+(f.inv?300:0);if(q<d){d=q;m=f;}}return [m,null];}
+  if(G.corona&&G.corona.de!==b.i){const f=G.F[G.corona.de];if(!f)return [null,G.corona];if(rival(f,b))return [f,null];}
+  return [null,null];
+}
+function botModo(b,o){
+  if(!G.bomba&&!G.corona||!b.suelo||b.est!=='libre')return o; if(((G.reloj/200|0)*7+b.i*5)%10>=(NIV[b.niv].lee+.45)*10)return o;   // a ratos se descuida
+  let h=null,r=300; if(G.bomba){const f=G.F[G.bomba.i];if(f&&f!==b&&rival(f,b))h=f;}else if(G.corona.de===b.i){r=210;let d=r;for(const f of G.F)if(rival(f,b)){const q=Math.hypot(f.x-b.x,f.y-b.y);if(q<d){d=q;h=f;}}}
+  if(!h||Math.abs(h.x-b.x)>r||Math.abs(h.y-b.y)>150)return o; const d=-sg(h.x-b.x||b.cara),q=vacio();
+  if(sueloBajo(b.x+d*(50+Math.abs(b.vx)*6),b.y)&&!tapado(b.x,b.y-42,b.x+d*60,b.y-42)){q.x=d;if(R()<.03&&!b.ant.salto){q.salto=1;b.ia.salto=12;b.ia.cd=20;}return q;}
+  if(Math.abs(h.x-b.x)<130&&!b.agot&&b.r.cubrir){q.cub=1;if(b.cara!==-d)q.x=-d;return q;}   // acorralado: se cubre
+  return o;
+}
+
+/* =====================================================================
    6. BOTS
    ===================================================================== */
 const NIV=[{esp:[34,70],lee:.06,acierta:.4,quieto:.35},{esp:[14,38],lee:.24,acierta:.62,quieto:.14},{esp:[6,18],lee:.52,acierta:.85,quieto:.03}];
 function pensar(b){
-  const o=vacio(),a=b.ia,N=NIV[G.demo?1:OP.nivel]; if(a.pt)a.pt--; if(a.cd)a.cd--; if(a.salto){a.salto--;o.salto=1;}
+  const o=vacio(),a=b.ia,N=NIV[G.demo?1:b.niv]; if(a.pt)a.pt--; if(a.cd)a.cd--; if(a.salto){a.salto--;o.salto=1;}
   const brinca=n=>{if(!a.salto&&!a.cd){a.salto=n;a.cd=n+10;o.salto=1;}};
   if(conRutas()&&!b.suelo&&rutaAire(b,a,o))return o;
   // Volver al escenario
@@ -1607,10 +1832,11 @@ function pensar(b){
     a.sel=rnd(70,190)|0; let m=1e9; a.obj=null;
     for(const f of G.F)if(rival(f,b)){let d=Math.hypot(f.x-b.x,(f.y-b.y)*1.6)+rnd(0,260);for(const g of G.F)if(g!==b&&g.ia.obj===f&&!g.dev)d+=150;if(f===b.ult)d-=160;d-=Math.min(3,f.dones.length)*230;if(d<m){m=d;a.obj=f;}}
   }
+  const [oR,oL]=objetivoBot(b); if(oR)a.obj=oR;
   let T=a.obj; if(!T)return o;
-  let meta=T; const armado=b.arma;
+  let meta=oL||T; const armado=b.arma;
   const busca=(armado||!conArma(b))&&b.r.toma;
-  if(!armado&&conArma(b)){let m=1300;for(const w of G.armas)if(w.est==='clavada'){const d=Math.hypot(w.x-b.x,(w.y-b.y)*1.5);if(d<m){m=d;meta=w;}}}
+  if(!armado&&conArma(b)&&!oL){let m=1300;for(const w of G.armas)if(w.est==='clavada'){const d=Math.hypot(w.x-b.x,(w.y-b.y)*1.5);if(d<m){m=d;meta=w;}}}
   if(busca&&b.dones.length<4){let m=700;for(const q of G.rel)if(q.suelo){const d=Math.hypot(q.x-b.x,(q.y-b.y)*1.5);if(d<m){m=d;meta=q;}}}
   if(busca&&b.dones.length<3&&meta===T){let m=1500;for(const q of G.anun){const d=Math.hypot(q.x-b.x,(q.y-b.y)*1.3)*(b.i%3?1:3);if(d<m){m=d;meta=q;}}}
   a.mx=meta.x;
@@ -1632,7 +1858,7 @@ function pensar(b){
   if(T.queb&&armado&&ad<150&&a.plan!=='ataca'&&a.plan!=='pega'){a.plan='ataca';a.pt=26;a.atq=0;a.alt=1;}   // guardia rota: castigar
   botAparatos(b,a,o,T); if(o.atq)return o;
   // Esgrima
-  if(!tapado(b.x,b.y-42,T.x,T.y-42)&&(armado||ad<70)&&ad<155&&Math.abs(dy)<62&&!T.inv&&(ad<140||sueloBajo((b.x+T.x)/2,b.y-8))){
+  if(oL&&Math.hypot(oL.x-b.x,oL.y-b.y)<ad)a.plan='';else if(!tapado(b.x,b.y-42,T.x,T.y-42)&&(armado||ad<70)&&ad<155&&Math.abs(dy)<62&&!T.inv&&(ad<140||sueloBajo((b.x+T.x)/2,b.y-8))){
     if(!a.pt){
       const r=R();
       if(T.guardia&&T.cara===-sg(dx)&&r<.55){const ru=b.plat&&b.plat.s&&R()<.7;a.plan=ru?'rueda':'brinca';a.pt=ru?24:34;if(!ru)brinca(12);} // rival cubierto: buscarle la espalda
@@ -1659,7 +1885,7 @@ function pensar(b){
   if(a.plan==='ataca'||a.plan==='rueda')a.plan='';
   if(a.plan==='cubre'&&a.pt){o.cub=1;alt(a.alt);return o;}
   // Lanzar la espada de lejos
-  if(armado&&b.r.lanzar&&b.suelo&&ad>150&&ad<520&&Math.abs(dy)<44&&b.cara===sg(dx)&&R()<(sueloBajo((b.x+T.x)/2,b.y-8)?.0035:.02)){o.lanzar=1;return o;}
+  if(armado&&b.r.lanzar&&b.suelo&&ad>(b.r.solo?40:150)&&ad<520&&Math.abs(dy)<44&&b.cara===sg(dx)&&R()<(b.r.solo?.06:sueloBajo((b.x+T.x)/2,b.y-8)?.0035:.02)){o.lanzar=1;return o;}
   if(R()<N.quieto*.02)a.nav=rnd(12,40)|0; if(a.nav){a.nav--;return o;}
   // Golpe hacia arriba a quien esté encima
   if(ad<34&&dy<-58&&dy>-165&&!T.inv&&b.r.arriba&&b.est==='libre'&&R()<N.lee*.35){o.arr=1;o.atq=b.ant.atq?0:1;return o;}
@@ -1806,7 +2032,7 @@ const cacheTx=new Map();
 function textoPx(s,col,borde=TINTA){
   const key=s+col+borde; if(cacheTx.has(key))return cacheTx.get(key);
   const L=[...s.normalize('NFC').toUpperCase()],k=lienzo(L.length*6+1,12),x=k.getContext('2d'),on=[];
-  L.forEach((ch,i)=>{const ac=/[ÁÉÍÓÚ]/.test(ch),g=FU[ch.normalize('NFD')[0]]; if(ac)on.push([i*6+4,1],[i*6+3,2]); if(!g)return;
+  L.forEach((ch,i)=>{const ac=/[ÁÉÍÓÚ]/.test(ch); if(ch==='Ñ')on.push([i*6+2,2],[i*6+3,1],[i*6+4,2],[i*6+5,1]); const g=FU[ch.normalize('NFD')[0]]; if(ac)on.push([i*6+4,1],[i*6+3,2]); if(!g)return;
     for(let r=0;r<7;r++){const b=parseInt(g.substr(r*2,2),16);for(let q=0;q<5;q++)if(b>>(4-q)&1)on.push([i*6+1+q,r+4]);}});
   if(borde){x.fillStyle=borde;for(const [a,b] of on)x.fillRect(a-1,b-1,3,3);}
   x.fillStyle=col;for(const [a,b] of on)x.fillRect(a,b,1,1); cacheTx.set(key,k); return k;
@@ -1915,12 +2141,12 @@ function sprite(f){
     }
     if(!f.arma)for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)pon(mx+a,my+b,2);
   }
-  contorno(); volcar(f.spr,f.flash>2?BL32:P32[f.i]); return f.spr;
+  contorno(); volcar(f.spr,f.flash>2?BL32:P32[f.col===undefined?f.i:f.col]); return f.spr;
 }
 const caras=new Map();
 function caraHud(f){ // carita de los marcadores, con su gorro
-  const q=f.skin+'-'+f.i; if(caras.has(q))return caras.get(q); const K=SKINS[f.skin],alto=K.g&&K.g[0]<-6;
-  rej.fill(0);rCara=1;cabeza(0,-9);if(K.g)gorro(K.g,0,-9);contorno();const g=lienzo(GW,GH);volcar(g,P32[f.i]);const k=lienzo(14,16);k.getContext('2d').drawImage(g,-GX+6,-GY+(alto?22:20));caras.set(q,k);return k;
+  const q=f.skin+'-'+(f.col===undefined?f.i:f.col); if(caras.has(q))return caras.get(q); const K=SKINS[f.skin],alto=K.g&&K.g[0]<-6;
+  rej.fill(0);rCara=1;cabeza(0,-9);if(K.g)gorro(K.g,0,-9);contorno();const g=lienzo(GW,GH);volcar(g,P32[f.col===undefined?f.i:f.col]);const k=lienzo(14,16);k.getContext('2d').drawImage(g,-GX+6,-GY+(alto?22:20));caras.set(q,k);return k;
 }
 function fotoSkin(skin,i){ // de cuerpo entero, para el menú
   const f={i,skin,dones:[],meta:0,r:R0,est:'libre',vx:0,vy:0,suelo:true,alt:1,by:ALTURAS[1],ext:0,arma:true,cara:1,squash:0,flash:0,fase:0,ang:0,t:0,replica:0,picada:false,guardia:false,sube:false,baja:false};
@@ -2363,6 +2589,7 @@ function dibujarPx(al){
     if(x>3&&x<vw-3&&y>-4&&y<vh+4)return; const X1=clamp(x,9,vw-10)|0,Y1=clamp(y,12,vh-bajoH-8)|0,a=Math.atan2(y-Y1,x-X1),C=Math.cos(a),S=Math.sin(a),n=gr?8:6;
     for(const [g,k2] of [[1,TINTA],[0,col]]){m.fillStyle=k2;for(let i=-g;i<n+g;i++){const e=(n-i)*.55+g;for(let j=-e;j<=e;j+=.5)m.fillRect(Math.round(X1+C*(i-n/2)-S*j),Math.round(Y1+S*(i-n/2)+C*j),1,1);}}};
   for(const f of F)marca(...(([x,y])=>[x,y-10])(pos(f)),f.p.c,f.dones.length);
+  dibujarModo(m,sx,sy,al,marca);
   for(const q of G.anun)marca(sx(q.x),sy(q.y)-10,'#ffe14a',1);
   for(const q of G.rel)marca(sx(q.x),sy(q.y)-10,'#ffe14a',1);
   }
@@ -2379,9 +2606,9 @@ const hud=$('#hud');
 function hudCrear(){
   hud.innerHTML=''; hud.classList.remove('duelo'); $('#duelo').hidden=true; hud.hidden=G.demo; hud.classList.toggle('raw',G.raw); if(G.demo)return;
   for(const f of G.F){const d=document.createElement('div');d.className='pj';d.style.setProperty('--col',f.p.c);
-    d.innerHTML='<div class="dones"></div><canvas class="nom"></canvas><div class="fila"><canvas class="cara"></canvas><canvas class="hp"></canvas><div class="vidas">'+'<b></b>'.repeat(isFinite(f.vidas)?f.vidas:0)+'</div></div><div class="barra">'+'<i></i>'.repeat(G.golpes?hpMax(f):10)+'</div><div class="metas"><span></span><em><u></u></em></div>';
+    d.innerHTML='<div class="dones"></div><canvas class="nom"></canvas><div class="fila"><canvas class="cara"></canvas><canvas class="hp"></canvas><div class="vidas">'+'<b></b>'.repeat(cuadros(f)[0])+'</div></div><div class="barra">'+'<i></i>'.repeat(G.golpes?hpMax(f):10)+'</div><canvas class="etapa"></canvas><div class="metas"><span></span><em><u></u></em></div>';
     const cr=d.querySelector('.cara');cr.width=14;cr.height=16;cr.getContext('2d').drawImage(caraHud(f),0,0);
-    ponerTx(d.querySelector('.nom'),f.dev&&!f.tag&&f.dev[0]!=='n'?f.nom+' '+f.p.n:f.nom,'#efe7cf',2,''); f.el=d; hud.append(d); d.classList.toggle('sinmetas',!METAS.some((m,i)=>f.r['m'+i])); hudPoner(f); hudMeta(f); hudDones(f);}
+    ponerTx(d.querySelector('.nom'),f.dev&&!f.tag&&f.dev[0]!=='n'?f.nom+' '+f.p.n:f.nom,'#efe7cf',2,''); f.el=d; if(G.eq)d.style.borderBottom='5px solid '+EQ[f.eq].c; d.classList.toggle('conbomba',G.juego===1); d.classList.toggle('conarmas',G.juego===3); hud.append(d); d.classList.toggle('sinmetas',!METAS.some((m,i)=>f.r['m'+i])); hudPoner(f); hudMeta(f); hudDones(f);}
 }
 /* HUD del duelo: dos barras grandes que se vacían hacia el centro y las apuestas abajo */
 const etiqueta=f=>f.dev||f.tag?f.nom:f.p.n;
@@ -2411,7 +2638,9 @@ function hudDuelo(){
   hud.querySelectorAll('.apuesta').forEach((d,n)=>{const f=L[D.ap[n]],c=d.querySelector('.rostro'),q=''+D.ap[n];if(d.dataset.q===q)return;d.dataset.q=q;d.style.setProperty('--col',f?f.p.c:'#5b7a72');c.width=14;c.height=16;if(f)c.getContext('2d').drawImage(caraHud(f),0,0);
     ponerTx(d.querySelector('.quien'),f?etiqueta(f):'?',f?f.p.c:'#8fa39b',2,'');d.classList.remove('golpe');void d.offsetWidth;d.classList.add('golpe');});
 }
-function hudPoner(f){const d=f.el;if(!d||G.demo)return;ponerTx(d.querySelector('.hp'),''+Math.max(0,Math.ceil(f.hp)),f.p.c,3,'');const Q=d.querySelector('.barra');while(G.golpes&&Q.children.length<hpMax(f))Q.append(document.createElement('i'));d.querySelectorAll('.barra i').forEach((b,i,B)=>{const n=100/B.length,h=f.hp/hpMax(f)*100;b.className=h>i*n+n/2?'':f.hp>0&&h>i*n?'medio':'no';});const V=d.querySelector('.vidas');while(isFinite(f.vidas)&&V.children.length<f.vidas)V.append(document.createElement('b'));d.querySelectorAll('.vidas b').forEach((b,i)=>b.className=i<f.vidas?'':'no');d.classList.toggle('fuera',f.fuera);d.classList.toggle('adren',adren(f));}
+const cuadros=f=>G.gira?[GIRA_META,f.pts]:isFinite(f.vidas)?[f.vidas,f.vidas]:[0,0];   // los cuadritos: vidas, o rondas ganadas en la Gira
+const numHud=f=>G.juego===1?f.vidas:G.juego===2?f.pts/SEG|0:G.juego===3?f.pts:Math.max(0,Math.ceil(f.hp));
+function hudPoner(f){const d=f.el;if(!d||G.demo)return;ponerTx(d.querySelector('.hp'),''+numHud(f),f.p.c,3,'');if(G.juego===3)ponerTx(d.querySelector('.etapa'),ARMAS[Math.max(0,f.etA)].n,'#ffe14a',1.5,'');const Q=d.querySelector('.barra');while(G.golpes&&Q.children.length<hpMax(f))Q.append(document.createElement('i'));d.querySelectorAll('.barra i').forEach((b,i,B)=>{const n=100/B.length,h=f.hp/hpMax(f)*100;b.className=h>i*n+n/2?'':f.hp>0&&h>i*n?'medio':'no';});const V=d.querySelector('.vidas');const [n0,n1]=cuadros(f);while(V.children.length<n0)V.append(document.createElement('b'));d.querySelectorAll('.vidas b').forEach((b,i)=>b.className=i<n1?'':'no');d.classList.toggle('fuera',f.fuera);d.classList.toggle('adren',adren(f));}
 function hudNombre(f){if(G.demo||!f.el)return;ponerTx(f.el.querySelector('.nom'),f.dev&&!f.tag&&f.dev[0]!=='n'?f.nom+' '+f.p.n:f.nom,'#efe7cf',2,'');}
 function hudDones(f){if(G.demo||!f.el)return;f.el.classList.toggle('dios',f.dones.length>0);const d=f.el.querySelector('.dones');d.innerHTML='';for(const k of f.dones){const b=document.createElement('b');b.style.background=DONES[k].c;b.title=DONES[k].n;d.append(b);}}
 function hudMeta(f){if(G.demo||!f.el)return;const b=f.meta?f.meta>METAS.length?METAS[METAS.length-1].d+(f.meta-METAS.length)*META_EXTRA:METAS[f.meta-1].d:0;f.el.querySelector('.metas u').style.width=Math.min(100,(f.dano-b)/(sigMeta(f)-b)*100)+'%';f.el.querySelector('.metas span').innerHTML='<b></b>'.repeat(METAS.filter((m,i)=>mj(f,i)).length);}
@@ -2422,7 +2651,9 @@ const nomDev=d=>d[0]==='n'?nickDe(d):d==='k1'?tactil()?'Pantalla':'Teclado 1':d=
 function plazas(){
   const L=red.rol==='cliente'?red.lista:null,n=L?L.n:cuantos(),ver=L?L.cupo:Math.max(cupo(),humanos.length); publicarSala(); $('#plazas').innerHTML=''; $('#plazas').style.setProperty('--n',ver);
   [...document.querySelector('.seg[data-op=total]').children].forEach((b,i)=>{b.hidden=i>=cupo();b.setAttribute('aria-pressed',i+1===Math.min(OP.total,cupo()));});
-  PJS.slice(0,ver).forEach((p,i)=>{const d=document.createElement('div'),q=L&&L.en[i],h=L?q:humanos[i];d.className='plaza'+(h?'':i<n?' bot':' vacia');d.style.setProperty('--col',p.c);
+  const EL=L?L.eqs:OP.modo==='equipos'&&n>1?equipos(n,OP.eqs):null,CE=EL&&EL.length?coloresEq(EL):null;
+  $('.seg[data-op=vidas]').parentElement.hidden=['corona','armas','gira'].includes(OP.modo); $('#opEq').hidden=!CE||!!L; if(CE&&!L){const E=$('#opEq .seg');E.innerHTML='';EL.forEach((e,i)=>{const b=document.createElement('button'),h=humanos[i];b.textContent=(h?h[0]==='n'?nickDe(h):'J'+(i+1):'Bot '+(i+1))+': '+EQ[e].n;b.style.setProperty('--eq',EQ[e].c);b.onclick=()=>{const N=EL.slice();N[i]=1-e;Snd.init();if(N.every(q=>q===N[0]))return toast('Debe haber alguien en cada equipo');OP.eqs=N.concat(OP.eqs.slice(N.length));Snd.ui('boton');plazas();};E.append(b);});}
+  PJS.slice(0,ver).forEach((p0,i)=>{const p=CE&&i<n?PJS[CE[i]]:p0,d=document.createElement('div'),q=L&&L.en[i],h=L?q:humanos[i];d.className='plaza'+(h?'':i<n?' bot':' vacia');d.style.setProperty('--col',p.c);
     d.innerHTML='<strong></strong><span></span>';d.firstChild.textContent=h?'J'+(i+1):i<n?'Bot':'Libre';d.lastChild.textContent=q?p.n+', '+q.n+(q.yo?' (tú)':''):h?p.n+', '+nomDev(h):i<n?p.n:'';$('#plazas').append(d);});
   pintarMapas(); pintarSkins(); $('#opJug').hidden=OP.modo!=='jugger'; if(OP.jug>=n)OP.jug=-1; const sj=$('#opJug .seg'); sj.innerHTML='';
   for(let i=-1;i<n;i++){const b=document.createElement('button'),h=humanos[i];b.textContent=i<0?'Al azar':h?h[0]==='n'?nickDe(h):'J'+(i+1)+' '+PJS[i].n:'Bot '+PJS[i].n;b.setAttribute('aria-pressed',OP.jug===i);b.onclick=()=>{OP.jug=i;Snd.init();Snd.ui('boton');plazas();};sj.append(b);}
@@ -2430,10 +2661,10 @@ function plazas(){
 }
 function unir(d,v){const i=humanos.indexOf(d);if(v===undefined)v=i<0;if(v&&i<0&&humanos.length<cupo())humanos.push(d);else if(!v&&i>=0)humanos.splice(i,1);else return;Snd.ui('boton');plazas();}
 const OPS={total:[1,2,3,4,5,6,7,8].map(v=>[v,v]),vidas:[1,2,3,5].map(v=>[v,v]),nivel:[[0,'Fácil'],[1,'Normal'],[2,'Difícil']],jug:[]};
-for(const el of document.querySelectorAll('.seg')){const k=el.dataset.op;for(const [v,t] of OPS[k]){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',OP[k]===v);
+for(const el of document.querySelectorAll('.seg[data-op]')){const k=el.dataset.op;for(const [v,t] of OPS[k]){const b=document.createElement('button');b.textContent=t;b.setAttribute('aria-pressed',OP[k]===v);
   b.onclick=()=>{OP[k]=v;[...el.children].forEach(q=>q.setAttribute('aria-pressed',q===b));Snd.init();Snd.ui('boton');plazas();};el.append(b);}}
 function ir(m){
-  G.modo=m; $('#menu').hidden=m!=='menu'; $('#pausa').hidden=m!=='pausa'; $('#fin').hidden=m!=='fin';
+  G.modo=m; $('#menu').hidden=m!=='menu'||vista!=='pvp'; $('#historia').hidden=m!=='menu'||vista!=='hist'; if(m==='menu'&&vista==='hist')pintarHist(); $('#pausa').hidden=m!=='pausa'; $('#fin').hidden=m!=='fin';
   $('#duelo').hidden=!(G.duelo&&G.duelo.ap&&(m==='juego'||m==='pausa'));
   $('#pista').hidden=!(m==='juego'&&G.practica); $('#tDiana').hidden=$('#tReli').hidden=!G.practica;
   document.body.classList.toggle('jugando',m==='juego'); soltarToques(); botonesSala();
@@ -2442,6 +2673,7 @@ function ir(m){
 function jugar(){
   pantallaCompleta();
   if(red.rol==='cliente')return;                               // empieza quien creó la sala
+  if(vista==='hist'&&G.modo==='menu')return jugarNivel(Math.min(nivSel,hechos)); if(OP.modo==='gira')empezarGira();
   if(OP.modo==='practica'||cuantos()<2)return practicar();   // sin rivales no hay pelea que ganar: entra solo y sin límite
   Snd.init();Snd.pausa(false);Snd.intens=0;iniciar(false);if(red.rol==='host')anfitrionEmpieza();ir('juego');}
 function practicar(){if(red.rol==='cliente')return;Snd.init();Snd.pausa(false);Snd.intens=0;if(!humanos.length)humanos.push('k1');iniciar(false,true);ir('juego');ponerTx($('#pista'),(USADAS.has('KeyT')?'':'T: DIANAS   ')+(USADAS.has('KeyR')?'':'R: RELIQUIA   ')+'ESC: SALIR','#fff8df',2);aviso('PRÁCTICA');}
@@ -2458,17 +2690,18 @@ function diana(){ // blancos quietos para probar golpes: T agrega hasta 3 y lueg
 function menu(){if(red.rol==='host'&&red.sala)red.sala.presence({h:null,s:null}).catch(()=>{});Snd.pausa(false);iniciar(true);plazas();ir('menu');pintarLinea();}
 function pausar(v){if(v&&G.modo==='juego'){ir('pausa');}else if(!v&&G.modo==='pausa')ir('juego');}
 function terminar(){
-  const g=G.jug>=0&&G.F[G.jug].fuera?null:G.F.find(f=>!f.fuera); $('#ganador').textContent=g?(g.dev||g.tag?g.nom+' ('+g.p.n+')':g.p.n)+' gana':'Empate'; $('#ganador').style.color=g?g.p.c:''; if(G.jug>=0){const J=G.F[G.jug];$('#ganador').textContent=J.fuera?'Ganan los cazadores':'Gana el juggernaut: '+etiqueta(J);$('#ganador').style.color=J.fuera?'#ffe14a':J.p.c;}
-  const L=G.F.slice().sort((a,b)=>(b===g)-(a===g)||b.kills-a.kills||b.dano-a.dano);
-  $('#tabla').innerHTML='<thead><tr><th>Combatiente</th><th>Bajas</th><th>'+(G.golpes?'Golpes':'Daño')+'</th>'+(G.raw||G.golpes?'':'<th>Metas</th>')+'<th>Paradas perfectas</th></tr></thead><tbody>'+L.map(f=>`<tr><td><i style="background:${f.p.c}"></i>${f.dev||f.tag?f.nom+' ':''}${f.p.n}</td><td>${f.kills}</td><td>${f.dano}</td>${G.raw||G.golpes?'':`<td>${f.meta}</td>`}<td>${f.paradas}</td></tr>`).join('')+'</tbody>';
-  Snd.ui('victoria'); ir('fin');
+  const Q=quienGana(),g=G.jug>=0&&G.F[G.jug].fuera?null:Q&&(Q.i!==undefined?G.F[Q.i]:G.F.find(f=>f.eq===Q.eq&&!f.fuera)||G.F.find(f=>f.eq===Q.eq)); $('#premio').hidden=true; $('#ganador').textContent=g?(g.dev||g.tag?g.nom+' ('+g.p.n+')':g.p.n)+' gana':'Empate'; $('#ganador').style.color=g?g.p.c:''; if(G.jug>=0){const J=G.F[G.jug];$('#ganador').textContent=J.fuera?'Ganan los cazadores':'Gana el juggernaut: '+etiqueta(J);$('#ganador').style.color=J.fuera?'#ffe14a':J.p.c;}
+  if(G.eq&&Q){$('#ganador').textContent='Gana el equipo '+EQ[Q.eq].n;$('#ganador').style.color=EQ[Q.eq].c;}
+  const pt=G.juego===2?'Puntos':G.juego===3?'Avance':G.gira?'Rondas':'',L=G.F.slice().sort((a,b)=>G.eq&&Q&&(b.eq===Q.eq)-(a.eq===Q.eq)||(b===g)-(a===g)||pt&&b.pts-a.pts||b.kills-a.kills||b.dano-a.dano);
+  $('#tabla').innerHTML='<thead><tr><th>Combatiente</th>'+(pt?'<th>'+pt+'</th>':'')+'<th>Bajas</th><th>'+(G.golpes?'Golpes':'Daño')+'</th>'+(G.raw||G.golpes?'':'<th>Metas</th>')+'<th>Paradas perfectas</th></tr></thead><tbody>'+L.map(f=>`<tr><td><i style="background:${f.p.c}"></i>${f.dev||f.tag?f.nom+' ':''}${f.p.n}</td>${pt?`<td>${G.juego===2?f.pts/SEG|0:f.pts}</td>`:''}<td>${f.kills}</td><td>${f.dano}</td>${G.raw||G.golpes?'':`<td>${f.meta}</td>`}<td>${f.paradas}</td></tr>`).join('')+'</tbody>';
+  Snd.ui('victoria'); ir('fin'); if(G.H)finNivel();
 }
-$('#jugar').onclick=$('#revancha').onclick=jugar; $('#otra').onclick=$('#salir').onclick=()=>{if(red.rol)preguntarSalir();else menu();}; $('#seguir').onclick=()=>pausar(false); $('#continuar').onclick=$('#cortar').onclick=()=>menu();
+$('#jugar').onclick=jugar; $('#revancha').onclick=()=>G.H?trasPelea():jugar(); $('#otra').onclick=$('#salir').onclick=()=>{if(red.rol)preguntarSalir();else menu();}; $('#seguir').onclick=()=>pausar(false); $('#continuar').onclick=$('#cortar').onclick=()=>menu();
 /* En una sala, seguir en ella es el botón grande y el de Enter; salir queda en pequeño. */
 function botonesSala(){
   const s=!!red.rol,host=red.rol==='host'; pintarSala(); ponerChat(); pintarInvita(); pintarEspia();
   $('#seguir').textContent=s?'Continuar en sala':'Seguir'; $('#salir').textContent=s?'Salir de la sala':'Salir al menú'; $('#otra').textContent=s?'Salir de la sala':'Menú';
-  $('#salir').className=$('#otra').className=s?'lnk':'sec'; $('#cortar').hidden=!host; $('#continuar').hidden=!s; $('#revancha').hidden=red.rol==='cliente'; $('#revancha').className=s?'sec':'go';
+  $('#salir').className=$('#otra').className=s?'lnk':'sec'; $('#cortar').hidden=!host; $('#continuar').hidden=!s; $('#revancha').hidden=red.rol==='cliente'; $('#revancha').textContent='Revancha'; $('#revancha').className=s?'sec':'go';
   for(const q of ['#seguir','#continuar'])$(q).parentElement.classList.toggle('pila',s);
 }
 function preguntarSalir(){
@@ -2519,7 +2752,7 @@ function pintarEspia(){
   const t=Date.now()-red.llego>1800?'La pelea está en pausa':'Eres espectador: '+(red.lista&&!red.lista.en.some(q=>q.yo)?'la sala está llena':'juegas en la siguiente pelea'); if($('#espia').textContent!==t)$('#espia').textContent=t;
 }
 function dejarSala(){const host=red.rol==='host',m=host?'Cerraste la sala.':'Saliste de la sala.';salirSala(m);if(G.modo!=='menu')menu();toast(m);}
-const trasPelea=()=>{if(red.rol)menu();else jugar();};   // Enter o el control al terminar
+const trasPelea=()=>{if(red.rol)menu();else if(G.H)jugarNivel(nivSel);else jugar();};   // Enter o el control al terminar
 let toastT=0; function toast(t){const e=$('#toast');e.textContent=t;e.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>e.hidden=true,3500);}
 $('#bK1').onclick=()=>{Snd.init();unir('k1');}; $('#bK2').onclick=()=>{Snd.init();unir('k2');};
 const alterna=(b,k)=>{Snd.init();Snd.set(k,!Snd[k]);$(b).setAttribute('aria-pressed',Snd[k]);};
@@ -2531,14 +2764,14 @@ function hacerMinis(){ // capa de cada mapa: una foto del juego de verdad, sin n
 }
 let skinDev='k1';
 const mios=()=>{const L=humanos.filter(d=>d[0]!=='n');return red.rol==='cliente'?[L[0]||'k1']:L.length?L:['k1'];},miSkin=()=>skinDe(mios()[0]);   // quién puede escoger en esta pantalla; en la sala de alguien más, solo tú
-function verSkins(v){if(v){verModos(false);verMapas(false);verPerso(false);}$('#skins').hidden=!v;$('#bSkin').setAttribute('aria-expanded',v);if(v)pintarSkins();}
+function verSkins(v){if(v){verModos(false);verMapas(false);verPerso(false);}$('#skins').hidden=!v;for(const b of ['#bSkin','#bSkinH'])$(b).setAttribute('aria-expanded',v);if(v)pintarSkins();}
 function pintarSkins(){
-  const D=mios(); if(!D.includes(skinDev))skinDev=D[0]; const act=skinDe(skinDev); $('#bSkin').textContent='Escoger skin: '+SKINS[act].n; const E=$('#skins'); if(E.hidden)return; E.innerHTML='';
+  const D=mios(); if(!D.includes(skinDev))skinDev=D[0]; const act=skinDe(skinDev); $('#bSkin').textContent=$('#bSkinH').textContent='Escoger skin: '+SKINS[act].n; const E=$('#skins'); if(E.hidden)return; E.innerHTML='';
   const yo=red.rol==='cliente'&&red.lista?red.lista.en.findIndex(q=>q.yo):humanos.indexOf(skinDev),col=clamp(yo,0,7);
   if(D.length>1){const q=document.createElement('div');q.className='quien';for(const d of D){const b=document.createElement('button');b.className='sec';b.textContent='J'+(humanos.indexOf(d)+1)+': '+nomDev(d);b.setAttribute('aria-pressed',d===skinDev);b.onclick=()=>{skinDev=d;Snd.init();Snd.ui('boton');pintarSkins();};q.append(b);}E.append(q);}
   const T=document.createElement('div');T.className='todos';E.append(T);
-  SKINS.forEach((K,i)=>{const b=document.createElement('button');b.className='sec';b.append(fotoSkin(i,col),K.n);b.setAttribute('aria-pressed',i===act);
-    b.onclick=()=>{misSkins[skinDev]=i;try{localStorage.setItem(SKIN_CLAVE,JSON.stringify(misSkins));}catch(e){}if(red.rol==='cliente'&&red.sala)red.sala.presence({k:i}).catch(()=>{});Snd.init();Snd.ui('boton');pintarSkins();if(mios().length<2){verSkins(false);$('#bSkin').focus();}};T.append(b);});
+  SKINS.forEach((K,i)=>{const b=document.createElement('button'),ab=abierto(i);b.className='sec'+(ab?'':' cerrado');b.append(fotoSkin(i,col),ab?K.n:'Nivel '+(nivelSkin(i)+1)+' de la historia');b.setAttribute('aria-pressed',i===act);b.disabled=!ab;
+    b.onclick=()=>{misSkins[skinDev]=i;try{localStorage.setItem(SKIN_CLAVE,JSON.stringify(misSkins));}catch(e){}if(red.rol==='cliente'&&red.sala)red.sala.presence({k:i}).catch(()=>{});Snd.init();Snd.ui('boton');pintarSkins();if(mios().length<2){verSkins(false);$(vista==='hist'?'#bSkinH':'#bSkin').focus();}};T.append(b);});
 }
 function verMapas(v){if(v){verSkins(false);verModos(false);verPerso(false);}$('#mapas').hidden=!v;$('#bMapa').setAttribute('aria-expanded',v);}
 const nomMapa=i=>i===AZAR?'Aleatorio':ARENAS[i].n;
@@ -2550,7 +2783,7 @@ function miniAzar(M){ // tiras de hasta 3 mapas al azar de los que pueden salir 
   g(7,TINTA);g(0,'#fffdf0'); return k;
 }
 function pintarMapas(){
-  const L=mapas(),s=$('#mapas'); $('#bMapa').hidden=L.length<2; if(L.length<2)verMapas(false); $('#bMapa').textContent='Escoger mapa: '+nomMapa(mapaDe()); s.innerHTML='';
+  const L=mapas(),s=$('#mapas'); const sin=L.length<2||OP.modo==='gira'; $('#bMapa').hidden=sin; if(sin)verMapas(false); $('#bMapa').textContent='Escoger mapa: '+nomMapa(mapaDe()); s.innerHTML='';
   for(const i of [AZAR,...L]){const b=document.createElement('button');b.className='sec';b.innerHTML='<strong></strong><small></small>';b.firstChild.textContent=nomMapa(i);b.lastChild.textContent=i===AZAR?'Uno distinto en cada pelea.':ARENAS[i].d;const f=i===AZAR?miniAzar(L):minis[i];if(f)b.prepend(f);b.setAttribute('aria-pressed',i===mapaDe());
     b.onclick=()=>{OP.mapas[OP.modo]=i;Snd.init();Snd.ui('boton');plazas();verMapas(false);$('#bMapa').focus();};s.append(b);}
 }
@@ -2568,7 +2801,7 @@ function guardarPers(){try{localStorage.setItem(PERS_CLAVE,JSON.stringify(corto(
 function marcarPers(){const n=JSON.stringify(R0);document.querySelectorAll('#persoPj button').forEach((b,i)=>{b.setAttribute('aria-pressed',i===pjSel);b.lastChild.textContent=JSON.stringify(PERS.pj[i])===n?'Normal':'Modificado';});}
 function deslizador(o,[k,n,a,b,p,,t],al){
   const l=hacer('label','desl'),s=hacer('span','',n),v=hacer('b'),i=hacer('input');i.type='range';i.min=a;i.max=b;i.step=p;
-  const ver=()=>{i.value=o[k];v.textContent=t==='menu'&&!o[k]?'Las del menú':o[k]+(t==='%'?'%':'');i.setAttribute('aria-valuetext',v.textContent);};
+  const ver=()=>{i.value=o[k];v.textContent=t==='equipo'?['Automático','Fuego','Hielo'][o[k]]:t==='menu'&&!o[k]?'Las del menú':o[k]+(t==='%'?'%':'');i.setAttribute('aria-valuetext',v.textContent);};
   i.oninput=()=>{o[k]=+i.value;if(al)al(k);ver();guardarPers();};ver();s.append(v);l.append(s,i);l.ver=ver;return l;
 }
 function chips(n,L,si,pon,col){ // botones que se encienden y se apagan
@@ -2577,8 +2810,15 @@ function chips(n,L,si,pon,col){ // botones que se encienden y se apagan
   return d;
 }
 const alternar=(L,k,v)=>v?TODAS.filter(q=>q===k||L.includes(q)):L.filter(q=>q!==k),LREL=TODAS.map(k=>[k,DONES[k].n]),colRel=k=>DONES[k].c;
+const PARTIR=['agua','normal','caos','equipos','bomba','corona','ruleta','armas',''];
+function partirDe(m){ // copia un modo para modificarlo
+  PERS=nuevoPers(); if(m){PERS.reg={...nuevaReg(),...(REGM[m]||{}),dones:TODAS.slice(),vida:1};if(m==='agua')PERS.reg.empuje=1;
+    const r=RM[m];for(const p of PERS.pj)for(const k of LSIS)p[k]=r[k];}
+  guardarPers();pintarPerso();
+}
 function pintarPerso(){
   const E=$('#persoReg'),g=PERS.reg;E.innerHTML='';
+  const P=hacer('div','grupo parte');P.append(hacer('span','tit','Empezar con las reglas de un modo (borra lo que pusiste)'));for(const m of PARTIR){const b=hacer('button','sec',m?MODOS[m].n:'Puntos de vida');b.onclick=()=>{partirDe(m);Snd.init();Snd.ui('boton');msgPers('Quedaron las reglas de '+(m?MODOS[m].n:'siempre, con 100 puntos de vida')+'. Cambia lo que quieras.');};P.append(b);}E.append(P);
   const f=hacer('div','ops3');for(const [k,n,L] of REGN){const d=hacer('div','op'),s=hacer('div','seg');s.setAttribute('role','group');s.setAttribute('aria-label',n);d.append(hacer('span','',n),s);
     L.forEach((t,i)=>{const b=hacer('button','',t);b.setAttribute('aria-pressed',g[k]===i);b.onclick=()=>{g[k]=i;[...s.children].forEach(q=>q.setAttribute('aria-pressed',q===b));Snd.init();Snd.ui('boton');guardarPers();};s.append(b);});f.append(d);}
   const h=hacer('div','desls');for(const q of REGK)h.append(deslizador(g,q));
@@ -2601,6 +2841,64 @@ $('#bPers').onclick=()=>{Snd.init();Snd.ui('boton');verPerso($('#perso').hidden)
 $('#persoTodos').onclick=()=>{const r=PERS.pj[pjSel];PERS.pj=PJS.map((p,i)=>i===pjSel?r:{...r,ini:r.ini.slice()});guardarPers();Snd.init();Snd.ui('boton');msgPers('Los 8 jugadores tienen ahora los ajustes de '+nomPers(pjSel)+'.');};
 $('#persoUno').onclick=()=>{PERS.pj[pjSel]=nuevoR();guardarPers();pintarAjustes();Snd.init();Snd.ui('boton');msgPers(nomPers(pjSel)+' volvió a los valores normales.');};
 $('#persoCero').onclick=()=>{PERS=nuevoPers();guardarPers();pintarPerso();Snd.init();Snd.ui('boton');msgPers('Todo volvió a los valores normales.');};
+/* =====================================================================
+   10b. HISTORIA: un torneo de niveles, cada uno en un mapa y con un reto distinto. Pasarlos desbloquea los skins.
+   Cada nivel: a mapa, modo (usa sus reglas), vidas tuyas, riv rivales y ali aliados [s skin, n nombre, v vidas, niv nivel de bot, r ajustes].
+   eq: tú y tus aliados contra los rivales; sin eq, todos contra todos. jug: 'yo' o 'rival'. tiempo: segundos que hay que aguantar.
+   meta: puntos con la corona. skin: lo que se gana. obj: lo que se lee al empezar (solo letras y números).
+   ===================================================================== */
+const peon=(n,s,v=1,hp=2,niv=0)=>({s,n,v,niv,r:{hp,tope:hp,hpElim:0}});
+const HIST=[
+  {n:'La invitación',a:0,modo:'normal',vidas:3,eq:1,skin:7,reto:'1 contra 1',obj:'VENCE AL CARTERO',tx:'Un cartero trae tu invitación al Torneo de la Estocada. Antes de dártela, quiere ver si la mereces.',riv:[peon('CARTERO',7,2,3)]},
+  {n:'Día de cosecha',a:2,modo:'agua',vidas:3,eq:1,skin:8,reto:'1 contra 2',obj:'SON DOS CONTRA TI',tx:'Los segadores cuidan el molino y no dejan pasar a nadie. Aquí los golpes empujan muchísimo.',riv:[peon('SEGADOR',8,2,2),peon('PEÓN',0,1,1)]},
+  {n:'Polillas en la azotea',a:4,modo:'equipos',vidas:3,eq:1,skin:1,reto:'2 contra 2',obj:'PELEA JUNTO AL CARTERO',tx:'De noche, las polillas bajan hacia la luz. El cartero se ofrece a cubrirte la espalda.',ali:[{s:7,n:'CARTERO',v:3,niv:1}],riv:[{s:1,n:'POLILLA',v:2,niv:0},{s:1,n:'LUCERO',v:2,niv:1}]},
+  {n:'Paquete explosivo',a:6,modo:'bomba',vidas:3,skin:4,reto:'La bomba',obj:'PÁSALA ANTES DE QUE TRUENE',tx:'Alguien subió una bomba al tren. Nadie sabe apagarla, pero todos saben pasarla.',riv:[{s:4,n:'GUARDIA',v:2,niv:1},{s:7,n:'CARTERO',v:2,niv:0},{s:0,n:'POLIZÓN',v:2,niv:0}]},
+  {n:'Motín a bordo',a:5,modo:'normal',vidas:4,eq:1,skin:2,reto:'1 contra 3',obj:'LIMPIA LA CUBIERTA',tx:'La tripulación se amotinó y el mosquetero la dirige. Cuidado con los cañones.',riv:[peon('CAPITÁN',2,2,3,1),peon('GRUMETE',0),peon('TIMONEL',0)]},
+  {n:'La corona enterrada',a:8,modo:'corona',vidas:3,meta:30,reto:'La corona',obj:'JUNTA 30 PUNTOS CON LA CORONA',tx:'En la mina apareció una corona. Mientras la traes juntas puntos; si te pegan, se te cae.',riv:[{s:8,n:'SEGADOR',niv:1},{s:0,n:'MINERO',niv:0},{s:1,n:'POLILLA',niv:0}]},
+  {n:'El maestro del templo',a:9,modo:'normal',vidas:3,eq:1,skin:6,reto:'Jefe',obj:'VENCE AL MAESTRO',tx:'El monje lleva años sin perder. Lee tus golpes: rodéalo y busca su espalda.',riv:[{s:6,n:'MAESTRO',v:2,niv:2,r:{hp:4,tope:4,energia:150}}]},
+  {n:'Escalera de armas',a:10,modo:'armas',vidas:3,skin:9,reto:'Carrera armada',obj:'LLEGA HASTA EL PUÑO',tx:'En la nieve las reglas son otras: cada dos eliminados cambias de arma, y se gana con el puño.',riv:[{s:9,n:'MALLA',niv:1},{s:4,n:'GUARDIA',niv:0},{s:7,n:'CARTERO',niv:0}]},
+  {n:'Turno de noche',a:12,modo:'normal',vidas:3,eq:1,tiempo:40,reto:'Aguanta 40 segundos',obj:'AGUANTA',tx:'La fábrica nunca para y sus obreros tampoco: siempre regresan. No tienes que vencerlos, solo aguantar.',riv:[peon('OBRERO',0,Infinity,1),peon('OBRERO',0,Infinity,1),peon('OBRERO',0,Infinity,2)]},
+  {n:'La rueda decide',a:13,modo:'ruleta',vidas:3,skin:5,reto:'Ruleta',obj:'LA REGLA CAMBIA CADA 20 SEGUNDOS',tx:'En la feria manda la rueda: cada 20 segundos cambia las reglas para todos.',riv:[{s:5,n:'ESGRIMA',v:2,niv:1},{s:2,n:'CAPITÁN',v:2,niv:1},{s:0,n:'FERIANTE',v:2,niv:0}]},
+  {n:'Ahora el monstruo eres tú',a:7,modo:'jugger',vidas:2,jug:'yo',reto:'Tú contra 4',obj:'TÚ ERES EL JUGGERNAUT',tx:'La luna te da un poder enorme. Los demás se juntan para quitártelo.',riv:[{s:9,n:'MALLA',v:2,niv:0},{s:4,n:'GUARDIA',v:2,niv:0},{s:1,n:'POLILLA',v:1,niv:1},{s:8,n:'SEGADOR',v:1,niv:1}]},
+  {n:'La bestia de la mazmorra',a:1,modo:'jugger',vidas:3,jug:'rival',skin:10,reto:'3 contra el juggernaut',obj:'VENZAN JUNTOS A LA BESTIA',tx:'Algo enorme vive en la mazmorra. Por primera vez, tus rivales pelean de tu lado.',ali:[{s:2,n:'CAPITÁN',v:3,niv:1},{s:6,n:'MAESTRO',v:3,niv:2}],riv:[{s:10,n:'BESTIA',v:2,niv:1}]},
+  {n:'Camino de fuego',a:11,modo:'caos',vidas:3,skin:3,reto:'Caos',obj:'SOBREVIVE AL CAOS',tx:'El volcán despertó. Meteoros, tornados y un ronin que no piensa rendirse.',riv:[{s:3,n:'RONIN',v:2,niv:2},{s:5,n:'ESGRIMA',v:2,niv:1},{s:8,n:'SEGADOR',v:1,niv:1},{s:10,n:'BESTIA',v:1,niv:0}]},
+  {n:'El sueño del perrito',a:3,modo:'normal',vidas:5,eq:1,skin:11,reto:'Jefe final',obj:'EL ÚLTIMO DUELISTA',tx:'La final se pelea donde nadie lo esperaba. El duelista de capa nunca ha dejado caer su espada.',riv:[{s:11,n:'DUELISTA',v:3,niv:2,r:{hp:4,tope:4,ini:['espadon']}}]}];
+const HIST_CLAVE='estocada-historia-1'; let hechos=0,nivSel=0,vista='hist',histAct=null;
+try{hechos=clamp(parseInt(localStorage.getItem(HIST_CLAVE))||0,0,HIST.length);nivSel=Math.min(hechos,HIST.length-1);}catch(e){}
+const nivelSkin=s=>HIST.findIndex(h=>h.skin===s),abierto=s=>{const k=nivelSkin(s);return k<0||k<hechos;};   // el skin que no sale en ningún nivel siempre está abierto
+const local2=()=>{const L=humanos.filter(d=>d[0]!=='n').slice(0,2);return L.length?L:['k1'];};
+function jugarNivel(k){
+  const H=HIST[k]; if(!H||k>hechos||red.rol)return; pantallaCompleta();Snd.init();Snd.pausa(false);Snd.intens=0; nivSel=k;
+  const op={...OP},hs=humanos; humanos=H.jug==='yo'?local2().slice(0,1):local2(); histAct={...H,k,nh:humanos.length,L:[...(H.ali||[]),...H.riv]}; histAct.total=histAct.nh+histAct.L.length;
+  OP.modo=H.modo;OP.vidas=H.vidas;OP.nivel=0; arenaFija=H.a; jugFijo=H.jug==='yo'?0:H.jug?histAct.total-1:-1;
+  iniciar(false); Object.assign(OP,op);humanos=hs;arenaFija=jugFijo=-1;histAct=null; ir('juego');
+}
+const ganeNivel=()=>{const q=quienGana(),H=G.H;if(H.jug==='rival')return G.F[G.jug].fuera;if(H.jug==='yo')return !G.F[0].fuera;return !!q&&(q.eq!==undefined?q.eq===0:!!G.F[q.i].dev);};
+function finNivel(){ // la pantalla del final, pero de un nivel
+  const H=G.H,g=ganeNivel(),nuevo=g&&H.k===hechos,t=$('#premio'); t.hidden=false;t.replaceChildren();
+  if(nuevo){hechos++;try{localStorage.setItem(HIST_CLAVE,hechos);}catch(e){}}
+  $('#ganador').textContent=g?nuevo&&hechos===HIST.length?'¡Ganaste el torneo!':'Nivel superado':'Nivel perdido'; $('#ganador').style.color=g?'#dbe27c':'#ff9a94';
+  if(nuevo&&H.skin)t.append(fotoSkin(H.skin,0),hacer('p','','Desbloqueaste un skin: '+SKINS[H.skin].n+'. Póntelo en “Escoger skin”.'));
+  else t.append(hacer('p','',g?H.k+1<HIST.length?'Sigue el nivel '+(H.k+2)+': '+HIST[H.k+1].n+'.':'Ya pasaste todos los niveles.':H.reto+': '+H.n+'. Inténtalo otra vez.'));
+  if(g)nivSel=Math.min(H.k+1,HIST.length-1); G.gane=g; botonesSala(); $('#revancha').textContent=!g?'Reintentar':H.k+1<HIST.length?'Siguiente nivel':'Repetir nivel'; $('#otra').textContent='Niveles';
+}
+function verVista(v){
+  if(v==='hist'&&red.rol)return toast('Sal de la sala para jugar la historia');
+  vista=v;for(const f of [verModos,verMapas,verSkins,verPerso])f(false);ir('menu');$(v==='hist'?'#sitioSkinsH':'#sitioSkins').append($('#skins'));pintarSkins();if(v==='hist')pintarHist();
+}
+function pintarHist(){
+  const H=HIST[nivSel],E=$('#nivel'),ok=nivSel<=hechos; E.replaceChildren(); $('#avance').textContent=hechos>=HIST.length?'Torneo completo: pasaste los '+HIST.length+' niveles.':'Has pasado '+hechos+' de '+HIST.length+' niveles.';
+  const f=lienzo(400,225);if(minis[H.a])f.getContext('2d').drawImage(minis[H.a],0,0); const d=hacer('div','dat'); d.append(hacer('span','ret','Nivel '+(nivSel+1)+'. '+H.reto),hacer('h2','',H.n),hacer('p','',H.tx));
+  if(H.skin){const p=hacer('p','pre');p.append(fotoSkin(H.skin,0),hacer('span','',(nivSel<hechos?'Ya tienes su skin: ':'Premio: el skin ')+SKINS[H.skin].n));d.append(p);}
+  const b=hacer('button','go',ok?nivSel<hechos?'Jugar otra vez':'Jugar':'Bloqueado');b.disabled=!ok;b.onclick=()=>jugarNivel(nivSel);d.append(b);E.append(f,d);
+  const N=$('#niveles');N.replaceChildren();HIST.forEach((h,i)=>{const q=hacer('button','sec'),c=lienzo(160,90),s=hacer('small','',i<hechos?'Superado':i===hechos?'Siguiente':'Bloqueado');if(minis[h.a])c.getContext('2d').drawImage(minis[h.a],0,0,160,90);
+    q.append(c,hacer('strong','',(i+1)+'. '+h.n),hacer('span','',ARENAS[h.a].n+' · '+h.reto),s);q.className='sec'+(i>hechos?' cerrado':i<hechos?' hecho':'');q.setAttribute('aria-pressed',i===nivSel);q.onclick=()=>{nivSel=i;Snd.init();Snd.ui('boton');pintarHist();$('#historia').scrollTop=0;};N.append(q);});
+  for(const b of ['#bSon','#bMus'])$(b+'H').setAttribute('aria-pressed',$(b).getAttribute('aria-pressed'));
+  $('#bDos').setAttribute('aria-pressed',humanos.includes('k2')); $('#teclasH').textContent='Moverte: '+nomTecla(TECLAS.k1.izq[0])+' y '+nomTecla(TECLAS.k1.der[0])+'. Saltar: '+nomTecla(TECLAS.k1.salto[0])+'. Atacar: '+TECLAS.k1.atq.map(nomTecla).join(' o ')+'. Cubrirte: '+TECLAS.k1.cub.map(nomTecla).join(' o ')+'. Impulso: toca dos veces hacia un lado. Los controles se cambian en Modo PvP.';
+}
+$('#bPvp').onclick=()=>{Snd.init();Snd.ui('boton');verVista('pvp');}; $('#bHist').onclick=()=>{Snd.init();Snd.ui('boton');verVista('hist');};
+$('#bSkinH').onclick=()=>{Snd.init();Snd.ui('boton');verSkins($('#skins').hidden);}; $('#bDos').onclick=()=>{Snd.init();if(!humanos.includes('k1')&&!humanos.includes('k2'))unir('k1',true);unir('k2');pintarHist();};
+$('#bSonH').onclick=()=>{$('#bSon').click();pintarHist();}; $('#bMusH').onclick=()=>{$('#bMus').click();pintarHist();};
 elegirModo(OP.modo); $('#bModo').onclick=()=>{Snd.init();Snd.ui('boton');verModos($('#modos').hidden);}; $('#bMapa').onclick=()=>{Snd.init();Snd.ui('boton');verMapas($('#mapas').hidden);}; $('#bSkin').onclick=()=>{Snd.init();Snd.ui('boton');verSkins($('#skins').hidden);};
 $('#bFan').onclick=()=>{OP.fantasma=!OP.fantasma;Snd.init();Snd.ui('boton');verFantasmas();};
 $('#bSon').onclick=()=>alterna('#bSon','on'); $('#bMus').onclick=()=>alterna('#bMus','musica');
@@ -2718,11 +3016,11 @@ function leerPads(){
    ===================================================================== */
 function paso(){
   G.t++; G.reloj=G.t; pasoDerrumbe(); pasoElevadores(); pasoNav();
-  if(G.intro){if(G.intro===100)aviso(G.jug<0?'EN GUARDIA':'JUGGERNAUT: '+etiqueta(G.F[G.jug]));if(G.intro===30){aviso('¡YA!');Snd.fx('inicio');}if(G.intro===100||G.intro===65)Snd.fx('cuenta');G.intro--;}
+  if(G.intro){if(G.intro===100)aviso(G.H?'NIVEL '+(G.H.k+1):G.gira?'RONDA '+G.ronda+': '+ARENAS[G.arenaN].n:G.jug<0?'EN GUARDIA':'JUGGERNAUT: '+etiqueta(G.F[G.jug]));if(G.intro===30){aviso('¡YA!');Snd.fx('inicio');}if(G.intro===100||G.intro===65)Snd.fx('cuenta');G.intro--;}
   // orden alternado para que nadie tenga prioridad fija
   const n=G.F.length; for(let i=0;i<n;i++)pasoPJ(G.F[(i+G.t)%n]);
-  separar(); pasoAparatos(); pasoFantasmas(); pasoDuelo(); pasoEspeciales(); pasoArmas(); pasoAnuncios(); pasoReliquias(); pasoFen(); pasoParts(); encuadre();
-  if(G.fin&&G.modo!=='fin'&&++G.fin>95){if(G.demo)iniciar(true);else terminar();}
+  separar(); pasoAparatos(); pasoFantasmas(); pasoDuelo(); pasoEspeciales(); pasoArmas(); pasoAnuncios(); pasoReliquias(); pasoFen(); pasoModo(); pasoParts(); encuadre();
+  if(G.fin&&G.modo!=='fin'&&++G.fin>95){if(G.demo)iniciar(true);else if(G.gira&&!G.gana)otraRonda();else terminar();}
   for(const k in latch)delete latch[k];
 }
 const RITMO=.88,PASO=1000/(60*RITMO);                // ritmo de todo el juego: 1 = 60 pasos por segundo. Bajarlo da más tiempo para reaccionar sin cambiar saltos, alcances ni distancias
@@ -2747,7 +3045,7 @@ function bucle(t){
    se mueve al instante en tu pantalla y se corrige con lo que diga el anfitrión.
    ===================================================================== */
 const EST=['libre','atq','aturd','rueda','carga','dash'],BOT=['salto','atq','cub','dash','lanzar'],COLW=[...PJS.map(p=>p.c),'#efe7cf',DONES.lluvia.c,...LDON.map(k=>DONES[k].c),'#ffe14a'],
-  MODOS_RED=['normal','raw','esgrima','caos','jugger','agua'],PREDICHOS=new Set(['corte','salto','salto2','caer','rodar','impulso','lanzar','tension','estocadon','portal','resorte']);
+  MODOS_RED=['normal','raw','esgrima','caos','jugger','agua','equipos','bomba','corona','ruleta','armas','gira'],PREDICHOS=new Set(['corte','salto','salto2','caer','rodar','impulso','lanzar','tension','estocadon','portal','resorte']);
 const limpio=t=>String(t||'').normalize('NFC').toUpperCase().replace(/[^A-ZÁÉÍÓÚ0-9]/g,'').slice(0,8);
 const N0=(v,a=-1e5,b=1e5)=>clamp(Number.isFinite(+v)?+v:0,a,b);
 const pares=()=>red.sala?red.sala.peers():[], miPar=()=>pares().find(p=>p.sameTab);
@@ -2783,12 +3081,12 @@ function empaquetar(){
   for(const t of G.textos)if(!t.env){t.env=1;ev('t',Math.round(t.x),Math.round(t.y),t.t,t.s,t.c);}
   red.ev=red.ev.filter(e=>G.t-e[1]<26);
   const r=Math.round,s=[G.t,G.intro,G.fin?1:0,
-    G.F.map(f=>{const e=f.dev&&f.dev[0]==='n'&&red.ent.get(f.dev.slice(2));return [r(f.x),r(f.y),r(f.vx*10),r(f.vy*10),f.cara,f.hp,f.vidas,EST.indexOf(f.est),f.t,f.alt,
+    G.F.map(f=>{const e=f.dev&&f.dev[0]==='n'&&red.ent.get(f.dev.slice(2));return [r(f.x),r(f.y),r(f.vx*10),r(f.vy*10),f.cara,f.hp,isFinite(f.vidas)?f.vidas:99,EST.indexOf(f.est),f.t,f.alt,
       (f.arma?1:0)|(f.suelo?2:0)|(f.guardia?4:0)|(f.picada?8:0)|(f.sube?16:0)|(f.baja?32:0)|(f.agot?64:0)|(f.muerto?128:0)|(f.fuera?256:0)|(f.stop?512:0)|(f.inv?1024:0)|(f.flash>2?2048:0)|(f.pulso?4096:0)|(f.preso?8192:0)|(f.adr?16384:0),
       Math.min(f.gT,99),r(f.ext*100),f.dones.map(k=>LDON.indexOf(k)),0,r(f.es),f.meta,f.dano,f.kills,f.paradas,f.queb,f.aturd,e?e.k+e.edad:0];}),
     G.armas.map(w=>[w.id||(w.id=++red.seq),r(w.x),r(w.y),r(w.a*100),w.est[0]==='c'?0:w.est[0]==='v'?1:2,Math.max(0,COLW.indexOf(w.c)),r(w.vx),w.n||0]),
     G.rel.map(q=>[r(q.x),r(q.y),q.suelo?1:0,LDON.indexOf(q.k)]),G.anun.map(q=>[q.x,q.y,q.t,q.t0,LDON.indexOf(q.k)]),red.ev,G.fen.map(q=>[q.k,r(q.x),r(q.y),q.t]),[G.perd,G.elim],
-    G.fan.map(g=>[g.i,r(g.x),r(g.y),g.k,g.act,g.cd,g.cara,r(g.vx*10)]),G.tram.map(q=>[r(q.x),r(q.y),q.t]),G.duelo&&G.duelo.ap?[G.duelo.t,G.duelo.a,G.duelo.b,G.duelo.ap]:0,G.lento>0?1:0,G.arena.cerrada?[Object.keys(G.rotas).reduce((a,i)=>a|1<<i,0)]:G.arena.tablas?[mascara(i=>G.rotas[i]),mascara(i=>G.peso[i]>TABLA_AVISA)]:0];
+    G.fan.map(g=>[g.i,r(g.x),r(g.y),g.k,g.act,g.cd,g.cara,r(g.vx*10)]),G.tram.map(q=>[r(q.x),r(q.y),q.t]),G.duelo&&G.duelo.ap?[G.duelo.t,G.duelo.a,G.duelo.b,G.duelo.ap]:0,G.lento>0?1:0,G.arena.cerrada?[Object.keys(G.rotas).reduce((a,i)=>a|1<<i,0)]:G.arena.tablas?[mascara(i=>G.rotas[i]),mascara(i=>G.peso[i]>TABLA_AVISA)]:0,estadoModo()];
   const peso=(G.pers?600:0)+(red.sala.directa?0:600);                         // las reglas personalizadas también ocupan parte de los 4 KB
   while(JSON.stringify(s).length>3300-peso&&s[7].length)s[7]=s[7].slice(4);
   while(JSON.stringify(s).length>3700-peso&&s[4].length)s[4]=s[4].slice(0,-5);
@@ -2798,13 +3096,13 @@ function anfitrionPaso(){ if(G.t%2===0)red.sala.presence({s:empaquetar()}).catch
 function anfitrionEmpieza(){
   G.red=red.nombres.size>0; red.ev=[]; red.ent.clear();
   const yo=G.F.find(f=>f.dev&&f.dev[0]!=='n'); if(yo){yo.nom=yo.tag=red.nick;hudNombre(yo);}
-  red.sala.presence({s:null,h:{g:++red.gid+'-'+Date.now()%1e7,a:G.arenaN,v:OP.vidas,j:G.jug,r:G.pers?0:Math.max(0,MODOS_RED.indexOf(OP.modo)),c:G.pers?corto(G.pers):0,p:G.F.map(f=>f.dev&&f.dev[0]==='n'?f.dev.slice(2):null),n:G.F.map(f=>f.dev?f.nom:''),k:G.F.map(f=>f.skin)}}).catch(()=>{});
+  red.sala.presence({s:null,h:{g:++red.gid+'-'+Date.now()%1e7,a:G.arenaN,v:OP.vidas,j:G.jug,r:G.pers?0:Math.max(0,MODOS_RED.indexOf(OP.modo)),c:G.pers?corto(G.pers):0,p:G.F.map(f=>f.dev&&f.dev[0]==='n'?f.dev.slice(2):null),n:G.F.map(f=>f.dev?f.nom:''),k:G.F.map(f=>f.skin),e:G.eq?G.eqs:0,gi:G.gira?[G.ronda,G.F.map(f=>f.pts)]:0}}).catch(()=>{});
 }
 
 /* ---------- Invitado ---------- */
 function clienteEmpieza(h){
   const op={...OP},hs=humanos,n=Array.isArray(h.p)?Math.min(8,h.p.length):0; if(n<1)return; const yo=miPar();
-  Snd.pausa(false); humanos=Array(n).fill(null); OP.total=n; arenaFija=N0(h.a,0,ARENAS.length-1)|0; OP.vidas=N0(h.v,1,9)|0; OP.modo=h.c?'personal':MODOS_RED[h.r]||'normal'; const mio=PERS; if(h.c)PERS=largo(h.c); jugFijo=OP.modo==='jugger'?N0(h.j,0,n-1)|0:-1; iniciar(false); jugFijo=arenaFija=-1; PERS=mio;
+  Snd.pausa(false); humanos=Array(n).fill(null); OP.total=n; arenaFija=N0(h.a,0,ARENAS.length-1)|0; OP.vidas=N0(h.v,1,9)|0; OP.modo=h.c?'personal':MODOS_RED[h.r]||'normal'; eqFijo=Array.isArray(h.e)?h.e.map(v=>v?1:0):null; if(OP.modo==='gira')empezarGira(); const mio=PERS; if(h.c)PERS=largo(h.c); jugFijo=OP.modo==='jugger'?N0(h.j,0,n-1)|0:-1; iniciar(false); jugFijo=arenaFija=-1; eqFijo=null; PERS=mio; if(G.gira&&Array.isArray(h.gi)){G.ronda=N0(h.gi[0],1,99)|0;G.F.forEach((f,i)=>f.pts=N0((h.gi[1]||[])[i],0,GIRA_META));}
   red.yo=yo&&h.g!==red.tarde?h.p.indexOf(yo.peer):-1; G.cliente=true; G.red=true; G.armas=[]; G.rotasK=undefined; red.snaps=[]; red.hist=[]; red.vistos=0; red.rt=0; red.llego=Date.now(); if(red.yo<0)G.intro=0;
   G.F.forEach((f,i)=>{const t=Array.isArray(h.n)?limpio(h.n[i]):'';if(t){f.nom=t;f.tag=t;}f.skin=Array.isArray(h.k)?skinOk(h.k[i]):0;f.dev=i===red.yo?'local':null;});
   hudCrear(); Object.assign(OP,op); humanos=hs; ir('juego'); encuadre(true);
@@ -2818,7 +3116,7 @@ function mandarBotones(I){
   if(red.k%2===0){let b=(I.x<0?1:0)|(I.x>0?2:0)|(I.arr?4:0)|(I.aba?8:0);BOT.forEach((k,i)=>{if(I[k])b|=1<<4+i;});const y=G.F[red.yo];red.sala.presence({i:[red.k,b,red.cnt.slice(),y&&y.ap?y.ap.ap:-1]}).catch(()=>{});}
 }
 function aplicarStats(f,a){ // vida, poderes y marcador: siempre lo que diga el anfitrión
-  const hp=N0(a[5],0,1500),v=N0(a[6],0,99),dn=(Array.isArray(a[13])?a[13]:[]).slice(0,12).map(i=>LDON[i]).filter(Boolean),me=N0(a[16],0,99)|0,da=N0(a[17],0,1e5),fu=!!(a[10]&256);
+  const hp=N0(a[5],0,1500),v=N0(a[6],0,99)===99?Infinity:N0(a[6],0,99),dn=(Array.isArray(a[13])?a[13]:[]).slice(0,12).map(i=>LDON[i]).filter(Boolean),me=N0(a[16],0,99)|0,da=N0(a[17],0,1e5),fu=!!(a[10]&256);
   const c1=hp<f.hp&&!(a[10]&128),ad=!!(a[10]&16384),c2=hp!==f.hp||v!==f.vidas||fu!==f.fuera||ad!==f.adr,c3=dn.join()!==f.dones.join(),c4=me!==f.meta||da!==f.dano;
   f.hp=hp;f.vidas=v;f.fuera=fu;f.adr=ad;f.dones=dn;f.pulso=!!(a[10]&4096);f.meta=me;f.dano=da;f.kills=N0(a[18]);f.paradas=N0(a[19]);f.queb=N0(a[20]);
   if(c3)hudDones(f); if(c1)hudGolpe(f);else if(c2||c3)hudPoner(f); if(c4)hudMeta(f);
@@ -2856,8 +3154,8 @@ function pasoCliente(){
   if(Array.isArray(U[12])){const d=U[12],ap=(Array.isArray(d[3])?d[3]:[]).slice(0,6).map(v=>N0(v,-1,1)|0),i=N0(d[1],0,7)|0,j=N0(d[2],0,7)|0;
     if(!G.duelo&&G.F[i]&&G.F[j])crearDuelo(i,j,ap); if(G.duelo){G.duelo.t=N0(d[0],0,DUELO_T);G.duelo.ap=ap;derrumbar(G.duelo);hudDuelo();}}
   for(const e of U[7])if(e[0]>red.vistos){red.vistos=e[0];efecto(e);}
-  pasoParts(); encuadre(); red.k++;
-  if(U[2]&&++G.fin>70)terminar();
+  aplicarModo(U[15]); pasoParts(); encuadre(); red.k++;
+  if(U[2]&&++G.fin>70&&!(G.gira&&!G.gana))terminar();
   for(const k in latch)delete latch[k];
 }
 function efecto(e){
@@ -2919,12 +3217,12 @@ function alCambiar(){
 /* Lista de la sala: l = [[nombre, final de su id], ...], combatientes, lugares, modo, quienes se fueron. La manda el anfitrión y todos ven lo mismo. */
 function publicarSala(){
   if(red.rol!=='host'||!red.sala)return; let loc=0;
-  const l=[humanos.map((h,i)=>h[0]==='n'?[nickDe(h),h.slice(-4)]:[loc++?'J'+(i+1):red.nick,loc===1?red.anf.slice(-4):'']),cuantos(),Math.max(cupo(),humanos.length),OP.modo,red.fueron.slice(-4)],j=JSON.stringify(l);
+  const l=[humanos.map((h,i)=>h[0]==='n'?[nickDe(h),h.slice(-4)]:[loc++?'J'+(i+1):red.nick,loc===1?red.anf.slice(-4):'']),cuantos(),Math.max(cupo(),humanos.length),OP.modo,red.fueron.slice(-4),OP.modo==='equipos'&&cuantos()>1?equipos(cuantos(),OP.eqs):0],j=JSON.stringify(l);
   if(j===red.listaJ)return; red.listaJ=j; red.lista=leerLista(l); red.sala.presence({l}).catch(()=>{}); pintarSala();
 }
 function leerLista(l){
   if(!Array.isArray(l)||!Array.isArray(l[0]))return null;
-  return {en:l[0].slice(0,8).map(q=>Array.isArray(q)?{n:limpio(q[0])||'AMIGO',yo:!!q[1]&&q[1]===((miPar()||{}).peer||'').slice(-4)}:{n:'AMIGO'}),n:N0(l[1],1,8)|0,cupo:N0(l[2],1,8)|0,modo:Object.hasOwn(MODOS,l[3])?l[3]:'normal',fueron:(Array.isArray(l[4])?l[4]:[]).slice(0,4).map(limpio).filter(Boolean)};
+  return {en:l[0].slice(0,8).map(q=>Array.isArray(q)?{n:limpio(q[0])||'AMIGO',yo:!!q[1]&&q[1]===((miPar()||{}).peer||'').slice(-4)}:{n:'AMIGO'}),n:N0(l[1],1,8)|0,cupo:N0(l[2],1,8)|0,modo:Object.hasOwn(MODOS,l[3])?l[3]:'normal',fueron:(Array.isArray(l[4])?l[4]:[]).slice(0,4).map(limpio).filter(Boolean),eqs:Array.isArray(l[5])?l[5].slice(0,8).map(v=>v?1:0):null};
 }
 function textoSala(){const L=red.lista;return L?'En la sala ('+L.en.length+'): '+L.en.map(q=>q.n+(q.yo?' (tú)':'')).join(', ')+'.'+(L.fueron.length?' Ya no están: '+L.fueron.join(', ')+'.':'')+(red.rol==='cliente'&&!L.en.some(q=>q.yo)?' Tú esperas un lugar: la sala está llena.':''):'';}
 function pintarSala(){for(const e of document.querySelectorAll('.quienes')){e.textContent=red.rol?textoSala():'';e.hidden=!e.textContent;}}
@@ -3020,7 +3318,7 @@ function crearSala(){
   red.estado='abriendo';pintarLinea();
   r.abrir().then(()=>{if(red.sala===r){red.estado='lista';ya();}},()=>{if(red.sala===r){conectarDirecto('');pintarLinea('No se pudo abrir la sala. Revisa tu internet y vuelve a intentar.');}});
 }
-addEventListener('hashchange',()=>{if(red.sala&&red.sala.directa&&codigoSala()&&codigoSala()!==red.sala.cod){if(red.rol)salirSala();conectarDirecto(codigoSala());}});
+addEventListener('hashchange',()=>{if(codigoSala()&&G.modo==='menu')verVista('pvp');if(red.sala&&red.sala.directa&&codigoSala()&&codigoSala()!==red.sala.cod){if(red.rol)salirSala();conectarDirecto(codigoSala());}});
 async function conectar(){
   try{localStorage.removeItem('estocada-nick');}catch(e){}   // antes se guardaba y salía solo
   if(!window.claude){if(/^http/.test(location.protocol)&&window.RTCPeerConnection)conectarDirecto(codigoSala());return;}
@@ -3031,7 +3329,7 @@ async function conectar(){
 }
 conectar();
 
-Promise.all([perroP,manoP,soloP].map(i=>i.decode().catch(()=>{}))).then(()=>{medir(); hacerMinis(); plazas(); menu(); requestAnimationFrame(bucle);});   // espera a las imágenes del Perrito
+Promise.all([perroP,manoP,soloP].map(i=>i.decode().catch(()=>{}))).then(()=>{medir(); hacerMinis(); plazas(); if(codigoSala())vista='pvp'; menu(); verVista(vista); requestAnimationFrame(bucle);});   // espera a las imágenes del Perrito
 </script>
 </body>
 </html>

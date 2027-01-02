@@ -1,6 +1,6 @@
 # Estocada
 
-Juego de pelea de plataformas en pixel art para jugar entre amigos: plataformas y caos tipo Smash, esgrima tipo Nidhogg. De 1 a 5 combatientes (4 al abrir), u 8 en Caos y Personalizado (`cupo`); los lugares sin humano los llenan bots. Todo está en `index.html` (HTML + CSS + JS), sin dependencias, a 60 fps y con audio procedural (Web Audio).
+Juego de pelea de plataformas en pixel art para jugar entre amigos: plataformas y caos tipo Smash, esgrima tipo Nidhogg. De 1 a 5 combatientes (4 al abrir), u 8 en Caos, Equipos, La bomba y Personalizado (`CON8`, `cupo`); los lugares sin humano los llenan bots. Todo está en `index.html` (HTML + CSS + JS), sin dependencias, a 60 fps y con audio procedural (Web Audio).
 
 Responde en español. El código, los comentarios y los textos del juego también van en español.
 
@@ -9,7 +9,7 @@ Responde en español. El código, los comentarios y los textos del juego tambié
 - Abrir `index.html` en el navegador basta para jugar. No hay paso de compilación.
 - Los números de balance están en `CFG`, al inicio del script. También en `METAS` y `DONES`.
 - Después de tocar combate, movimiento, bots o red, corre las pruebas de `pruebas/`.
-- **El menú se queda como está.** El dueño pidió no cambiar su estilo. Solo se agregan las opciones o líneas de ayuda que hagan falta.
+- **El menú PvP se queda como está.** El dueño pidió no cambiar su estilo. Solo se agregan las opciones o líneas de ayuda que hagan falta.
 - Los modos de juego no van sueltos en el menú: se agregan en `MODOS` y aparecen en el botón "Escoger modo", junto a Pelear.
 - El juego es muy rápido: evita mecánicas que obliguen a pensar demasiado. Es mejor exagerado y vistoso que sutil.
 - Al cambiar una mecánica, actualiza también la ayuda del menú y a los bots.
@@ -18,9 +18,9 @@ Responde en español. El código, los comentarios y los textos del juego tambié
 ## Mapa del código (secciones numeradas en los comentarios)
 
 1. Ajustes (`CFG`, personajes, arenas) · 2. Audio · 3. Entrada · 4. Estado (`G`, `iniciar`)
-5. Física y combate (`pasoPJ`, `ataque`, `herir`, `morir`, `pasoArmas`) · 5a. Metas de daño · 5b. Reliquias · 5c. Golpes múltiples · 5d. Modo fantasma · 5e. Duelo final · 5f. Mapa: derrumbe y aparatos
+5. Física y combate (`pasoPJ`, `ataque`, `herir`, `morir`, `pasoArmas`) · 5a. Metas de daño · 5b. Reliquias · 5c. Golpes múltiples · 5d. Modo fantasma · 5e. Duelo final · 5f. Mapa: derrumbe y aparatos · 5g. Modos con reglas propias
 6. Bots (`pensar`) · 7. Animación (`posar`) · 8. Escenario · 9. Cámara · 9b. Pixel art (`dibujarPx`)
-10. HUD, menús y flujo · 11. Bucle · 12. En línea (`red`)
+10. HUD, menús y flujo · 10b. Historia · 11. Bucle · 12. En línea (`red`)
 
 Todo se dibuja en pixel art (`dibujarPx`), también las peleas de fondo de los menús (`G.demo`), que van sin letreros ni barras. Un píxel de arte = 4 unidades del mundo (`PX`).
 
@@ -28,6 +28,7 @@ Todo se dibuja en pixel art (`dibujarPx`), también las peleas de fondo de los m
 - El Básico es una persona lisa de un color con ojos de rayita y tenis. El dueño no quiere cosas raras en el cuello ni parches de sombra.
 - Cada skin lleva una prenda grande del color del jugador (letras `r` y `R`) para distinguirse de lejos. Uno nuevo debe cumplirlo; hay que verlo en los 8 colores.
 - Un skin es una línea en `SKINS`: gorro dibujado con letras (`TELA` y `COL` dan los colores), ropa por partes y espada (`HOJAS`). Lo pinta `vestir`; capas y alas se mueven con la velocidad.
+- Solo el Básico está abierto al principio; los otros 11 se ganan pasando niveles de la Historia (`abierto`, `nivelSkin`), a petición del dueño. Los bots usan cualquiera.
 - Se escoge por control (`misSkins`) y se guarda en el navegador. Los bots llevan uno al azar. En línea el amigo manda el suyo en la clave `k` y el anfitrión reparte todos al empezar (`h.k`).
 
 La simulación corre a pasos fijos, 52.8 por segundo; el dibujo interpola. Son 60 por `RITMO` (0.88): el dueño pidió todo el juego 4 % más lento, luego otro 3 % y otro 5 %, con la misma movilidad. Para hacerlo más lento o más rápido en general se cambia `RITMO`, no `CFG`. Los tiempos de `CFG` están en cuadros.
@@ -36,7 +37,17 @@ La simulación corre a pasos fijos, 52.8 por segundo; el dibujo interpola. Son 6
 
 Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y Práctica) Molino (las mismas más Normal), Perrito (todos los modos) y los 10 mapas con tema (todos los modos, `CON_TEMA`). `mapas()` dice cuáles se pueden escoger en cada modo y cada modo recuerda la suya (`OP.mapas`). Por defecto sale **Aleatorio** (`AZAR`, `mapaJuega`), a petición del dueño: un mapa al azar en cada pelea, sin repetir el anterior. Su miniatura muestra máximo 3 mapas (`AZAR_MINI`), sorteados entre los del modo. Mazmorra no está en Normal porque al principio no hay agua donde caer. Se escoge con el botón "Escoger mapa" (`#bMapa`, `pintarMapas`), con una miniatura de cada uno que se dibuja sola al cargar (`hacerMinis`). El mapa en uso es `G.arenaN`.
 
+## Historia (sección 10b)
+
+- Es lo primero que se ve al abrir el juego, con su propio menú (`#historia`); el botón "Modo PvP" lleva al menú de siempre y "Historia" regresa (`vista`, `verVista`). Lo pidió el dueño, inspirado en Gun Mayhem. Quien abre un enlace de sala entra directo a PvP.
+- `HIST`: 14 niveles, uno por mapa, cada uno con algo nuevo (1 contra 2, 2 contra 2, bomba, corona, jefe, aguantar 40 s, ser el juggernaut…). Un nivel nuevo es una línea; los campos se explican arriba de la lista.
+- Usa las reglas del modo que diga `modo`. `G.H` es el nivel en juego. Uno o dos humanos en la misma computadora; no va en línea.
+- El avance (`hechos`) se guarda en el navegador (`HIST_CLAVE`). Borrar los datos del navegador lo pierde.
+- Dificultad medida solo con un bot Normal en lugar de la persona: falta que la prueben personas. Los jefes (7 y 14) son los más difíciles.
+
 ## Reglas actuales
+
+Las reglas de cada modo están en `REGM` (de la partida, sobre `REG0`) y `RM` (de cada jugador). Un modo nuevo va en `MODOS`, `REGM`, `RM` y al final de `MODOS_RED`.
 
 **Modo Normal** (clave `agua`; el que sale al abrir el juego; antes se llamaba "Al agua"; `G.empuje`, ajustes `RA`)
 - Te matan el agua y los golpes: cada vida aguanta 3, y sube 1 con cada eliminado hasta 6, igual que en Batalla (`RA` copia a `RN`), a petición del dueño. Cada golpe empuja más que el anterior (`AGUA_*`): el primero unos 450 de distancia y el último cruza el mapa, aguantes 3 o 6.
@@ -86,7 +97,21 @@ Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y
 - No encimar dos pisos sólidos: las espadas caen dentro y los bots se atoran. Un escalón va al lado, hasta abajo.
 - Entre bots en Caos, las muertes por caída van de 14 % (Luna) a cerca de 50 %, como en el Perrito.
 
-**Modo Caos** (se elige en "Escoger modo"): es el Batalla de antes. Lo que sigue describe Caos; los demás modos dicen en qué cambian. Usa `R0` y `REG0`, que también son los valores de inicio de Personalizado.
+**Modo Caos** (rehecho a petición del dueño: el de antes, con 100 de vida, ya no le gustaba)
+- Hasta 8. Cada vida aguanta 4 golpes (tope 7) y empieza con una reliquia al azar. Caen más reliquias cada 20 s y con cada eliminado. Hay golpes múltiples; no hay metas de daño.
+- Cada rato pasa un evento para todos (`GIROS` con `cao`, `CAOS_T`, `CAOS_ESPERA`): meteoros, espadas, tornados, cambio de lugares, gigantes, poca gravedad, hielo, velocidad y mega empuje.
+- Con tantos poderes, cada quien los suelta con más pausa (`calma`).
+
+**Modos con reglas propias** (sección 5g; `G.juego`: 1 bomba, 2 corona, 3 carrera; el letrero de arriba es `#regla`)
+- **Equipos** (`G.eq`, `f.eq`): Fuego usa colores cálidos y Hielo, fríos. Nadie lastima a los suyos (`rival`). Se escoge quién va con quién en el menú (`OP.eqs`).
+- **La bomba**: los golpes no quitan vida, pasan la bomba; quien la trae al tronar pierde una vida. Cubrirse evita que te la pasen.
+- **La corona**: 60 puntos a 1.5 por segundo (`CORONA_V`); un golpe la tumba.
+- **Ruleta**: cada 20 s cambia una regla (`GIROS` con `rul`, `ponerGiro`), con aviso 3 s antes. Golpes: 5 por vida, tope 8.
+- **Carrera armada**: espada, espadón, lanzador y puño; dos eliminados por arma y se gana con el puño.
+- **Gira de mapas** (`giraS`): una vida por ronda, otro mapa cada vez, derrumbe 6 veces más rápido; gana quien junte 5.
+- `quienGana()` y `bandos()` deciden el final en todos los modos. El dueño descartó "Infectados": le pareció feo.
+
+Lo que sigue son las reglas con vida en puntos. Hoy solo las usa Personalizado con "La vida es de: Puntos" (`R0` y `REG0`); movimiento, ataques, cubrirse y reliquias valen en todos los modos.
 
 **Básico**
 - 100 HP. La espada quita 10, el puño 5. 3 vidas por defecto. Caer al agua cuesta una vida.
@@ -162,7 +187,8 @@ Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODO
 - Ajustes de cada uno de los 8 jugadores, bots incluidos (`f.r`): vidas, vida, daño, empuje, velocidad, salto, aguante, adrenalina, habilidades, ataques, metas y reliquias con las que empieza cada vida. "Aplicar para todos" copia los del jugador elegido.
 - Un ataque especial apagado sale como estocada. Las reliquias propias no caen al morir, aunque esté puesto "Caen".
 - Se guarda en el navegador (`PERS_CLAVE`) y viaja a los invitados en versión corta (`corto` y `largo`).
-- Caos usa `R0` y `REG0`; Batalla usa `RN` y Esgrima `RE` y `REGE`. Todo ajuste nuevo va en `NUMS`, `SIS` o `REGN`; al cambiar esas listas, sube el número de `PERS_CLAVE`. El código debe leer `f.r` y `G.reg`, no `CFG`, para lo que sea personalizable.
+- Se puede empezar con las reglas de un modo (`PARTIR`, `partirDe`) y cambiarlas: cómo se gana, vida en puntos o golpes, equipos, ruleta o eventos, reliquias al empezar cada vida, empuje y derrumbe. Lo guardado en la versión 2 se convierte solo a la 3.
+- Personalizado parte de `R0` y `REG0`; Batalla usa `RN`, Caos `RC` y Esgrima `RE` y `REGE`. Todo ajuste nuevo va en `NUMS`, `SIS` o `REGN`; al cambiar esas listas, sube el número de `PERS_CLAVE`. El código debe leer `f.r` y `G.reg`, no `CFG`, para lo que sea personalizable.
 
 **Fantasmas** (opción del menú, encendida por defecto; no es un modo; bloqueada en Raw y Esgrima)
 - Quien pierde todas sus vidas vuela por el mapa como fantasma, con una forma al azar. También los bots. Atacar usa la forma; cubrirse cambia a otra.
@@ -204,6 +230,7 @@ Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODO
 - Para jugar juntos en claude.ai, los amigos necesitan cuenta de Claude e invitación por correo. Con el enlace público no entran a la sala.
 - El anfitrión calcula la pelea y manda el estado 30 veces por segundo. Los invitados mandan botones y predicen solo a su personaje.
 - Límite de 4 KB por mensaje: `empaquetar` recorta efectos y espadas fantasma si hace falta.
+- Los modos nuevos viajan en `U[15]` (`estadoModo`, `aplicarModo`); los equipos en `h.e` y la ronda de la gira en `h.gi`.
 - En el invitado (`G.cliente`) no se deciden golpes, muertes ni poderes. Todo efecto nuevo debe calcularse en el anfitrión y viajar en el estado o como evento (`ev` / `efecto`).
 - Falta probarlo con personas y cuentas reales. La sala directa se probó con tres ventanas en una misma computadora, no entre redes distintas.
 - Para vender el juego conviene un servidor propio para presentar y conectar jugadores.
@@ -217,10 +244,10 @@ Necesitan Python, Google Chrome y `pip install playwright`. Se corren una por un
 - `en_linea.py`: tres jugadores con una sala simulada (`sala_simulada.js`).
 - `controles.py`, `combatientes.py`, `practica.py`, `fps.py`.
 
-Imprimen resultados para revisarlos; no marcan aprobado o reprobado. Una línea `ERR` es un error de JavaScript. Las capturas quedan en `pruebas/capturas/`.
+Imprimen resultados para revisarlos; no marcan aprobado o reprobado. Una línea `ERR` es un error de JavaScript. `mecanicas.py` y `reliquias.py` usan Personalizado, que conserva las reglas de 100 de vida; no se han vuelto a correr desde que existe la Historia. Las capturas quedan en `pruebas/capturas/`.
 
 ## Pendientes
 
-- Las partidas de 8 bots con 3 vidas duran entre 2 y 8 minutos. La vida que ganan todos es lo que más las alarga. Idea sin decidir: que el daño también suba.
-- Modos de juego propuestos, sin decidir: equipos, rey de la reliquia, conquista, boliche, ruleta, traidor.
+- Modos de juego propuestos, sin decidir: boliche, traidor, jefe final, conquista.
+- Más niveles y mapas para la Historia.
 - Plan de venta platicado: itch.io primero, después portales web y al final Steam.

@@ -8,7 +8,7 @@ async def main():
     b=await p.chromium.launch(channel='chrome',args=['--no-sandbox'])
     g=await b.new_page(viewport={'width':1280,'height':720}); g.on('pageerror',lambda e:print('ERR',e))
     await g.goto(AQUI.parent.joinpath('index.html').as_uri()); await g.wait_for_timeout(300); await g.screenshot(path='m.png')
-    await g.click('#bModo'); await g.click('[data-modo=practica]'); await g.click('#jugar'); await g.wait_for_timeout(1500)
+    await g.evaluate("verVista('pvp')"); await g.click('#bModo'); await g.click('[data-modo=practica]'); await g.click('#jugar'); await g.wait_for_timeout(1500)
     print(await g.evaluate("[G.F.length,G.modo,G.F[0].dev]+''"))
     await g.keyboard.press('t'); await g.wait_for_timeout(200)
     print(await g.evaluate("""()=>{const [a,d]=G.F,o=[G.F.length,d.x|0,a.x|0];for(let k=0;k<2;k++){d.hp=10;d.inv=0;herir(d,a,10,1,d.x,d.y-40);for(let i=0;i<100;i++)paso();o.push('diana viva '+vivo(d)+d.hp)}
