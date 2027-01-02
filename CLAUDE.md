@@ -30,7 +30,9 @@ Todo se dibuja en pixel art (`dibujarPx`), también las peleas de fondo de los m
 - Un skin es una línea en `SKINS`: gorro dibujado con letras (`TELA` y `COL` dan los colores), ropa por partes y espada (`HOJAS`). Lo pinta `vestir`; capas y alas se mueven con la velocidad.
 - Se escoge por control (`misSkins`) y se guarda en el navegador. Los bots llevan uno al azar. En línea el amigo manda el suyo en la clave `k` y el anfitrión reparte todos al empezar (`h.k`).
 
-La simulación corre a pasos fijos, 57.6 por segundo; el dibujo interpola. Son 60 por `RITMO` (0.96): el dueño pidió todo el juego 4 % más lento, con la misma movilidad. Para hacerlo más lento o más rápido en general se cambia `RITMO`, no `CFG`. Los tiempos de `CFG` están en cuadros.
+La simulación corre a pasos fijos, 55.8 por segundo; el dibujo interpola. Son 60 por `RITMO` (0.93): el dueño pidió todo el juego 4 % más lento y luego otro 3 %, con la misma movilidad. Para hacerlo más lento o más rápido en general se cambia `RITMO`, no `CFG`. Los tiempos de `CFG` están en cuadros.
+
+**Efectos calmados** (`FX`): el dueño los pidió menos saturados para entender la pelea. Nada debe parpadear rápido ni llenar la pantalla de color: quien está protegido al reaparecer se ve transparente y fijo. Los colores de las partículas pasan por `suave`. Esto manda sobre "mejor exagerado que sutil".
 
 Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y Práctica) Molino (las mismas más Normal) y Perrito (todos los modos). `mapas()` dice cuáles se pueden escoger en cada modo y cada modo recuerda la suya (`OP.mapas`). Por defecto sale **Aleatorio** (`AZAR`, `mapaJuega`), a petición del dueño: un mapa al azar en cada pelea, sin repetir el anterior. Mazmorra no está en Normal porque al principio no hay agua donde caer. Se escoge con el botón "Escoger mapa" (`#bMapa`, `pintarMapas`), con una miniatura de cada uno que se dibuja sola al cargar (`hacerMinis`). El mapa en uso es `G.arenaN`.
 
