@@ -34,7 +34,7 @@ La simulación corre a pasos fijos, 52.8 por segundo; el dibujo interpola. Son 6
 
 **Efectos calmados** (`FX`): el dueño los pidió menos saturados para entender la pelea. Nada debe parpadear rápido ni llenar la pantalla de color: quien está protegido al reaparecer se ve transparente y fijo. Los colores de las partículas pasan por `suave`. Esto manda sobre "mejor exagerado que sutil".
 
-Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y Práctica) Molino (las mismas más Normal) y Perrito (todos los modos). `mapas()` dice cuáles se pueden escoger en cada modo y cada modo recuerda la suya (`OP.mapas`). Por defecto sale **Aleatorio** (`AZAR`, `mapaJuega`), a petición del dueño: un mapa al azar en cada pelea, sin repetir el anterior. Su miniatura muestra máximo 3 mapas (`AZAR_MINI`), sorteados entre los del modo. Mazmorra no está en Normal porque al principio no hay agua donde caer. Se escoge con el botón "Escoger mapa" (`#bMapa`, `pintarMapas`), con una miniatura de cada uno que se dibuja sola al cargar (`hacerMinis`). El mapa en uso es `G.arenaN`.
+Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y Práctica) Molino (las mismas más Normal), Perrito (todos los modos) y los 10 mapas con tema (todos los modos, `CON_TEMA`). `mapas()` dice cuáles se pueden escoger en cada modo y cada modo recuerda la suya (`OP.mapas`). Por defecto sale **Aleatorio** (`AZAR`, `mapaJuega`), a petición del dueño: un mapa al azar en cada pelea, sin repetir el anterior. Su miniatura muestra máximo 3 mapas (`AZAR_MINI`), sorteados entre los del modo. Mazmorra no está en Normal porque al principio no hay agua donde caer. Se escoge con el botón "Escoger mapa" (`#bMapa`, `pintarMapas`), con una miniatura de cada uno que se dibuja sola al cargar (`hacerMinis`). El mapa en uso es `G.arenaN`.
 
 ## Reglas actuales
 
@@ -76,6 +76,15 @@ Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y
 - El Juggernaut lleva aquí sus propios golpes (`jug` en `ARENAS`): así gana 47, 47, 52 y 50 %.
 - Los bots usan rutas (`conRutas`). Cada piso donde se pueda quedar alguien debe estar en ellas, o se atoran.
 - No se sabe de quién es la foto: antes de vender el juego hay que cambiarla por un dibujo propio.
+
+**Mapas con tema** (`tema` en `ARENAS`; 10, escogidos por el dueño de un catálogo, `catalogo-mapas.html`)
+- Azoteas (ductos que suben), Barco pirata (balas de cañón), Tren en marcha (valla), Luna (`grav`), Mina (carrito), Templo (puente de tablas que se rompen), Nevado (hielo y teleférico), Volcán (géiseres), Fábrica (bandas y prensas) y Feria (rueda).
+- Regla que pidió el dueño: lo que se pisa se distingue claramente del fondo. Lo sólido lleva contorno oscuro y orilla clara (`pieza`, `MAT`); el fondo va pálido y sin contorno (`TEMAS`: `f` lejos, `e` fijo detrás, `g` lo que se mueve).
+- Se escriben en píxeles de arte con `PZ` y `AP` (1 = 4 unidades). Un salto sube 50 y el doble 95.
+- Casi todo sale de `G.reloj`: `chorros`, `golpes`, `temaPJ` (también los predice el invitado). Solo avientan; la prensa sí quita un golpe. Las tablas las decide el anfitrión (`temaAnfitrion`) y viajan en `U[14]`. En el último duelo los peligros se apagan (`quietoTema`).
+- Plataforma que se mueve: `mov` como función del reloj, con `va` (hasta dónde llega) y `alto`. No las usan las rutas de los bots.
+- No encimar dos pisos sólidos: las espadas caen dentro y los bots se atoran. Un escalón va al lado, hasta abajo.
+- Entre bots en Caos, las muertes por caída van de 14 % (Luna) a cerca de 50 %, como en el Perrito.
 
 **Modo Caos** (se elige en "Escoger modo"): es el Batalla de antes. Lo que sigue describe Caos; los demás modos dicen en qué cambian. Usa `R0` y `REG0`, que también son los valores de inicio de Personalizado.
 
