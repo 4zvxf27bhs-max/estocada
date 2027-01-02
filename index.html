@@ -183,7 +183,7 @@ body.espia #tactil{display:none!important}
 .tactil #hud.duelo{top:calc(84px + env(safe-area-inset-top));justify-content:center;padding-right:10px}
 .tactil #duelo{padding:0 62px 0 calc(14px + env(safe-area-inset-left))}
 .tactil .tecl,.tactil #pista,body:not(.tactil) .sinTecl{display:none!important}
-.tactil #nick{font-size:16px}
+.tactil #nick,.tactil #nickP{font-size:16px}
 .tactil .pantalla{padding:max(24px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(24px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
 @media(orientation:landscape) and (max-height:520px){.tactil #chat.flota{top:62px;width:46vw}.tactil #chat.flota.abierto{top:6px}.tactil #chat.flota.abierto ul{max-height:64px}.tactil #hud{zoom:.66;padding-right:90px}.tactil.ensala #hud{padding-right:190px}.tactil.ensala #duelo{padding-right:164px}.tactil #duelo{zoom:.75;padding-right:84px}.tactil #hud.duelo{top:auto;bottom:0;padding:0 0 6px}#tDiana{top:70px}#tReli{top:120px}}
 @media(orientation:portrait){.tactil.ensala #hud{padding-right:132px}.tactil.ensala #duelo{padding-right:132px}}
@@ -251,7 +251,7 @@ body.espia #tactil{display:none!important}
   <div id="linea" hidden>
     <strong>En línea</strong> <span id="lineaTx" aria-live="polite"></span>
     <p class="quienes" hidden></p><div class="sitioChat"></div>
-    <div class="acc" style="margin:9px 0 0"><label id="lineaNick">Tu nombre <input id="nick" maxlength="8" autocomplete="off" spellcheck="false" placeholder="AMIGO"></label><span id="lineaBt" class="acc" style="margin:0"></span><claude-share></claude-share></div>
+    <div class="acc" style="margin:9px 0 0"><label id="lineaNick">Tu nombre <input id="nick" maxlength="8" autocomplete="off" spellcheck="false" placeholder="Escríbelo"></label><span id="lineaBt" class="acc" style="margin:0"></span><claude-share></claude-share></div>
   </div>
   <p class="nota sinTecl"><b>En el celular:</b> mueve la palanca con el pulgar izquierdo; también sube y baja la hoja. Los botones de la derecha atacan, saltan, cubren, dan impulso y lanzan la espada. Se ve mejor de lado.</p>
   <table class="ctl tecl">
@@ -273,7 +273,7 @@ body.espia #tactil{display:none!important}
     <li><b>Abajo + atacar en el aire</b> cae en picada. Mantén saltar para atravesar plataformas finas.</li>
     <li><b>Modo Normal:</b> solo el agua quita vidas. Cada golpe empuja más que el anterior; con 5 encima, sales volando.</li>
     <li><b>El mapa se derrumba</b> poco a poco, de las orillas al centro. Lo que parpadea en rojo está por caerse. A los 10 minutos queda solo el centro.</li>
-    <li><b>Mazmorra</b> (en Batalla): los portales te cruzan, los resortes te lanzan, los barriles explotan y las cajas se rompen. Golpea la palanca y sube la lava. La lava y los láseres quitan un golpe.</li>
+    <li><b>Mazmorra</b> (en Batalla, Personalizado y Práctica): los portales te cruzan, los resortes te lanzan, los barriles explotan y las cajas se rompen. Golpea la palanca y sube la lava. La lava y los láseres quitan un golpe.</li>
     <li><b>Modo Batalla:</b> cada golpe quita un cuadro de vida, sea de espada, de puño o de reliquia. Tienes 3 por vida.</li>
     <li><b>Cada eliminado</b> (en Batalla) les cura un golpe a los demás, que desde ahí aguantan uno más. El tope es 6.</li>
     <li><b>Adrenalina:</b> en tu última vida, al quedarte 2 golpes o menos, los tuyos quitan 2 y te cubres el doble de tiempo hasta morir.</li>
@@ -293,7 +293,7 @@ body.espia #tactil{display:none!important}
 <section id="pausa" class="pantalla centro" hidden><div class="caja" style="width:auto;text-align:center">
   <h2>PAUSA</h2><p style="margin:10px 0 18px"><span class="tecl">Esc o P para seguir</span></p>
   <p class="quienes" style="margin:0 auto 18px;max-width:44ch" hidden></p>
-  <div id="invita" hidden><button class="sec" id="bInvita"></button><p id="invitaTx"></p></div><div class="sitioChat"></div>
+  <div id="invita" hidden><label id="lineaNickP">Tu nombre <input id="nickP" maxlength="8" autocomplete="off" spellcheck="false" placeholder="Escríbelo"></label><button class="sec" id="bInvita"></button><p id="invitaTx"></p></div><div class="sitioChat"></div>
   <div class="acc" style="justify-content:center"><button class="go" id="seguir">Seguir</button><button class="sec" id="cortar" hidden>Terminar la pelea</button><button class="sec" id="salir">Salir al menú</button></div>
 </div></section>
 
@@ -358,11 +358,11 @@ const ARENAS=[
   {n:'Ruinas',duelo:520,plats:[{x:-820,w:1640,y:0,h:130,s:1},{x:-1770,w:780,y:-50,h:120,s:1},{x:990,w:780,y:-50,h:120,s:1},{x:-2420,w:470,y:0,h:110,s:1},{x:1950,w:470,y:0,h:110,s:1},{x:-600,w:330,y:-142,h:16},{x:270,w:330,y:-142,h:16},{x:-1560,w:360,y:-190,h:16},{x:1200,w:360,y:-190,h:16},{x:-2330,w:260,y:-142,h:16},{x:2070,w:260,y:-142,h:16},{x:-190,w:380,y:-270,h:16},{x:-1250,w:300,y:-325,h:16},{x:950,w:300,y:-325,h:16},{x:-1900,w:280,y:-300,h:16},{x:1620,w:280,y:-300,h:16},{x:-760,w:360,y:-400,h:16},{x:400,w:360,y:-400,h:16},{x:-220,w:440,y:-530,h:16}],
    sp:[[-700,0],[700,0],[-1400,-50],[1400,-50],[-440,-142],[440,-142],[-2200,0],[2200,0],[-1380,-190],[1380,-190],[-100,-270],[100,-270],[-580,-400],[580,-400],[-1100,-325],[1100,-325],[0,-530]]},
   {n:'Mazmorra',duelo:480,x0:-900,x1:900,y0:-760,lava:70,cerrada:{x0:-970,x1:970,y0:-830,y1:290},   // no: no se pisa; e: etapa en que se cae; mov: elevador [de, a, cuadros]
-   plats:[{x:-960,w:1920,y:-820,h:60,s:1,no:1,e:7},{x:-960,w:60,y:-760,h:950,s:1,no:1},{x:900,w:60,y:-760,h:950,s:1,no:1},{x:-960,w:1920,y:190,h:50,s:1,no:1},
+   plats:[{x:-960,w:1920,y:-820,h:60,s:1,no:1,e:2},{x:-960,w:60,y:-760,h:1000,s:1,no:1,e:2},{x:900,w:60,y:-760,h:1000,s:1,no:1,e:2},{x:-900,w:1800,y:190,h:50,s:1,no:1},
     {x:-900,w:160,y:0,h:190,s:1},{x:-590,w:515,y:0,h:190,s:1},{x:75,w:515,y:0,h:190,s:1},{x:740,w:160,y:0,h:190,s:1},
     {x:-900,w:200,y:-170,h:16},{x:700,w:200,y:-170,h:16},{x:-560,w:230,y:-180,h:40,s:1},{x:330,w:230,y:-180,h:40,s:1},{x:-130,w:260,y:-165,h:16},
-    {x:-780,w:160,y:-360,h:40,s:1},{x:620,w:160,y:-340,h:40,s:1},{x:-300,w:240,y:-350,h:36,s:1},{x:60,w:240,y:-350,h:36,s:1},{x:-60,w:120,y:-350,h:16},
-    {x:-300,w:600,y:-560,h:36,s:1},{x:-300,w:36,y:-524,h:174,s:1},{x:264,w:36,y:-524,h:80,s:1},{x:-900,w:180,y:-540,h:16},{x:720,w:180,y:-530,h:16},{x:-510,w:120,y:-300,h:16,mov:[-250,-545,420]}],
+    {x:-780,w:160,y:-360,h:40,s:1},{x:620,w:160,y:-340,h:40,s:1},{x:-264,w:204,y:-350,h:36,s:1},{x:60,w:240,y:-350,h:36,s:1},{x:-60,w:120,y:-350,h:16},
+    {x:-300,w:600,y:-560,h:36,s:1},{x:-300,w:36,y:-524,h:210,s:1},{x:264,w:36,y:-524,h:80,s:1},{x:-900,w:180,y:-540,h:16},{x:720,w:180,y:-530,h:16},{x:-510,w:120,y:-300,h:16,mov:[-250,-545,420]}],
    fosas:[[-740,-590],[-75,75],[590,740]],cajas:[[-360,-180],[230,-560],[530,0],[-740,-360]],barriles:[[-160,-560],[290,0],[-560,0],[860,-170],[180,-350]],
    portales:[[[-420,0]],[[700,-340],[430,-180]]],resortes:[[-840,0],[840,0]],palanca:[-210,-350],laseres:[{x0:300,x1:620,y:-330,f:0,e:16},{x:282,y0:-442,y1:-352,f:150,e:8}],
    antorchas:[[-820,-420],[820,-420],[-460,-90],[460,-90],[0,-440],[-400,-650],[400,-650],[0,-250]],huecos:[[-650,-600],[560,-470],[-200,-240],[620,-90],[90,-680]],
@@ -522,6 +522,7 @@ const MODOS={ // oculto: el modo sigue en el código, pero no sale en el menú
   practica:{n:'Práctica',d:'Sin bots y sin límite de vidas.'}};
 let humanos=['k1'];
 const cupo=()=>OP.modo==='caos'||OP.modo==='personal'?8:CFG.MAX_COMBATIENTES;
+const conMapa=()=>['normal','personal','practica'].includes(OP.modo)||cuantos()<2;   // dónde se escoge mapa; con uno solo se entra a practicar
 const cuantos=()=>Math.max(Math.min(OP.total,cupo()),humanos.length);   // nunca saca a un humano que ya entró
 /* ---------- Modo Personalizado: reglas de la partida (reg) y de cada jugador (pj) ----------
    En los demás modos todos usan REG0 y R0, que son los valores de Caos, salvo Normal (RN) y Esgrima (RE), donde la vida son golpes.
@@ -576,7 +577,7 @@ function crearPJ(i,dev){
     ia:{obj:null,plan:'',pt:0,alt:1,sel:0,salto:0,visto:null,cd:0,nav:0,atq:0},pose:null,buf:Array.from({length:6},()=>({x,y:y-60,px:x,py:y-60}))};
 }
 function iniciar(demo,practica=false){
-  G.pers=OP.modo==='personal'&&!demo?PERS:null; G.reg=G.pers?PERS.reg:REG0; G.demo=demo; G.practica=practica; G.cliente=false; G.red=false; G.arenaN=arenaFija>=0?arenaFija:OP.modo==='normal'&&!demo&&!practica?OP.arena:0; G.F=[]; G.rotas={}; G.mechas=[]; G.lavaT=G.palT=G.reloj=0; G.nav=G.navG=null; G.duelo=null; armarArena(0); G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&!esRaw()&&!demo&&!practica; G.raw=esRaw()&&!demo&&!practica; G.esg=G.raw&&OP.modo==='esgrima'; if(G.esg)G.reg=REGE; G.empuje=OP.modo==='agua'&&!demo&&!practica; G.golpes=G.esg||G.empuje||(OP.modo==='normal'||OP.modo==='jugger')&&!demo&&!practica; G.flash=null; G.perd=G.elim=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null;
+  G.pers=OP.modo==='personal'&&!demo?PERS:null; G.reg=G.pers?PERS.reg:REG0; G.demo=demo; G.practica=practica; G.cliente=false; G.red=false; G.arenaN=arenaFija>=0?arenaFija:!demo&&conMapa()?OP.arena:0; G.F=[]; G.rotas={}; G.mechas=[]; G.lavaT=G.palT=G.reloj=0; G.nav=G.navG=null; G.duelo=null; armarArena(0); G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&!esRaw()&&!demo&&!practica; G.raw=esRaw()&&!demo&&!practica; G.esg=G.raw&&OP.modo==='esgrima'; if(G.esg)G.reg=REGE; G.empuje=OP.modo==='agua'&&!demo&&!practica; G.golpes=G.esg||G.empuje||(OP.modo==='normal'||OP.modo==='jugger')&&!demo&&!practica; G.flash=null; G.perd=G.elim=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null;
   const n=demo?6:practica?humanos.length:cuantos();
   G.nJug=n; G.jug=OP.modo==='jugger'&&!demo&&!practica?jugFijo>=0?jugFijo:OP.jug>=0&&OP.jug<n?OP.jug:R()*n|0:-1;
   for(let i=0;i<n;i++)G.F.push(crearPJ(i,demo?null:humanos[i]||null));
@@ -2000,7 +2001,7 @@ function plazas(){
   [...document.querySelector('.seg[data-op=total]').children].forEach((b,i)=>{b.hidden=i>=cupo();b.setAttribute('aria-pressed',i+1===Math.min(OP.total,cupo()));});
   PJS.slice(0,ver).forEach((p,i)=>{const d=document.createElement('div'),q=L&&L.en[i],h=L?q:humanos[i];d.className='plaza'+(h?'':i<n?' bot':' vacia');d.style.setProperty('--col',p.c);
     d.innerHTML='<strong></strong><span></span>';d.firstChild.textContent=h?'J'+(i+1):i<n?'Bot':'Libre';d.lastChild.textContent=q?p.n+', '+q.n+(q.yo?' (tú)':''):h?p.n+', '+nomDev(h):i<n?p.n:'';$('#plazas').append(d);});
-  $('#opMapa').hidden=OP.modo!=='normal'; $('#opJug').hidden=OP.modo!=='jugger'; if(OP.jug>=n)OP.jug=-1; const sj=$('#opJug .seg'); sj.innerHTML='';
+  $('#opMapa').hidden=!conMapa(); $('#opJug').hidden=OP.modo!=='jugger'; if(OP.jug>=n)OP.jug=-1; const sj=$('#opJug .seg'); sj.innerHTML='';
   for(let i=-1;i<n;i++){const b=document.createElement('button'),h=humanos[i];b.textContent=i<0?'Al azar':h?h[0]==='n'?nickDe(h):'J'+(i+1)+' '+PJS[i].n:'Bot '+PJS[i].n;b.setAttribute('aria-pressed',OP.jug===i);b.onclick=()=>{OP.jug=i;Snd.init();Snd.ui('boton');plazas();};sj.append(b);}
   $('#bK1').setAttribute('aria-pressed',humanos.includes('k1'));$('#bK2').setAttribute('aria-pressed',humanos.includes('k2'));
 }
@@ -2085,7 +2086,7 @@ $('#tChat').onclick=()=>$('#chat').classList.contains('abierto')?cerrarChat():ab
 let copiado=0;
 function pintarInvita(){
   const r=red.sala&&red.sala.directa?red.sala:null,ab=red.estado==='abriendo'; $('#invita').hidden=!(r&&(red.rol||ab||red.estado==='lista'&&!r.cod));
-  $('#bInvita').disabled=ab; $('#bInvita').textContent=ab?'Abriendo la sala…':!red.rol?'Invitar amigos':Date.now()<copiado?'Enlace copiado':'Copiar enlace para invitar'; $('#invitaTx').textContent=red.rol&&r?r.enlace:red.msg;
+  $('#lineaNickP').hidden=ab||!!red.rol; $('#bInvita').disabled=ab; $('#bInvita').textContent=ab?'Abriendo la sala…':!red.rol?'Invitar amigos':Date.now()<copiado?'Enlace copiado':'Copiar enlace para invitar'; $('#invitaTx').textContent=red.rol&&r?r.enlace:red.msg;
 }
 async function copiarEnlace(){try{await navigator.clipboard.writeText(red.sala.enlace);copiado=Date.now()+2500;setTimeout(pintarInvita,2600);}catch(e){}pintarInvita();}   // si el navegador no deja copiar, el enlace queda a la vista
 $('#bInvita').onclick=()=>{Snd.init();if(red.rol)copiarEnlace();else crearSala();};
@@ -2491,10 +2492,13 @@ function pintarLinea(msg){
     bot('Cerrar sala',preguntarSalir);}
   else if(red.rol==='cliente'){t.textContent='Estás en la sala de '+(limpio((pares().find(p=>p.peer===red.anf)||{presence:{}}).presence.n)||'tu amigo')+(red.lista?'. Modo: '+MODOS[red.lista.modo].n:'')+'. La pelea empieza cuando esa persona presione Pelear.';bot('Salir de la sala',preguntarSalir);}
   else{const S=pares().filter(p=>!p.sameTab&&p.kind==='viewer'&&p.presence.a);t.textContent=msg||(S.length?'Hay salas abiertas:':dir?dir.cod?'Tu amigo cerró la sala. Cuando la vuelva a abrir, podrás entrar.':'Crea una sala y manda el enlace a tus amigos. No necesitan cuenta.':'Crea una sala y tus amigos entran desde este mismo enlace.');
-    for(const p of S)bot('Entrar con '+(limpio(p.presence.n)||'AMIGO'),()=>{pantallaCompleta();red.nick=limpio($('#nick').value)||'AMIGO';guardarNick();red.rol='cliente';red.anf=p.peer;red.partida='';red.tarde=p.presence.h?p.presence.h.g:'';red.sala.presence({j:p.peer,n:red.nick,a:null});alCambiar();});
+    for(const p of S)bot('Entrar con '+(limpio(p.presence.n)||'AMIGO'),()=>{if(!pedirNick())return;pantallaCompleta();red.rol='cliente';red.anf=p.peer;red.partida='';red.tarde=p.presence.h?p.presence.h.g:'';red.sala.presence({j:p.peer,n:red.nick,a:null});alCambiar();});
     if(!dir||!dir.cod)bot('Crear sala',crearSala);}
 }
-function guardarNick(){try{localStorage.setItem('estocada-nick',red.nick);}catch(e){}}
+function pedirNick(){ // el nombre siempre lo escribe la persona: no se guarda ni se inventa
+  const e=G.modo==='pausa'?$('#nickP'):$('#nick'),n=limpio(e.value); if(!n){e.value='';e.focus();toast('Escribe tu nombre para entrar en línea');return false;}
+  red.nick=n; $('#nick').value=$('#nickP').value=n; return true;
+}
 /* Sala directa: fuera de claude.ai las computadoras se conectan entre sí (WebRTC). PeerJS solo las presenta.
    Ofrece lo mismo que la sala de claude.ai (peers, onPeers, presence), así que el resto del juego no nota la diferencia.
    Todos se conectan al anfitrión. Lo importante viaja por un canal seguro; el estado (s) y los botones (i), por uno
@@ -2554,7 +2558,7 @@ function conectarDirecto(cod){
     pintarLinea(e.message==='no-existe'?'Esa sala no está abierta. Pide a tu amigo que la abra y vuelve a intentar.':'No se pudo conectar. Revisa tu internet; algunas redes, como las de escuelas, bloquean este tipo de conexión.');});
 }
 function crearSala(){
-  const y=miPar(),r=red.sala;if(!y)return;red.nick=limpio($('#nick').value)||'AMIGO';guardarNick();
+  const y=miPar(),r=red.sala;if(!y||!pedirNick())return;
   const ya=()=>{red.rol='host';red.anf=y.peer;r.presence({a:1,n:red.nick,h:null,s:null,j:null});plazas();pintarLinea();if(G.modo==='pausa'){if(!G.practica)anfitrionEmpieza();botonesSala();copiarEnlace();}};
   if(!r.directa)return ya();
   red.estado='abriendo';pintarLinea();
@@ -2562,7 +2566,7 @@ function crearSala(){
 }
 addEventListener('hashchange',()=>{if(red.sala&&red.sala.directa&&codigoSala()&&codigoSala()!==red.sala.cod){if(red.rol)salirSala();conectarDirecto(codigoSala());}});
 async function conectar(){
-  try{$('#nick').value=localStorage.getItem('estocada-nick')||'';}catch(e){}
+  try{localStorage.removeItem('estocada-nick');}catch(e){}   // antes se guardaba y salía solo
   if(!window.claude){if(/^http/.test(location.protocol)&&window.RTCPeerConnection)conectarDirecto(codigoSala());return;}
   if(!claude.use)return; red.estado='conectando'; pintarLinea();
   let r=null; try{r=await claude.use('room');}catch(e){} if(!r){red.estado='no';pintarLinea();return;}

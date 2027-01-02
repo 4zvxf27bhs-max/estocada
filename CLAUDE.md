@@ -26,7 +26,7 @@ Todo se dibuja en pixel art (`dibujarPx`), también las peleas de fondo de los m
 
 La simulación corre a 60 pasos por segundo fijos; el dibujo interpola. Los tiempos de `CFG` están en cuadros.
 
-Hay dos arenas en `ARENAS`: Ruinas (todos los modos) y Mazmorra (solo Batalla, donde sale por defecto). El selector "Mapa" (`OPS.arena`, `#opMapa`) solo se ve en Batalla. El mapa en uso es `G.arenaN`, no `OP.arena`.
+Hay dos arenas en `ARENAS`: Ruinas (todos los modos) y Mazmorra (Batalla, Personalizado, Práctica y cuando hay un solo combatiente, que entra a practicar; ahí sale por defecto). `conMapa()` dice dónde se escoge; ahí se ve el selector "Mapa" (`OPS.arena`, `#opMapa`). El mapa en uso es `G.arenaN`, no `OP.arena`.
 
 ## Reglas actuales
 
@@ -49,6 +49,7 @@ Hay dos arenas en `ARENAS`: Ruinas (todos los modos) y Mazmorra (solo Batalla, d
 - Portales (también cruzan las espadas lanzadas), resortes, elevador, rejas láser que se prenden por ratos, cajas que se rompen, barriles que explotan en cadena y palanca que hace subir la lava.
 - La lava y los láseres quitan un golpe; después protegen `AMB_INVUL` cuadros. No se pega a través de los muros (`tapado`).
 - Lo que mueve (`aparatosPJ`) también lo predice el invitado; lo que daña o se rompe (`pasoAparatos`, `romper`) solo lo decide el anfitrión y viaja al final del estado.
+- Los muros y el techo se caen completos al minuto (`e:2`): adelgazarlos dejaba que los lanzados los atravesaran.
 - Los bots usan rutas (`hacerNav`, `rutaBot`) que se calculan solas al cambiar de etapa. Si cambias saltos o velocidad, las rutas se ajustan solas si usas `CFG`.
 
 **Modo Caos** (se elige en "Escoger modo"): es el Batalla de antes. Lo que sigue describe Caos; los demás modos dicen en qué cambian. Usa `R0` y `REG0`, que también son los valores de inicio de Personalizado.
@@ -150,6 +151,7 @@ Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODO
   - **Dentro de claude.ai:** la capacidad `room` de los artefactos (`claude.use('room')`).
   - **En cualquier otra página web (Vercel):** sala directa (`salaDirecta`), sin cuentas. Quien crea la sala comparte un enlace que termina en `#sala-código`. Las computadoras se conectan entre sí por WebRTC; PeerJS (cargado de jsDelivr con versión y huella fijas, solo al crear o entrar) las presenta con su servidor público gratuito.
 - En una sala, pausa y fin muestran "Continuar en sala" grande (también es Enter) y "Salir de la sala" en pequeño (`botonesSala`). El anfitrión tiene además "Terminar la pelea" y "Revancha".
+- El nombre siempre lo escribe la persona (`pedirNick`): no se guarda ni se rellena solo, y sin nombre no se entra en línea. El dueño lo pidió así.
 - Salir de la sala siempre pregunta antes (`preguntarSalir`); el botón grande es "Quedarme". Cerrar la pestaña también pregunta.
 - Invitar desde la pausa (`pintarInvita`): copia el enlace de la sala; si no hay sala, la abre con la pelea que ya va.
 - Quien entra a media pelea, o con la sala llena, la ve como espectador (`red.yo` = -1, `pintarEspia`) y juega en la siguiente. También quien salió y regresa a la misma pelea (`red.tarde`): su personaje ya es de un bot. El chat avisa su llegada.
