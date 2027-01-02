@@ -316,7 +316,7 @@ body.espia #tactil{display:none!important}
 'use strict';
 /* =====================================================================
    1. AJUSTES  (todo lo que querrás tocar para balancear está aquí)
-   Unidades: píxeles y cuadros a 60 por segundo.
+   Unidades: píxeles y cuadros, a 60 por segundo por RITMO (en el bucle).
    ===================================================================== */
 const CFG={
   HP:100, DANO_ARMA:10, DANO_PUNO:5,
@@ -988,7 +988,7 @@ function pasoDuelo(){
    la misma arena del duelo final, y de ahí ya no se reduce. Todo sale del reloj del anfitrión (G.reloj),
    así que los invitados lo calculan igual sin recibir nada más.
    ===================================================================== */
-const DERR_T=36000,DERR_N=20,DERR_AVISO=180;        // cuadros hasta quedar en la arena del duelo, en cuántas etapas y con cuánto aviso
+const DERR_T=34560,DERR_N=20,DERR_AVISO=180;        // cuadros hasta quedar en la arena del duelo, en cuántas etapas y con cuánto aviso
 const orillas=A=>A.fin||[-A.duelo,A.duelo];          // orillas de la arena del duelo; casi siempre está centrada
 function arenaEn(A,k){ // cómo está el mapa en la etapa k; en la última es la arena del duelo
   if(k<=0)return A; const q=Math.min(1,k/DERR_N),juega=A.plats.filter(p=>!p.no),media=Math.max(...A.plats.map(p=>Math.max(-p.x,p.x+p.w)));
@@ -2515,7 +2515,7 @@ function leerPads(){
 }
 
 /* =====================================================================
-   11. BUCLE: simulación fija a 60 Hz, dibujo interpolado
+   11. BUCLE: simulación a pasos fijos (RITMO), dibujo interpolado
    ===================================================================== */
 function paso(){
   G.t++; G.reloj=G.t; pasoDerrumbe(); pasoElevadores(); pasoNav();
@@ -2526,6 +2526,7 @@ function paso(){
   if(G.fin&&G.modo!=='fin'&&++G.fin>95){if(G.demo)iniciar(true);else terminar();}
   for(const k in latch)delete latch[k];
 }
+const RITMO=.96,PASO=1000/(60*RITMO);                // ritmo de todo el juego: 1 = 60 pasos por segundo. Bajarlo da más tiempo para reaccionar sin cambiar saltos, alcances ni distancias
 let quieto=0,ult=0,acu=0,lentos=0,muestras=0;
 function bucle(t){
   requestAnimationFrame(bucle);
@@ -2534,9 +2535,9 @@ function bucle(t){
   const corre=G.modo!=='pausa'||compiten();
   if(corre){
     if(G.lento)G.lento=Math.max(0,G.lento-dt/16.67);
-    acu+=dt*(G.lento>0?.3:1); let n=0; while(acu>=1000/60-.01&&n++<5){if(G.cliente){if(G.modo!=='fin')pasoCliente();}else{paso();if(G.red&&red.sala)anfitrionPaso();}acu-=1000/60;} if(acu<0)acu=0; if(n>5)acu=0;
+    acu+=dt*(G.lento>0?.3:1); let n=0; while(acu>=PASO-.01&&n++<5){if(G.cliente){if(G.modo!=='fin')pasoCliente();}else{paso();if(G.red&&red.sala)anfitrionPaso();}acu-=PASO;} if(acu<0)acu=0; if(n>5)acu=0;
   }else if(G.red&&red.sala&&++quieto%30===0)red.sala.presence({s:empaquetar()}).catch(()=>{});   // quien entre durante la pausa también ve la pelea
-  dibujarPx(!corre?1:clamp(acu/(1000/60),0,1));
+  dibujarPx(!corre?1:clamp(acu/PASO,0,1));
   // si el equipo no llega a 60, baja la resolución interna
   muestras++; if(dt>21)lentos++; if(muestras>=120){if(lentos>45&&calidad>.5&&!document.hidden){calidad-=.15;medir();}muestras=lentos=0;}
 }
