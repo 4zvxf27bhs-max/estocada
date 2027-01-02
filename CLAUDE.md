@@ -29,8 +29,14 @@ Todo se dibuja en pixel art (`dibujarPx`), también las peleas de fondo de los m
 - El Básico es una persona lisa de un color con ojos de rayita y tenis. El dueño no quiere cosas raras en el cuello ni parches de sombra.
 - Cada skin lleva una prenda grande del color del jugador (letras `r` y `R`) para distinguirse de lejos. Uno nuevo debe cumplirlo; hay que verlo en los 8 colores.
 - Un skin es una línea en `SKINS`: gorro dibujado con letras (`TELA` y `COL` dan los colores), ropa por partes y espada (`HOJAS`). Lo pinta `vestir`; capas y alas se mueven con la velocidad.
-- Solo el Básico está abierto al principio; los otros 11 se ganan pasando niveles de la Historia (`abierto`, `nivelSkin`), a petición del dueño. Los bots usan cualquiera.
+- Hoy todos están abiertos para pruebas (`TODO_ABIERTO`). Sin eso, solo el Básico está abierto al principio y los otros 11 se ganan pasando niveles de la Historia (`abierto`, `nivelSkin`), a petición del dueño. Los bots usan cualquiera.
 - Se escoge por control (`misSkins`) y se guarda en el navegador. Los bots llevan uno al azar. En línea el amigo manda el suyo en la clave `k` y el anfitrión reparte todos al empezar (`h.k`).
+
+**Espada, estela, parada y KO** (`LOOK`, `f.lk` = un número por lista; 0 es lo de siempre): se escogen aparte del skin, en las categorías de "Escoger skin" (solo se ven en PvP; valen también en la Historia). Salieron de un catálogo que mandó el dueño. Solo cambian el dibujo.
+- Espadas: `hojaNueva` (todas miden lo mismo). Estelas: `estela`, terminan en la punta de la hoja para no engañar con el alcance. Parada: `parry`. KO: `hacerKO` y `dibujarKO` deshacen el propio dibujo de quien cae; se ve el KO de quien muere, no el de quien lo mata.
+- Todo efecto lleva algo del color del jugador o del equipo (`pjFx`). Las miniaturas se mueven solas (`muestraPJ`).
+- Se guarda en `LOOK_CLAVE`. En línea viaja en la clave `z` (y `h.z`); el KO y la parada, como eventos `k` e `y`. Los bots llevan uno al azar; en la Historia, lo de siempre.
+- `TODO_ABIERTO` desbloquea todo, también los skins, de momento y a petición del dueño, para hacer pruebas. En el futuro se bloquearán: falta decidir cómo se ganan. No lo apagues sin que lo pida.
 
 **Sonidos** (sección 2; grabaciones en `SONIDOS`, sección 13, al final del archivo): 32 efectos en mp3 guardados dentro de `index.html`, de OpenGameArt, todos CC0 (`CREDITOS.md`). El dueño los aprobó.
 - Micro-variación obligatoria, a petición del dueño: todo sonido cambia de tono ±7 % (`VAR_TONO`) y de brillo (`TIMBRE`) cada vez, y nunca repite la misma toma dos veces seguidas. Los que más se oyen (pisada, corte, golpe, puño, choque…) llevan de 3 a 5 tomas; uno nuevo también debe llevarlas.
