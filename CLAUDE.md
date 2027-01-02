@@ -24,9 +24,15 @@ Responde en español. El código, los comentarios y los textos del juego tambié
 
 Todo se dibuja en pixel art (`dibujarPx`), también las peleas de fondo de los menús (`G.demo`), que van sin letreros ni barras. Un píxel de arte = 4 unidades del mundo (`PX`).
 
+**Skins** (`SKINS`; botón "Escoger skin", `#bSkin`): 12 aspectos, solo cambian el dibujo; golpes y alcance son iguales.
+- El Básico es una persona lisa de un color con ojos de rayita y tenis. El dueño no quiere cosas raras en el cuello ni parches de sombra.
+- Cada skin lleva una prenda grande del color del jugador (letras `r` y `R`) para distinguirse de lejos. Uno nuevo debe cumplirlo; hay que verlo en los 8 colores.
+- Un skin es una línea en `SKINS`: gorro dibujado con letras (`TELA` y `COL` dan los colores), ropa por partes y espada (`HOJAS`). Lo pinta `vestir`; capas y alas se mueven con la velocidad.
+- Se escoge por control (`misSkins`) y se guarda en el navegador. Los bots llevan uno al azar. En línea el amigo manda el suyo en la clave `k` y el anfitrión reparte todos al empezar (`h.k`).
+
 La simulación corre a 60 pasos por segundo fijos; el dibujo interpola. Los tiempos de `CFG` están en cuadros.
 
-Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y Práctica) y Molino (las mismas más Normal). `mapas()` dice cuáles se pueden escoger en cada modo, la primera es la de inicio, y cada modo recuerda la suya (`OP.mapas`). Mazmorra no está en Normal porque al principio no hay agua donde caer. Se escoge con el botón "Escoger mapa" (`#bMapa`, `pintarMapas`), con una miniatura de cada uno que se dibuja sola al cargar (`hacerMinis`). El mapa en uso es `G.arenaN`.
+Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y Práctica) Molino (las mismas más Normal) y Perrito (todos los modos). `mapas()` dice cuáles se pueden escoger en cada modo, la primera es la de inicio, y cada modo recuerda la suya (`OP.mapas`). Mazmorra no está en Normal porque al principio no hay agua donde caer. Se escoge con el botón "Escoger mapa" (`#bMapa`, `pintarMapas`), con una miniatura de cada uno que se dibuja sola al cargar (`hacerMinis`). El mapa en uso es `G.arenaN`.
 
 ## Reglas actuales
 
@@ -58,6 +64,16 @@ Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y
 - Regla de dibujo: lo que se pisa lleva contorno oscuro y orilla clara; patas, puerta y paisaje van pálidos y sin contorno.
 - Los bots usan las mismas rutas que en Mazmorra (`conRutas`), pero no buscan las aspas a propósito.
 
+**Perrito** (`perro`; a petición del dueño, a partir de una imagen de meme; todos los modos)
+- Es el único mapa con pisos inclinados: una plataforma con `c` (orilla de arriba) y, si hace falta, `b` (la de abajo). Nunca leas `p.y` directo para saber dónde está el piso: usa `yEn(p,x)` y `bajoDe(p,x)`. La colisión está en `pisarCurva`, que también predice el invitado.
+- Porro y mano son sólidos; boca y nariz se suben desde abajo y nunca se caen (`fijo`). El perrito es fondo. Lo que se pisa lleva contorno oscuro de pixel art; lo demás no.
+- Son dos imágenes guardadas dentro de `index.html`: `perroP` (atrás, con el pelo rellenado donde iba la mano) y `manoP` (lo que se pisa). El juego arranca cuando ya cargaron. Si cambia el dibujo, hay que volver a medir `c` y `b`.
+- El porro está alargado a los dos lados de la foto, a petición del dueño: angosto, en Normal 87 % de las muertes eran por agua; así son 50 %, como en Molino. No angostarlo.
+- El agua está más abajo que en los demás mapas (`agua`): usa `aguaY()`, no `CFG.AGUA`.
+- El Juggernaut lleva aquí sus propios golpes (`jug` en `ARENAS`): así gana 52, 51, 48 y 50 %.
+- Los bots usan rutas (`conRutas`). Cada piso donde se pueda quedar alguien debe estar en ellas, o se atoran.
+- No se sabe de quién es la foto: antes de vender el juego hay que cambiarla por un dibujo propio.
+
 **Modo Caos** (se elige en "Escoger modo"): es el Batalla de antes. Lo que sigue describe Caos; los demás modos dicen en qué cambian. Usa `R0` y `REG0`, que también son los valores de inicio de Personalizado.
 
 **Básico**
@@ -68,13 +84,14 @@ Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y
 - Tres alturas de espada (arriba, media, abajo). Dos estocadas a la misma altura chocan y rebotan.
 
 **Movimiento**
+- Velocidad de lado (`CORRER`, `AIRE_VEL`): el dueño la bajó 12 %.
 - Correr, doble salto, salto contra la pared, rodar (abajo + saltar), bajar de plataformas finas.
 - Impulso: doble toque (en táctil también su botón; el dueño pidió quitar la tecla); una vez en el aire. Se encadena con salto y ataque. Un golpe acertado se cancela con salto o impulso.
 
 **Ataques**
 - Arriba + atacar sin avanzar, o en el aire: golpe hacia arriba.
 - Abajo + atacar en el aire: picada acelerada. Mantener saltar atraviesa plataformas finas.
-- Abajo + atacar en el piso: golpe largo y lento, a propósito muy exagerado.
+- Abajo + atacar en el piso: golpe largo y muy lento (`BAJA_INICIO`, `BAJA_FIN`): tarda medio segundo en salir, para que no sea una estocada normal pero mejor. El dueño lo pidió así.
 - Arriba + avanzar + mantener atacar: carga de bayoneta, 15 % más rápida que antes (`CARGA_VEL`) y sin límite de tiempo; se puede saltar sin cortarla.
 - Cubrirse + atacar: lanza la espada en línea recta sin límite. Repetirlo la hace caer.
 
