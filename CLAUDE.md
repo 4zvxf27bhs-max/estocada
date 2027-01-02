@@ -18,7 +18,7 @@ Responde en español. El código, los comentarios y los textos del juego tambié
 ## Mapa del código (secciones numeradas en los comentarios)
 
 1. Ajustes (`CFG`, personajes, arenas) · 2. Audio · 3. Entrada · 4. Estado (`G`, `iniciar`)
-5. Física y combate (`pasoPJ`, `ataque`, `herir`, `morir`, `pasoArmas`) · 5a. Metas de daño · 5b. Reliquias · 5c. Golpes múltiples · 5d. Modo fantasma · 5e. Duelo final
+5. Física y combate (`pasoPJ`, `ataque`, `herir`, `morir`, `pasoArmas`) · 5a. Metas de daño · 5b. Reliquias · 5c. Golpes múltiples · 5d. Modo fantasma · 5e. Duelo final · 5f. Mapa: derrumbe y aparatos
 6. Bots (`pensar`) · 7. Animación (`posar`) · 8. Escenario · 9. Cámara · 9b. Pixel art (`dibujarPx`)
 10. HUD, menús y flujo · 11. Bucle · 12. En línea (`red`)
 
@@ -26,7 +26,7 @@ Todo se dibuja en pixel art (`dibujarPx`), también las peleas de fondo de los m
 
 La simulación corre a 60 pasos por segundo fijos; el dibujo interpola. Los tiempos de `CFG` están en cuadros.
 
-De momento hay una sola arena, Ruinas. Si se agrega otra a `ARENAS`, hay que regresar su selector al menú (`OPS.arena`).
+Hay dos arenas en `ARENAS`: Ruinas (todos los modos) y Mazmorra (solo Batalla, donde sale por defecto). El selector "Mapa" (`OPS.arena`, `#opMapa`) solo se ve en Batalla. El mapa en uso es `G.arenaN`, no `OP.arena`.
 
 ## Reglas actuales
 
@@ -39,6 +39,17 @@ De momento hay una sola arena, Ruinas. Si se agrega otra a `ARENAS`, hay que reg
 - Solo cuando alguien pierde su última vida, los demás suben 1 su máximo y se curan 1 (`GOLPES_ELIM`). Perder una vida que no es la última no da nada. Tope: 6 (`GOLPES_TOPE`).
 - Hay reliquias, adrenalina (en la última vida, con 2 golpes restantes o menos; sus golpes quitan 2) y último duelo. No hay golpes múltiples ni metas de daño.
 - El dueño lo cambió porque con mucha vida y mucho caos no se sentían las consecuencias: evita regresarle vida o efectos.
+
+**Derrumbe** (automático en todos los mapas, presentes y futuros; no en Práctica ni en las peleas de fondo)
+- El mapa se cae por etapas, de las orillas al centro y de arriba hacia abajo: `DERR_N` etapas en `DERR_T` cuadros (20 en 10 minutos). Parpadea en rojo 3 segundos antes. La última etapa es la arena del duelo, y de ahí ya no se reduce.
+- `arenaEn(A,k)` da el mapa de la etapa `k`. Todo sale del reloj del anfitrión (`G.reloj`), así que el invitado lo calcula solo. El último duelo salta directo a la última etapa.
+- Un mapa nuevo solo necesita `duelo` (la mitad del ancho final), `plats` y `sp`; debe tener piso en x ±200, y 0, que es donde inicia el duelo.
+
+**Mazmorra** (`cerrada`; cámara fija con todo el mapa a la vista, `camaraFija`)
+- Portales (también cruzan las espadas lanzadas), resortes, elevador, rejas láser que se prenden por ratos, cajas que se rompen, barriles que explotan en cadena y palanca que hace subir la lava.
+- La lava y los láseres quitan un golpe; después protegen `AMB_INVUL` cuadros. No se pega a través de los muros (`tapado`).
+- Lo que mueve (`aparatosPJ`) también lo predice el invitado; lo que daña o se rompe (`pasoAparatos`, `romper`) solo lo decide el anfitrión y viaja al final del estado.
+- Los bots usan rutas (`hacerNav`, `rutaBot`) que se calculan solas al cambiar de etapa. Si cambias saltos o velocidad, las rutas se ajustan solas si usas `CFG`.
 
 **Modo Caos** (se elige en "Escoger modo"): es el Batalla de antes. Lo que sigue describe Caos; los demás modos dicen en qué cambian. Usa `R0` y `REG0`, que también son los valores de inicio de Personalizado.
 
