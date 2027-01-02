@@ -26,7 +26,7 @@ Todo se dibuja en pixel art (`dibujarPx`), también las peleas de fondo de los m
 
 La simulación corre a 60 pasos por segundo fijos; el dibujo interpola. Los tiempos de `CFG` están en cuadros.
 
-Hay dos arenas en `ARENAS`: Ruinas (todos los modos) y Mazmorra (Batalla, Personalizado, Práctica y cuando hay un solo combatiente, que entra a practicar; ahí sale por defecto). `conMapa()` dice dónde se escoge; ahí se ve el selector "Mapa" (`OPS.arena`, `#opMapa`). El mapa en uso es `G.arenaN`, no `OP.arena`.
+Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y Práctica) y Molino (las mismas más Normal). `mapas()` dice cuáles se pueden escoger en cada modo, la primera es la de inicio, y cada modo recuerda la suya (`OP.mapas`). Mazmorra no está en Normal porque al principio no hay agua donde caer. El selector es "Mapa" (`#opMapa`). El mapa en uso es `G.arenaN`.
 
 ## Reglas actuales
 
@@ -51,6 +51,12 @@ Hay dos arenas en `ARENAS`: Ruinas (todos los modos) y Mazmorra (Batalla, Person
 - Lo que mueve (`aparatosPJ`) también lo predice el invitado; lo que daña o se rompe (`pasoAparatos`, `romper`) solo lo decide el anfitrión y viaja al final del estado.
 - Los muros y el techo se caen completos al minuto (`e:2`): adelgazarlos dejaba que los lanzados los atravesaran.
 - Los bots usan rutas (`hacerNav`, `rutaBot`) que se calculan solas al cambiar de etapa. Si cambias saltos o velocidad, las rutas se ajustan solas si usas `CFG`.
+
+**Molino** (`molino`; abierto y del tamaño de Ruinas; ajustes en `MOL`)
+- Cuatro aspas giran con `G.reloj`. Inclinadas, se pisan y te cargan; casi verticales, te avientan sin quitar vida. El techo también se pisa. La torre es sólida y por su puerta se pasa. Todo está en `pisarMolino`, que también predice el invitado.
+- Con el derrumbe se cae un aspa a la vez (`MOL.caen`) y la torre aguanta hasta la última etapa.
+- Regla de dibujo: lo que se pisa lleva contorno oscuro y orilla clara; patas, puerta y paisaje van pálidos y sin contorno.
+- Los bots usan las mismas rutas que en Mazmorra (`conRutas`), pero no buscan las aspas a propósito.
 
 **Modo Caos** (se elige en "Escoger modo"): es el Batalla de antes. Lo que sigue describe Caos; los demás modos dicen en qué cambian. Usa `R0` y `REG0`, que también son los valores de inicio de Personalizado.
 
