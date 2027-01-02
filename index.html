@@ -312,8 +312,8 @@ body.espia #tactil{display:none!important}
     <li><b>Saltar:</b> con un toque subes todo; no hace falta mantenerlo. Otro toque en el aire hace el doble salto. Contra una pared, rebotas.</li>
     <li><b>Abajo + saltar</b> rueda, o baja de una plataforma fina.</li>
     <li><b>Abajo + atacar</b> llega mucho más lejos, pero es muy lento: úsalo de sorpresa.</li>
-    <li><b>Arriba + atacar</b> golpea hacia arriba.</li>
-    <li><b>Avanzar + mantener atacar</b> carga con la espada como bayoneta.</li>
+    <li><b>Arriba + atacar</b>, sin moverte a los lados, golpea hacia arriba.</li>
+    <li><b>Avanzar + mantener atacar</b>, también con arriba, carga con la espada como bayoneta.</li>
     <li><b>Abajo + atacar en el aire</b> cae en picada. Mantén saltar para atravesar plataformas finas.</li>
     <li><b>Modo Normal:</b> cada golpe empuja más que el anterior. Pierdes la vida si caes al agua o si te dan 3 golpes.</li>
     <li><b>El mapa se derrumba</b> poco a poco, de las orillas al centro. Lo que parpadea en rojo está por caerse. A los 10 minutos queda solo el centro.</li>
@@ -327,8 +327,8 @@ body.espia #tactil{display:none!important}
     <li><b>Cada eliminado</b> (en Normal y Batalla) les cura un golpe a los demás, que desde ahí aguantan uno más. El tope es 6.</li>
     <li><b>Adrenalina:</b> en tu última vida, al quedarte 2 golpes o menos, los tuyos quitan 2 y te cubres el doble de tiempo hasta morir.</li>
     <li><b>Modo Caos:</b> cada vida aguanta 4 golpes y empieza con una reliquia al azar. Caen más reliquias, y cada rato hay un evento para todos: lluvia de meteoros, tornados, gigantes, poca gravedad…</li>
-    <li><b>Equipos:</b> Fuego usa colores cálidos y Hielo, colores fríos. No puedes lastimar a los tuyos.</li>
-    <li><b>La bomba:</b> los golpes no quitan vida, pero pasan la bomba. Quien la trae corre más; cubrirse evita que te la pasen.</li>
+    <li><b>Equipos:</b> todo Fuego es naranja y todo Hielo es azul. Tu color propio queda en tu barra de vida y en tu cuadro. No puedes lastimar a los tuyos.</li>
+    <li><b>La bomba:</b> nadie pega y todos tienen una sola vida. Si la traes, corres más: toca a alguien para pasársela. Quien la recibe se queda quieto un instante.</li>
     <li><b>La corona:</b> quien la trae es más lento y todos lo ven. Un golpe se la tumba.</li>
     <li><b>Ruleta:</b> arriba se lee la regla de ahora y, 3 segundos antes, la que sigue.</li>
     <li><b>Carrera armada:</b> espada, espadón, lanzador y puño. Nadie se queda sin vidas.</li>
@@ -615,7 +615,7 @@ function leer(dev){
     o.x=k('der')-k('izq');o.arr=k('arr');o.aba=k('aba');o.salto=k('salto');o.atq=k('atq');o.cub=k('cub');if(dev==='k1')o.lanzar=abajo.T_lanzar||latch.T_lanzar?1:0;
   }else{
     const p=pads[+dev.slice(2)]; if(!p)return o; const b=i=>p.buttons[i]&&p.buttons[i].pressed?1:0,ax=p.axes[0]||0,ay=p.axes[1]||0;
-    o.x=(b(15)||ax>.35?1:0)-(b(14)||ax<-.35?1:0); o.arr=b(12)||ay<-.5?1:0; o.aba=b(13)||ay>.5?1:0;
+    const la=ay<-.5?.5:.35;o.x=(b(15)||ax>la?1:0)-(b(14)||ax<-la?1:0); o.arr=b(12)||ay<-.5?1:0; o.aba=b(13)||ay>.5?1:0;
     const m=k=>PAD[k].some(i=>b(i))?1:0; for(const k in PAD)o[k]=m(k);
   }
   return o;
@@ -631,7 +631,7 @@ const MODOS={ // oculto: el modo sigue en el código, pero no sale en el menú
   caos:{n:'Caos',d:'Hasta 8. Cada vida empieza con una reliquia al azar, y cada rato pasa algo que afecta a todos: meteoros, tornados, gigantes, poca gravedad…'},
   jugger:{n:'Juggernaut',d:'Uno aparece con reliquias y más vida; escoge quién o déjalo al azar. Los demás van juntos contra él.'},
   equipos:{n:'Equipos',d:'Fuego contra Hielo, hasta 8. Los de tu equipo no se lastiman. Tú escoges quién va con quién.'},
-  bomba:{n:'La bomba',d:'Hasta 8. Pégale a alguien para pasarle la bomba: cuando truena, quien la trae pierde una vida.'},
+  bomba:{n:'La bomba',d:'Hasta 8, sin golpes y con una sola vida. Toca a alguien para pasarle la bomba antes de que truene.'},
   corona:{n:'La corona',d:'Trae la corona para juntar puntos; si te pegan, la sueltas. Gana quien llegue a 60.'},
   ruleta:{n:'Ruleta',d:'Cada 20 segundos cambia una regla para todos: gigantes, puro puño, hielo, poca gravedad…'},
   armas:{n:'Carrera armada',d:'Cada dos eliminados cambias de arma. Gana quien elimine a alguien con el puño.'},
@@ -705,18 +705,19 @@ const G={modo:'menu',demo:true,practica:false,rel:[],anun:[],fen:[],fan:[],tram:
 const cam={x:0,y:-120,z:.7,px:0,py:-120,pz:.7,sh:0};
 
 const SKIN_CLAVE='estocada-skins',misSkins=(()=>{try{const o=JSON.parse(localStorage.getItem(SKIN_CLAVE));return o&&typeof o==='object'?o:{};}catch(e){return {};}})();   // skin de cada control de esta computadora
+const SIN_GOLPES={espada:false,punos:false,lanzar:false,cubrir:false,carga:false};   // La bomba por toque: nadie pega
 const skinOk=v=>Number.isInteger(v)&&v>=0&&v<SKINS.length?v:0;
 const skinDe=dev=>{if(dev[0]==='n')return skinOk((pares().find(q=>q.peer===dev.slice(2))||{presence:{}}).presence.k);const k=skinOk(misSkins[dev]);return abierto(k)?k:0;};   // los bots llevan uno al azar
 function crearPJ(i,dev){
-  const [x,y]=G.arena.sp[i],H=G.H&&i>=G.H.nh?G.H.L[i-G.H.nh]:null,col=G.cols[i]===undefined?i:G.cols[i],p=PJS[col]; let r=G.pers?rPers(G.pers.pj[i]):G.esg?RE:i===G.jug?RJ(G.nJug):!G.demo&&!G.practica&&RM[OP.modo]||R0; if(H&&H.r)r={...r,...H.r};
-  return {i,dev,r,r0:r,col,eq:G.eqs[i]||0,pts:0,etA:-1,niv:H?H.niv:OP.nivel,skin:H?H.s:dev?skinDe(dev):R()*SKINS.length|0,nom:H?H.n:dev?dev[0]==='n'?nickDe(dev):'J'+(humanos.indexOf(dev)+1):p.n,tag:H?H.n:undefined,p,x,y,px:x,py:y,vx:0,vy:0,cara:x>0?-1:1,hp:r.hp,vidas:G.juego>1?Infinity:G.gira?1:H&&H.v||r.vidas||OP.vidas,
+  const [x,y]=G.arena.sp[i],H=G.H&&i>=G.H.nh?G.H.L[i-G.H.nh]:null,col=G.cols[i]===undefined?i:G.cols[i],p=PJS[col]; let r=G.pers?rPers(G.pers.pj[i]):G.esg?RE:i===G.jug?RJ(G.nJug):!G.demo&&!G.practica&&RM[OP.modo]||R0; if(H&&H.r)r={...r,...H.r}; if(G.toque)r={...r,...SIN_GOLPES};
+  return {i,dev,r,r0:r,col,eq:G.eqs[i]||0,pts:0,etA:-1,niv:H?H.niv:OP.nivel,skin:H?H.s:dev?skinDe(dev):R()*SKINS.length|0,nom:H?H.n:dev?dev[0]==='n'?nickDe(dev):'J'+(humanos.indexOf(dev)+1):p.n,tag:H?H.n:undefined,p,x,y,px:x,py:y,vx:0,vy:0,cara:x>0?-1:1,hp:r.hp,vidas:G.juego>1?Infinity:G.gira||G.toque&&!G.pers?1:H&&H.v||r.vidas||OP.vidas,
     est:'libre',t:0,alt:1,altT:99,by:ALTURAS[1],ext:0,arma:r.espada,suelo:true,plat:null,coyote:0,saltos:1,pared:0,
     bSalto:0,bAtq:0,bLanz:0,guardia:false,gT:0,inv:0,stop:0,aturd:0,picada:false,dones:[],cdDon:0,cadena:[],rebote:0,presos:[],presoT:0,preso:0,bala:0,balaDe:null,multi:0,pulso:false,lento:false,meta:0,lanzT:0,adr:false,reArma:0,sube:false,baja:false,ang:0,es:100,esT:0,agot:false,queb:0,golpeados:[],replica:0,
     muerto:0,fuera:false,ult:null,ultT:0,kills:0,dano:0,paradas:0,fase:0,squash:0,flash:0,ant:vacio(),in:vacio(),
     ia:{obj:null,plan:'',pt:0,alt:1,sel:0,salto:0,visto:null,cd:0,nav:0,atq:0},pose:null};
 }
 function iniciar(demo,practica=false){
-  const juega=!demo&&!practica,H=juega?histAct:null; G.H=H; G.pers=OP.modo==='personal'&&!demo?PERS_EN=PERS:null; G.reg=G.pers?PERS.reg:juega&&REGM[OP.modo]||REG0; G.juego=juega?G.reg.juego:0; G.ruleta=juega&&G.reg.ruleta===1; G.eventos=juega&&G.reg.ruleta===2; G.gira=juega&&OP.modo==='gira'; ponerGiro(-1); G.demo=demo; G.practica=practica; G.tuto=null; G.cliente=false; G.red=false; G.arenaN=arenaFija>=0?arenaFija:demo?0:G.gira?mapaGira():mapaJuega(); G.F=[]; G.rotas={}; G.peso={}; G.mechas=[]; G.reloj=0; G.nav=G.navG=null; G.duelo=null; armarArena(0); G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&!esRaw()&&juega&&!H&&!G.gira; G.raw=esRaw()&&!demo&&!practica; G.esg=G.raw&&OP.modo==='esgrima'; if(G.esg)G.reg=REGE; G.empuje=juega&&(OP.modo==='agua'||!!G.reg.empuje); G.golpes=G.esg||juega&&!!RM[OP.modo]||!!G.pers&&G.reg.vida>0; G.flash=null; G.perd=G.elim=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null;
+  const juega=!demo&&!practica,H=juega?histAct:null; G.H=H; G.pers=OP.modo==='personal'&&!demo?PERS_EN=PERS:null; G.reg=G.pers?PERS.reg:juega&&REGM[OP.modo]||REG0; G.juego=juega?G.reg.juego:0; G.ruleta=juega&&G.reg.ruleta===1; G.eventos=juega&&G.reg.ruleta===2; G.gira=juega&&OP.modo==='gira'; ponerGiro(-1); G.demo=demo; G.practica=practica; G.tuto=null; G.cliente=false; G.red=false; G.arenaN=arenaFija>=0?arenaFija:demo?0:G.gira?mapaGira():mapaJuega(); G.F=[]; G.rotas={}; G.peso={}; G.mechas=[]; G.reloj=0; G.nav=G.navG=null; G.duelo=null; armarArena(0); G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&!esRaw()&&juega&&!H&&!G.gira; G.toque=G.juego===1; if(G.toque)G.reg={...G.reg,espadas:0}; G.raw=esRaw()&&!demo&&!practica; G.esg=G.raw&&OP.modo==='esgrima'; if(G.esg)G.reg=REGE; G.empuje=juega&&(OP.modo==='agua'||!!G.reg.empuje); G.golpes=G.esg||juega&&!!RM[OP.modo]||!!G.pers&&G.reg.vida>0; G.flash=null; G.perd=G.elim=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null;
   const n=demo?6:practica?humanos.length:H?H.total:cuantos(); G.eq=juega&&!G.raw&&(H?!!H.eq:!!G.reg.equipos)&&n>1;
   G.eqs=G.eq?H?Array.from({length:n},(_,i)=>i<H.nh+(H.ali||[]).length?0:1):equipos(n,eqFijo||(G.pers?PERS.pj.map((r,i)=>r.eq?r.eq-1:-1):OP.eqs)):[]; G.cols=G.eq?coloresEq(G.eqs):[]; G.quedan=H&&H.tiempo?H.tiempo*SEG:0;
   G.nJug=n; G.jug=OP.modo==='jugger'&&!demo&&!practica?jugFijo>=0?jugFijo:OP.jug>=0&&OP.jug<n?OP.jug:R()*n|0:-1;
@@ -1491,7 +1492,7 @@ function pasoPJ(f){
       f.bAtq=f.bLanz=0;for(const w of G.armas)if(w.de===f&&w.est==='vuelo'&&!w.efim){w.est='suelta';w.vx*=.12;w.vy=-3;w.va=.35*sg(w.vx);w.t=0;chispa(w.x,w.y,f.p.l,.8);Snd.fx('tomar',f.x);}
     }
     else if(f.bAtq){
-      const r=f.r,baja=f.suelo&&f.alt===2&&r.baja,sube=!!I.arr&&r.arriba,pic=!f.suelo&&f.alt===2&&f.arma&&r.picada; f.bAtq=0;   // un ataque especial apagado sale como estocada
+      const r=f.r,baja=f.suelo&&f.alt===2&&r.baja,sube=!!I.arr&&!I.x&&r.arriba,pic=!f.suelo&&f.alt===2&&f.arma&&r.picada; f.bAtq=0;   // un ataque especial apagado sale como estocada
       if((f.arma||r.punos)&&(baja||sube||pic||r.estoc)){
         f.est='atq'; f.t=0; f.golpeados=[]; f.guardia=false; f.inv=0; f.baja=baja; f.sube=sube; f.picada=pic; if(pic){f.vy=Math.min(f.vy,-3);f.vx*=.5;}
       }else if(f.arma&&r.carga&&f.suelo&&I.x){f.est='carga';f.t=0;f.ext=1;f.golpeados=[];f.guardia=f.sube=f.baja=false;f.inv=0;Snd.fx('lanzar',f.x);}   // sin estocada, la carga sale directa
@@ -1662,17 +1663,18 @@ function acabar(f){ // alguien cumplió el objetivo
 function quienGana(){if(G.gana)return G.gana;const f=G.F.find(f=>!f.fuera);return f?G.eq?{eq:f.eq}:{i:f.i}:null;}
 const quietoModo=()=>G.fin||G.intro>0||G.duelo&&!G.duelo.listo||G.demo||G.practica;
 
-/* ---------- Bomba: pegarle a alguien se la pasa. Cuando truena, quien la trae pierde una vida ---------- */
+/* ---------- Bomba: sin golpes (G.toque); tocar a alguien se la pasa. Cuando truena, quien la trae pierde una vida ---------- */
 const MECHA=580,MECHA_MIN=45;
 function pasoBomba(){
   const B=G.bomba; if(B.i<0){if(--B.t<=0){const V=G.F.filter(f=>vivo(f)&&!f.inv),L=V.filter(f=>f.i!==B.ant),Q=L.length?L:V;if(!Q.length){B.t=10;return;}const f=Q[R()*Q.length|0];B.i=f.i;B.de=null;B.t=B.T=MECHA*rnd(.8,1.15)|0;tomarBomba(f);}return;}
   const f=G.F[B.i]; if(!vivo(f)){B.ant=B.i;B.i=-1;B.t=80;return;}                    // se cayó con ella
+  if(G.toque){if(B.esp)B.esp--;else{const v=G.F.find(v=>rival(v,f)&&!v.inv&&Math.abs(v.x-f.x)<44&&Math.abs(v.y-f.y)<64&&!tapado(f.x,f.y-42,v.x,v.y-42));if(v){pasarBomba(f,v);B.esp=60;v.est='aturd';v.aturd=26;v.vx*=.3;f.vx=sg(f.x-v.x||-f.cara)*11;return;}}}   // tras pasarla hay un respiro para alejarse
   B.t--; if(B.t>0&&B.t%(B.t<160?18:53)===0)Snd.fx('cuenta',f.x);
   if(B.t<=0){
     const x=f.x,y=f.y-50; B.ant=B.i;B.i=-1;B.t=130; anillo(x,y,'#ff4a2b');anillo(x,y,'#ffe14a');temblor(16);Snd.fx('boom',x);
     for(let i=0;i<36;i++)part(x,y,rnd(-16,16),rnd(-16,7),['#ff4a2b','#ffe14a','#fffdf0','#ff8b1f'][i%4],rnd(6,14),rnd(16,40),0);
-    for(const o of G.F)if(o!==f&&vivo(o)&&Math.hypot(o.x-x,o.y-45-y)<230){o.vx=sg(o.x-x)*17;o.vy=-9;o.suelo=false;o.est='aturd';o.aturd=14;o.ext=0;o.guardia=o.picada=false;}   // a los de junto solo los avienta
-    f.ult=B.de;f.ultT=B.de?1:0; morir(f,f.cara);
+    if(!G.toque)for(const o of G.F)if(o!==f&&vivo(o)&&Math.hypot(o.x-x,o.y-45-y)<230){o.vx=sg(o.x-x)*17;o.vy=-9;o.suelo=false;o.est='aturd';o.aturd=14;o.ext=0;o.guardia=o.picada=false;}   // a los de junto solo los avienta
+    f.ult=B.de;f.ultT=B.de?1:0; morir(f,f.cara); if(!G.gana&&bandos()<=1)G.gana=quienGana();   // gana quien quedó vivo, aunque se caiga mientras termina
   }
 }
 function tomarBomba(f){aviso('LA TRAE '+etiqueta(f));Snd.fx('alerta',f.x);anillo(f.x,f.y-60,'#ff4a2b');G.textos.push({x:f.x,y:f.y-120*TAM(f),t:-30,s:'¡PÁSALA!',c:'#ffe14a'});}
@@ -1765,7 +1767,7 @@ function aplicarModo(u){ // el invitado solo copia lo que dice el anfitrión
 }
 
 /* ---------- Letrero de arriba: qué regla vale, quién trae la bomba, quién tiene la corona ---------- */
-const OBJETIVO=['','PÁSALA ANTES DE QUE TRUENE','','ELIMINA PARA CAMBIAR DE ARMA'];
+const OBJETIVO=['','TOCA A ALGUIEN PARA PASARLA','','ELIMINA PARA CAMBIAR DE ARMA'];
 function textoModo(){
   if(G.H&&G.H.tiempo)return ['AGUANTA '+Math.max(0,Math.ceil(G.quedan/SEG)),'#ffe14a',G.quedan/(G.H.tiempo*SEG)];
   if(G.H&&G.reloj<430)return [G.H.obj,'#ffe14a',0];
@@ -1795,6 +1797,7 @@ function dibujarModo(m,sx,sy,al,marca){
 /* ---------- Bots: buscan la corona y a quien la trae, y huyen de la bomba ---------- */
 function objetivoBot(b){ // [rival, lugar al que va]
   if(G.bomba&&G.bomba.i===b.i){let m=null,d=1e9;for(const f of G.F)if(rival(f,b)){const q=Math.hypot(f.x-b.x,(f.y-b.y)*1.5)+(f.inv?300:0);if(q<d){d=q;m=f;}}return [m,null];}
+  if(G.toque){const a=b.ia;if(!a.pas||--a.pas.t<0||Math.abs(a.pas.x-b.x)<40){const L=G.arena.plats.filter(p=>!p.no&&p.w>120&&Math.abs(p.x+p.w/2-b.x)<1100),p=L[R()*L.length|0];if(p){const x=p.x+40+R()*(p.w-80);a.pas={x,y:yEn(p,x),t:rnd(120,260)|0};}}return [null,a.pas||null];}   // sin la bomba, no se quedan parados
   if(G.corona&&G.corona.de!==b.i){const f=G.F[G.corona.de];if(!f)return [null,G.corona];if(rival(f,b))return [f,null];}
   return [null,null];
 }
@@ -1852,7 +1855,7 @@ function pensar(b){
   if(T.queb&&armado&&ad<150&&a.plan!=='ataca'&&a.plan!=='pega'){a.plan='ataca';a.pt=26;a.atq=0;a.alt=1;}   // guardia rota: castigar
   botAparatos(b,a,o,T); if(o.atq)return o;
   // Esgrima
-  if(oL&&Math.hypot(oL.x-b.x,oL.y-b.y)<ad)a.plan='';else if(!tapado(b.x,b.y-42,T.x,T.y-42)&&(armado||ad<70)&&ad<155&&Math.abs(dy)<62&&!T.inv&&(ad<140||sueloBajo((b.x+T.x)/2,b.y-8))){
+  if(G.toque||oL&&Math.hypot(oL.x-b.x,oL.y-b.y)<ad)a.plan='';else if(!tapado(b.x,b.y-42,T.x,T.y-42)&&(armado||ad<70)&&ad<155&&Math.abs(dy)<62&&!T.inv&&(ad<140||sueloBajo((b.x+T.x)/2,b.y-8))){
     if(!a.pt){
       const r=R();
       if(T.guardia&&T.cara===-sg(dx)&&r<.55){const ru=b.plat&&b.plat.s&&R()<.7;a.plan=ru?'rueda':'brinca';a.pt=ru?24:34;if(!ru)brinca(12);} // rival cubierto: buscarle la espalda
@@ -2048,6 +2051,8 @@ function contorno(){ // borde de 1 px alrededor de todo lo pintado
 }
 const TELA={n:'#3a5480',N:'#263a5c',b:'#7a5030',B:'#4f3220',t:'#c9a26b',T:'#96733f',y:'#f0c040',Y:'#ecca72',m:'#b58f3f',o:'#eb9830',O:'#b3661d',p:'#6a5296',e:'#f2e6c8',E:'#c8b58a',f:'#ff8b1f',F:'#ffe14a',s:'#d3dde4',S:'#8a98a4',d:'#2e323d',D:'#565d6b',v:'#6b7a48',V:'#4a5733',c:'#8f1626',a:'#4a74a6',A:'#30507a'};
 const COL={R:1,r:2,l:3,k:4,w:5,g:6}; Object.keys(TELA).forEach((k,i)=>COL[k]=10+i);
+const PIEL=[6,1];   // color de todo el cuerpo en cada equipo: naranja y azul
+const colCuerpo=f=>G.eq&&f.eq!==undefined&&G.eqs.filter(e=>e===f.eq).length>1?PIEL[f.eq]:f.col===undefined?f.i:f.col;   // quien va solo conserva el suyo
 const P32=PJS.map(p=>[0,p.o,p.c,p.l,TINTA,'#fffdf0','#b9c9bd',0,0,TINTA,...Object.values(TELA)].map(c=>c?hex32(c):0));
 const BL32=P32[0].map((c,i)=>i===0?0:i===9||i===4?hex32(TINTA):0xffffffff);
 function volcar(k,pal){const x=k.getContext('2d'),im=x.createImageData(GW,GH),d=new Uint32Array(im.data.buffer);for(let i=0;i<d.length;i++)d[i]=pal[rej[i]];x.putImageData(im,0,0);}
@@ -2133,12 +2138,12 @@ function sprite(f){
     }
     if(!f.arma)for(let a=-1;a<2;a++)for(let b=-1;b<2;b++)pon(mx+a,my+b,2);
   }
-  contorno(); volcar(f.spr,f.flash>2?BL32:P32[f.col===undefined?f.i:f.col]); return f.spr;
+  contorno(); volcar(f.spr,f.flash>2?BL32:P32[colCuerpo(f)]); return f.spr;
 }
 const caras=new Map();
 function caraHud(f){ // carita de los marcadores, con su gorro
-  const q=f.skin+'-'+(f.col===undefined?f.i:f.col); if(caras.has(q))return caras.get(q); const K=SKINS[f.skin],alto=K.g&&K.g[0]<-6;
-  rej.fill(0);rCara=1;cabeza(0,-9);if(K.g)gorro(K.g,0,-9);contorno();const g=lienzo(GW,GH);volcar(g,P32[f.col===undefined?f.i:f.col]);const k=lienzo(14,16);k.getContext('2d').drawImage(g,-GX+6,-GY+(alto?22:20));caras.set(q,k);return k;
+  const q=f.skin+'-'+colCuerpo(f); if(caras.has(q))return caras.get(q); const K=SKINS[f.skin],alto=K.g&&K.g[0]<-6;
+  rej.fill(0);rCara=1;cabeza(0,-9);if(K.g)gorro(K.g,0,-9);contorno();const g=lienzo(GW,GH);volcar(g,P32[colCuerpo(f)]);const k=lienzo(14,16);k.getContext('2d').drawImage(g,-GX+6,-GY+(alto?22:20));caras.set(q,k);return k;
 }
 function fotoSkin(skin,i){ // de cuerpo entero, para el menú
   const f={i,skin,dones:[],meta:0,r:R0,est:'libre',vx:0,vy:0,suelo:true,alt:1,by:ALTURAS[1],ext:0,arma:true,cara:1,squash:0,flash:0,fase:0,ang:0,t:0,replica:0,picada:false,guardia:false,sube:false,baja:false};
@@ -2642,7 +2647,7 @@ function plazas(){
   const L=red.rol==='cliente'?red.lista:null,n=L?L.n:cuantos(),ver=L?L.cupo:Math.max(cupo(),humanos.length); publicarSala(); $('#plazas').innerHTML=''; $('#plazas').style.setProperty('--n',ver);
   [...document.querySelector('.seg[data-op=total]').children].forEach((b,i)=>{b.hidden=i>=cupo();b.setAttribute('aria-pressed',i+1===Math.min(OP.total,cupo()));});
   const EL=L?L.eqs:OP.modo==='equipos'&&n>1?equipos(n,OP.eqs):null,CE=EL&&EL.length?coloresEq(EL):null;
-  $('.seg[data-op=vidas]').parentElement.hidden=['corona','armas','gira'].includes(OP.modo); $('#opEq').hidden=!CE||!!L; if(CE&&!L){const E=$('#opEq .seg');E.innerHTML='';EL.forEach((e,i)=>{const b=document.createElement('button'),h=humanos[i];b.textContent=(h?h[0]==='n'?nickDe(h):'J'+(i+1):'Bot '+(i+1))+': '+EQ[e].n;b.style.setProperty('--eq',EQ[e].c);b.onclick=()=>{const N=EL.slice();N[i]=1-e;Snd.init();if(N.every(q=>q===N[0]))return toast('Debe haber alguien en cada equipo');OP.eqs=N.concat(OP.eqs.slice(N.length));Snd.ui('boton');plazas();};E.append(b);});}
+  $('.seg[data-op=vidas]').parentElement.hidden=['bomba','corona','armas','gira'].includes(OP.modo); $('#opEq').hidden=!CE||!!L; if(CE&&!L){const E=$('#opEq .seg');E.innerHTML='';EL.forEach((e,i)=>{const b=document.createElement('button'),h=humanos[i];b.textContent=(h?h[0]==='n'?nickDe(h):'J'+(i+1):'Bot '+(i+1))+': '+EQ[e].n;b.style.setProperty('--eq',EQ[e].c);b.onclick=()=>{const N=EL.slice();N[i]=1-e;Snd.init();if(N.every(q=>q===N[0]))return toast('Debe haber alguien en cada equipo');OP.eqs=N.concat(OP.eqs.slice(N.length));Snd.ui('boton');plazas();};E.append(b);});}
   PJS.slice(0,ver).forEach((p0,i)=>{const p=CE&&i<n?PJS[CE[i]]:p0,d=document.createElement('div'),q=L&&L.en[i],h=L?q:humanos[i];d.className='plaza'+(h?'':i<n?' bot':' vacia');d.style.setProperty('--col',p.c);
     d.innerHTML='<strong></strong><span></span>';d.firstChild.textContent=h?'J'+(i+1):i<n?'Bot':'Libre';d.lastChild.textContent=q?p.n+', '+q.n+(q.yo?' (tú)':''):h?p.n+', '+nomDev(h):i<n?p.n:'';$('#plazas').append(d);});
   pintarMapas(); pintarSkins(); $('#opJug').hidden=OP.modo!=='jugger'; if(OP.jug>=n)OP.jug=-1; const sj=$('#opJug .seg'); sj.innerHTML='';
@@ -2842,7 +2847,7 @@ const HIST=[
   {n:'La invitación',a:0,modo:'normal',vidas:3,eq:1,skin:7,reto:'1 contra 1',obj:'VENCE AL CARTERO',tx:'Un cartero trae tu invitación al Torneo de la Estocada. Antes de dártela, quiere ver si la mereces.',riv:[peon('CARTERO',7,2,3)]},
   {n:'Día de cosecha',a:2,modo:'agua',vidas:3,eq:1,skin:8,reto:'1 contra 2',obj:'SON DOS CONTRA TI',tx:'Los segadores cuidan el molino y no dejan pasar a nadie. Aquí los golpes empujan muchísimo.',riv:[peon('SEGADOR',8,2,2),peon('PEÓN',0,1,1)]},
   {n:'Polillas en la azotea',a:4,modo:'equipos',vidas:3,eq:1,skin:1,reto:'2 contra 2',obj:'PELEA JUNTO AL CARTERO',tx:'De noche, las polillas bajan hacia la luz. El cartero se ofrece a cubrirte la espalda.',ali:[{s:7,n:'CARTERO',v:3,niv:1}],riv:[{s:1,n:'POLILLA',v:2,niv:0},{s:1,n:'LUCERO',v:2,niv:1}]},
-  {n:'Paquete explosivo',a:6,modo:'bomba',vidas:3,skin:4,reto:'La bomba',obj:'PÁSALA ANTES DE QUE TRUENE',tx:'Alguien subió una bomba al tren. Nadie sabe apagarla, pero todos saben pasarla.',riv:[{s:4,n:'GUARDIA',v:2,niv:1},{s:7,n:'CARTERO',v:2,niv:0},{s:0,n:'POLIZÓN',v:2,niv:0}]},
+  {n:'Paquete explosivo',a:6,modo:'bomba',vidas:1,skin:4,reto:'La bomba',obj:'TOCA A ALGUIEN PARA PASARLA',tx:'Alguien subió una bomba al tren. Aquí nadie pega: si la traes, toca a otro para pasársela. Todos tienen una sola vida.',riv:[{s:4,n:'GUARDIA',v:1,niv:1},{s:7,n:'CARTERO',v:1,niv:0},{s:0,n:'POLIZÓN',v:1,niv:0}]},
   {n:'Motín a bordo',a:5,modo:'normal',vidas:4,eq:1,skin:2,reto:'1 contra 3',obj:'LIMPIA LA CUBIERTA',tx:'La tripulación se amotinó y el mosquetero la dirige. Cuidado con los cañones.',riv:[peon('CAPITÁN',2,2,3,1),peon('GRUMETE',0),peon('TIMONEL',0)]},
   {n:'La corona enterrada',a:8,modo:'corona',vidas:3,meta:30,reto:'La corona',obj:'JUNTA 30 PUNTOS CON LA CORONA',tx:'En la mina apareció una corona. Mientras la traes juntas puntos; si te pegan, se te cae.',riv:[{s:8,n:'SEGADOR',niv:1},{s:0,n:'MINERO',niv:0},{s:1,n:'POLILLA',niv:0}]},
   {n:'El maestro del templo',a:9,modo:'normal',vidas:3,eq:1,skin:6,reto:'Jefe',obj:'VENCE AL MAESTRO',tx:'El monje lleva años sin perder. Lee tus golpes: rodéalo y busca su espalda.',riv:[{s:6,n:'MAESTRO',v:2,niv:2,r:{hp:4,tope:4,energia:150}}]},
@@ -2880,7 +2885,7 @@ const TUTO=[
   {id:'salta',n:1,tx:k=>'Doble salto: toca ['+k.salto+'] dos veces'},
   {id:'pega',n:3,rival:1,tx:k=>'Acércate y pégale 3 veces con ['+k.atq+']'},
   {id:'cubre',n:2,rival:2,tx:k=>'Cúbrete de frente 2 veces: mantén ['+k.cub+']'},
-  {id:'arriba',n:1,rival:1,por:'Golpe hacia arriba: para quien está encima de ti',tx:k=>'['+k.arr+'] + ['+k.atq+']'},
+  {id:'arriba',n:1,rival:1,por:'Golpe hacia arriba: para quien está encima de ti',tx:k=>'Quieto, ['+k.arr+'] + ['+k.atq+']'},
   {id:'largo',n:1,rival:1,por:'Golpe largo: llega lejos, pero tarda en salir',tx:k=>'En el piso, mantén ['+k.aba+'] + ['+k.atq+']'},
   {id:'picada',n:1,rival:1,por:'Picada: caes con la espada por delante',tx:k=>'Salta y, en el aire, ['+k.aba+'] + ['+k.atq+']'},
   {id:'bayoneta',n:1,rival:1,por:'Bayoneta: corres con la espada al frente',tx:k=>'Muévete a un lado y mantén ['+k.atq+']'},
@@ -3018,7 +3023,7 @@ function pintarToques(){
 }
 function leerToques(){
   const on={}; for(const d of dedos.values()){
-    if(d.st){const dx=d.x-d.x0,dy=d.y-d.y0;if(dx<-16)on.izq=1;if(dx>16)on.der=1;if(dy<-26)on.arr=1;if(dy>26)on.aba=1;}
+    if(d.st){const dx=d.x-d.x0,dy=d.y-d.y0;const la=Math.max(16,-dy*.5);if(dx<-la)on.izq=1;if(dx>la)on.der=1;if(dy<-26)on.arr=1;if(dy>26)on.aba=1;}
     else if(d.k)on[d.k]=1;}
   for(const k of ['izq','der','arr','aba','salto','atq','cub','lanzar']){const c='T_'+k;if(on[k]){if(!abajo[c])latch[c]=true;abajo[c]=true;}else delete abajo[c];}
   pintarToques();

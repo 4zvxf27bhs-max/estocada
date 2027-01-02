@@ -104,8 +104,8 @@ Las reglas de cada modo están en `REGM` (de la partida, sobre `REG0`) y `RM` (d
 - Con tantos poderes, cada quien los suelta con más pausa (`calma`).
 
 **Modos con reglas propias** (sección 5g; `G.juego`: 1 bomba, 2 corona, 3 carrera; el letrero de arriba es `#regla`)
-- **Equipos** (`G.eq`, `f.eq`): Fuego usa colores cálidos y Hielo, fríos. Nadie lastima a los suyos (`rival`). Se escoge quién va con quién en el menú (`OP.eqs`).
-- **La bomba**: los golpes no quitan vida, pasan la bomba; quien la trae al tronar pierde una vida. Cubrirse evita que te la pasen.
+- **Equipos** (`G.eq`, `f.eq`): todo el cuerpo y la ropa de color van del color del equipo, naranja Fuego y azul Hielo (`PIEL`, `colCuerpo`), a petición del dueño, para reconocer a los tuyos. El color propio queda en la barra, el cuadro y el nombre. Un equipo de una sola persona conserva su color. Nadie lastima a los suyos (`rival`). Se escoge quién va con quién en el menú (`OP.eqs`).
+- **La bomba** (`G.toque`): a petición del dueño, en PvP y en la Historia nadie pega ni hay espadas, hay una sola vida por jugador y la bomba se pasa tocando. Quien la recibe se queda quieto un instante para que no la regrese de inmediato. En Personalizado también se pasa tocando, pero las vidas se escogen.
 - **La corona**: 60 puntos a 1.5 por segundo (`CORONA_V`); un golpe la tumba.
 - **Ruleta**: cada 20 s cambia una regla (`GIROS` con `rul`, `ponerGiro`), con aviso 3 s antes. Golpes: 5 por vida, tope 8.
 - **Carrera armada**: espada, espadón, lanzador y puño; dos eliminados por arma y se gana con el puño.
@@ -129,7 +129,7 @@ Lo que sigue son las reglas con vida en puntos. Hoy solo las usa Personalizado c
 - No hay impulso (doble toque): el dueño pidió quitarlo por completo, con su botón táctil y su opción en Personalizado. No regresarlo.
 
 **Ataques**
-- Arriba + atacar: golpe hacia arriba, también al avanzar.
+- Arriba + atacar sin moverse a los lados: golpe hacia arriba. Con arriba + un lado + mantener atacar sale la bayoneta, no el golpe hacia arriba; lo pidió así el dueño.
 - Abajo + atacar en el aire: picada acelerada. Mantener saltar atraviesa plataformas finas.
 - Abajo + atacar en el piso: golpe largo y muy lento (`BAJA_INICIO`, `BAJA_FIN`): tarda medio segundo en salir, para que no sea una estocada normal pero mejor. El dueño lo pidió así.
 - Avanzar + mantener atacar: carga de bayoneta, a petición del dueño (antes pedía también arriba). Empieza con una estocada y arranca si sigues presionando unos 12 cuadros (`CARGA_ESPERA`); un toque normal no la dispara. 15 % más rápida que antes (`CARGA_VEL`) y sin límite de tiempo; se puede saltar sin cortarla.
