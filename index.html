@@ -550,7 +550,10 @@ const MODOS={ // oculto: el modo sigue en el código, pero no sale en el menú
 let humanos=['k1'];
 const cupo=()=>OP.modo==='caos'||OP.modo==='personal'?8:CFG.MAX_COMBATIENTES;
 const mapas=()=>cuantos()<2||OP.modo==='personal'||OP.modo==='practica'?[1,2,0,3]:OP.modo==='normal'?[1,2,0,3]:OP.modo==='agua'?[0,2,3]:[0,3];   // los que se pueden escoger; en Normal hace falta poder caer al agua
-const mapaDe=()=>{const L=mapas();return L.includes(OP.mapas[OP.modo])?OP.mapas[OP.modo]:L[0];};   // cada modo recuerda el suyo
+const AZAR=-1;                                                   // mapa aleatorio: el que sale si no se escoge otro
+const mapaDe=()=>{const L=mapas();return L.length<2?L[0]:L.includes(OP.mapas[OP.modo])?OP.mapas[OP.modo]:AZAR;};   // cada modo recuerda el suyo
+let ultMapa=-1;
+const mapaJuega=()=>{let i=mapaDe();if(i===AZAR){const L=mapas().filter(m=>m!==ultMapa);i=L[Math.random()*L.length|0];}return ultMapa=i;};   // al azar, nunca sale dos veces seguidas el mismo
 const cuantos=()=>Math.max(Math.min(OP.total,cupo()),humanos.length);   // nunca saca a un humano que ya entró
 /* ---------- Modo Personalizado: reglas de la partida (reg) y de cada jugador (pj) ----------
    En los demás modos todos usan REG0 y R0, que son los valores de Caos, salvo Normal (RN) y Esgrima (RE), donde la vida son golpes.
@@ -609,7 +612,7 @@ function crearPJ(i,dev){
     ia:{obj:null,plan:'',pt:0,alt:1,sel:0,salto:0,visto:null,cd:0,nav:0,atq:0},pose:null};
 }
 function iniciar(demo,practica=false){
-  G.pers=OP.modo==='personal'&&!demo?PERS:null; G.reg=G.pers?PERS.reg:REG0; G.demo=demo; G.practica=practica; G.cliente=false; G.red=false; G.arenaN=arenaFija>=0?arenaFija:demo?0:mapaDe(); G.F=[]; G.rotas={}; G.mechas=[]; G.reloj=0; G.nav=G.navG=null; G.duelo=null; armarArena(0); G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&!esRaw()&&!demo&&!practica; G.raw=esRaw()&&!demo&&!practica; G.esg=G.raw&&OP.modo==='esgrima'; if(G.esg)G.reg=REGE; G.empuje=OP.modo==='agua'&&!demo&&!practica; G.golpes=G.esg||G.empuje||(OP.modo==='normal'||OP.modo==='jugger')&&!demo&&!practica; G.flash=null; G.perd=G.elim=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null;
+  G.pers=OP.modo==='personal'&&!demo?PERS:null; G.reg=G.pers?PERS.reg:REG0; G.demo=demo; G.practica=practica; G.cliente=false; G.red=false; G.arenaN=arenaFija>=0?arenaFija:demo?0:mapaJuega(); G.F=[]; G.rotas={}; G.mechas=[]; G.reloj=0; G.nav=G.navG=null; G.duelo=null; armarArena(0); G.rel=[]; G.anun=[]; G.fen=[]; G.fan=[]; G.tram=[]; G.fantasma=OP.fantasma&&!esRaw()&&!demo&&!practica; G.raw=esRaw()&&!demo&&!practica; G.esg=G.raw&&OP.modo==='esgrima'; if(G.esg)G.reg=REGE; G.empuje=OP.modo==='agua'&&!demo&&!practica; G.golpes=G.esg||G.empuje||(OP.modo==='normal'||OP.modo==='jugger')&&!demo&&!practica; G.flash=null; G.perd=G.elim=0; G.foco=null; G.armas=[]; G.parts=[]; G.textos=[]; G.t=0; G.fin=0; G.lento=0; G.faltan=0; G.duelo=null;
   const n=demo?6:practica?humanos.length:cuantos();
   G.nJug=n; G.jug=OP.modo==='jugger'&&!demo&&!practica?jugFijo>=0?jugFijo:OP.jug>=0&&OP.jug<n?OP.jug:R()*n|0:-1;
   for(let i=0;i<n;i++)G.F.push(crearPJ(i,demo?null:humanos[i]||null));
@@ -2341,9 +2344,15 @@ function pintarSkins(){
     b.onclick=()=>{misSkins[skinDev]=i;try{localStorage.setItem(SKIN_CLAVE,JSON.stringify(misSkins));}catch(e){}if(red.rol==='cliente'&&red.sala)red.sala.presence({k:i}).catch(()=>{});Snd.init();Snd.ui('boton');pintarSkins();if(mios().length<2){verSkins(false);$('#bSkin').focus();}};T.append(b);});
 }
 function verMapas(v){if(v){verSkins(false);verModos(false);verPerso(false);}$('#mapas').hidden=!v;$('#bMapa').setAttribute('aria-expanded',v);}
+const nomMapa=i=>i===AZAR?'Aleatorio':ARENAS[i].n;
+function miniAzar(L){ // tiras de los mapas que pueden salir, oscuras, y un signo de interrogación de pixel art
+  const k=lienzo(400,225),x=k.getContext('2d'),w=400/L.length,P=14; L.forEach((m,i)=>{if(minis[m])x.drawImage(minis[m],200-w/2,0,w,225,i*w,0,w,225);}); x.fillStyle='rgba(11,34,39,.62)';x.fillRect(0,0,400,225);
+  const T=['.####.','##..##','....##','...##.','..##..','..##..','......','..##..'],g=(d,c)=>{x.fillStyle=c;T.forEach((l,j)=>[...l].forEach((q,i)=>{if(q==='#')x.fillRect(200-P*3+i*P-d,112-P*4+j*P-d,P+d*2,P+d*2);}));};
+  g(7,TINTA);g(0,'#fffdf0'); return k;
+}
 function pintarMapas(){
-  const L=mapas(),s=$('#mapas'); $('#bMapa').hidden=L.length<2; if(L.length<2)verMapas(false); $('#bMapa').textContent='Escoger mapa: '+ARENAS[mapaDe()].n; s.innerHTML='';
-  for(const i of L){const b=document.createElement('button');b.className='sec';b.innerHTML='<strong></strong><small></small>';b.firstChild.textContent=ARENAS[i].n;b.lastChild.textContent=ARENAS[i].d;if(minis[i])b.prepend(minis[i]);b.setAttribute('aria-pressed',i===mapaDe());
+  const L=mapas(),s=$('#mapas'); $('#bMapa').hidden=L.length<2; if(L.length<2)verMapas(false); $('#bMapa').textContent='Escoger mapa: '+nomMapa(mapaDe()); s.innerHTML='';
+  for(const i of [AZAR,...L]){const b=document.createElement('button');b.className='sec';b.innerHTML='<strong></strong><small></small>';b.firstChild.textContent=nomMapa(i);b.lastChild.textContent=i===AZAR?'Uno distinto en cada pelea.':ARENAS[i].d;const f=i===AZAR?miniAzar(L):minis[i];if(f)b.prepend(f);b.setAttribute('aria-pressed',i===mapaDe());
     b.onclick=()=>{OP.mapas[OP.modo]=i;Snd.init();Snd.ui('boton');plazas();verMapas(false);$('#bMapa').focus();};s.append(b);}
 }
 function verModos(v){if(v){verSkins(false);verPerso(false);verMapas(false);}$('#modos').hidden=!v;$('#bModo').setAttribute('aria-expanded',v);}

@@ -32,7 +32,7 @@ Todo se dibuja en pixel art (`dibujarPx`), también las peleas de fondo de los m
 
 La simulación corre a 60 pasos por segundo fijos; el dibujo interpola. Los tiempos de `CFG` están en cuadros.
 
-Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y Práctica) Molino (las mismas más Normal) y Perrito (todos los modos). `mapas()` dice cuáles se pueden escoger en cada modo, la primera es la de inicio, y cada modo recuerda la suya (`OP.mapas`). Mazmorra no está en Normal porque al principio no hay agua donde caer. Se escoge con el botón "Escoger mapa" (`#bMapa`, `pintarMapas`), con una miniatura de cada uno que se dibuja sola al cargar (`hacerMinis`). El mapa en uso es `G.arenaN`.
+Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y Práctica) Molino (las mismas más Normal) y Perrito (todos los modos). `mapas()` dice cuáles se pueden escoger en cada modo y cada modo recuerda la suya (`OP.mapas`). Por defecto sale **Aleatorio** (`AZAR`, `mapaJuega`), a petición del dueño: un mapa al azar en cada pelea, sin repetir el anterior. Mazmorra no está en Normal porque al principio no hay agua donde caer. Se escoge con el botón "Escoger mapa" (`#bMapa`, `pintarMapas`), con una miniatura de cada uno que se dibuja sola al cargar (`hacerMinis`). El mapa en uso es `G.arenaN`.
 
 ## Reglas actuales
 
