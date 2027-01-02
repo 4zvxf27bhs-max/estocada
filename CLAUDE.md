@@ -30,17 +30,17 @@ Todo se dibuja en pixel art (`dibujarPx`), también las peleas de fondo de los m
 - Un skin es una línea en `SKINS`: gorro dibujado con letras (`TELA` y `COL` dan los colores), ropa por partes y espada (`HOJAS`). Lo pinta `vestir`; capas y alas se mueven con la velocidad.
 - Se escoge por control (`misSkins`) y se guarda en el navegador. Los bots llevan uno al azar. En línea el amigo manda el suyo en la clave `k` y el anfitrión reparte todos al empezar (`h.k`).
 
-La simulación corre a pasos fijos, 55.8 por segundo; el dibujo interpola. Son 60 por `RITMO` (0.93): el dueño pidió todo el juego 4 % más lento y luego otro 3 %, con la misma movilidad. Para hacerlo más lento o más rápido en general se cambia `RITMO`, no `CFG`. Los tiempos de `CFG` están en cuadros.
+La simulación corre a pasos fijos, 52.8 por segundo; el dibujo interpola. Son 60 por `RITMO` (0.88): el dueño pidió todo el juego 4 % más lento, luego otro 3 % y otro 5 %, con la misma movilidad. Para hacerlo más lento o más rápido en general se cambia `RITMO`, no `CFG`. Los tiempos de `CFG` están en cuadros.
 
 **Efectos calmados** (`FX`): el dueño los pidió menos saturados para entender la pelea. Nada debe parpadear rápido ni llenar la pantalla de color: quien está protegido al reaparecer se ve transparente y fijo. Los colores de las partículas pasan por `suave`. Esto manda sobre "mejor exagerado que sutil".
 
-Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y Práctica) Molino (las mismas más Normal) y Perrito (todos los modos). `mapas()` dice cuáles se pueden escoger en cada modo y cada modo recuerda la suya (`OP.mapas`). Por defecto sale **Aleatorio** (`AZAR`, `mapaJuega`), a petición del dueño: un mapa al azar en cada pelea, sin repetir el anterior. Mazmorra no está en Normal porque al principio no hay agua donde caer. Se escoge con el botón "Escoger mapa" (`#bMapa`, `pintarMapas`), con una miniatura de cada uno que se dibuja sola al cargar (`hacerMinis`). El mapa en uso es `G.arenaN`.
+Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y Práctica) Molino (las mismas más Normal) y Perrito (todos los modos). `mapas()` dice cuáles se pueden escoger en cada modo y cada modo recuerda la suya (`OP.mapas`). Por defecto sale **Aleatorio** (`AZAR`, `mapaJuega`), a petición del dueño: un mapa al azar en cada pelea, sin repetir el anterior. Su miniatura muestra máximo 3 mapas (`AZAR_MINI`), sorteados entre los del modo. Mazmorra no está en Normal porque al principio no hay agua donde caer. Se escoge con el botón "Escoger mapa" (`#bMapa`, `pintarMapas`), con una miniatura de cada uno que se dibuja sola al cargar (`hacerMinis`). El mapa en uso es `G.arenaN`.
 
 ## Reglas actuales
 
 **Modo Normal** (clave `agua`; el que sale al abrir el juego; antes se llamaba "Al agua"; `G.empuje`, ajustes `RA`)
-- Te matan el agua y los golpes: cada vida aguanta 5 (el dueño pidió que los golpes sí maten). Cada golpe empuja más que el anterior (`AGUA_*`): el primero unos 450 de distancia y el quinto cruza el mapa.
-- La vida baja de 5 a 0 y también mide el empuje; una reliquia la regresa a 5.
+- Te matan el agua y los golpes: cada vida aguanta 3, y sube 1 con cada eliminado hasta 6, igual que en Batalla (`RA` copia a `RN`), a petición del dueño. Cada golpe empuja más que el anterior (`AGUA_*`): el primero unos 450 de distancia y el último cruza el mapa, aguantes 3 o 6.
+- La vida también mide el empuje; una reliquia la llena.
 
 **Modo Batalla** (clave `normal`; antes se llamaba "Normal")
 - La vida son golpes (`G.golpes`, ajustes `RN`): cada vida aguanta 3 y cualquier golpe quita uno, sea de espada, puño, reliquia o trampa. El HUD muestra un cuadro por golpe.
@@ -88,7 +88,8 @@ Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y
 
 **Movimiento**
 - Velocidad de lado (`CORRER`, `AIRE_VEL`): el dueño la bajó 12 % y luego la subió 5 %.
-- Salto más alto (`SALTO`, `SALTO2`) y último tirón (`TIRON`): si al doble salto le falta poco para una plataforma fina, mantener saltar te sube. El dueño lo pidió porque llegar al hocico del Perrito era muy difícil.
+- Un solo toque da la altura máxima: no hay salto corto ni hay que mantener el botón, a petición del dueño. No regresarlo.
+- Salto más alto (`SALTO`, `SALTO2`) y último tirón (`TIRON`): si al doble salto le falta poco para una plataforma fina, te sube solo. El dueño lo pidió porque llegar al hocico del Perrito era muy difícil.
 - Correr, doble salto, salto contra la pared, rodar (abajo + saltar), bajar de plataformas finas.
 - Impulso: doble toque (en táctil también su botón; el dueño pidió quitar la tecla); una vez en el aire. Se encadena con salto y ataque. Un golpe acertado se cancela con salto o impulso.
 

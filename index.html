@@ -271,19 +271,19 @@ body.espia #tactil{display:none!important}
     <li><b>Cubrirse + atacar</b> lanza la espada en línea recta. Repítelo y cae.</li>
     <li><b>Sin espada</b> pegas con el puño. Pasa sobre una clavada y la tomas. Siempre hay 3 en el mapa.</li>
     <li><b>Impulso:</b> toca dos veces hacia un lado<span class="sinTecl"> o usa su botón</span>. También sirve en el aire.</li>
-    <li><b>Saltar otra vez en el aire</b> hace el doble salto. Contra una pared, rebotas.</li>
+    <li><b>Saltar:</b> con un toque subes todo; no hace falta mantenerlo. Otro toque en el aire hace el doble salto. Contra una pared, rebotas.</li>
     <li><b>Abajo + saltar</b> rueda, o baja de una plataforma fina.</li>
     <li><b>Abajo + atacar</b> llega mucho más lejos, pero es muy lento: úsalo de sorpresa.</li>
     <li><b>Arriba + atacar</b> sin avanzar golpea hacia arriba.</li>
     <li><b>Arriba + avanzar + mantener atacar</b> carga con la espada como bayoneta.</li>
     <li><b>Abajo + atacar en el aire</b> cae en picada. Mantén saltar para atravesar plataformas finas.</li>
-    <li><b>Modo Normal:</b> cada golpe empuja más que el anterior. Pierdes la vida si caes al agua o si te dan 5 golpes.</li>
+    <li><b>Modo Normal:</b> cada golpe empuja más que el anterior. Pierdes la vida si caes al agua o si te dan 3 golpes.</li>
     <li><b>El mapa se derrumba</b> poco a poco, de las orillas al centro. Lo que parpadea en rojo está por caerse. A los 10 minutos queda solo el centro.</li>
     <li><b>Molino</b> (en Normal, Batalla, Personalizado y Práctica): las aspas giran. Súbete y te llevan; paradas, te avientan. El techo también se pisa.</li>
     <li><b>Perrito</b> (en todos los modos): se pisa lo que tiene contorno oscuro: el porro, la mano, la boca y la nariz. Con doble salto llegas a la boca.</li>
     <li><b>Mazmorra</b> (en Batalla, Personalizado y Práctica): los portales te cruzan, los resortes te lanzan, los barriles explotan y las cajas se rompen. La lava y el láser quitan un golpe.</li>
     <li><b>Modo Batalla:</b> cada golpe quita un cuadro de vida, sea de espada, de puño o de reliquia. Tienes 3 por vida.</li>
-    <li><b>Cada eliminado</b> (en Batalla) les cura un golpe a los demás, que desde ahí aguantan uno más. El tope es 6.</li>
+    <li><b>Cada eliminado</b> (en Normal y Batalla) les cura un golpe a los demás, que desde ahí aguantan uno más. El tope es 6.</li>
     <li><b>Adrenalina:</b> en tu última vida, al quedarte 2 golpes o menos, los tuyos quitan 2 y te cubres el doble de tiempo hasta morir.</li>
     <li><b>Modo Caos:</b> 100 de vida. Cada vida perdida les da 10 de vida máxima a todos y 20 extra si era la última. El tope es 200.</li>
     <li><b>Golpes múltiples</b> (en Caos): lanzar, picar, pegar agachado o cargar contra 2 o más a la vez desata algo especial.</li>
@@ -321,7 +321,7 @@ body.espia #tactil{display:none!important}
 const CFG={
   HP:100, DANO_ARMA:10, DANO_PUNO:5,
   CORRER:7.8, ACEL:1.7, ACEL_AIRE:1.15, AIRE_VEL:8.3, AIRE_FRENO:.9, FRENO:.74, GUARDIA_VEL:3.4,
-  GRAV:.78, CAIDA_MAX:16, CAIDA_EXTRA:1.18, CIMA:.55, SALTO:18, SALTO2:17, COYOTE:8, BUFFER:9, ORILLA:18, TIRON:48,   // TIRON: si al doble salto le faltó hasta esto para una plataforma fina, mantener saltar te sube
+  GRAV:.78, CAIDA_MAX:16, CAIDA_EXTRA:1.18, CIMA:.55, SALTO:18, SALTO2:17, COYOTE:8, BUFFER:9, ORILLA:18, TIRON:48,   // TIRON: si al doble salto le faltó hasta esto para una plataforma fina, te sube solo
   ATQ_INICIO:4, ATQ_ACTIVO:5, ATQ_FIN:20,      // cuadros: anticipación / golpe / total
   BAJA_INICIO:32, BAJA_FIN:78, BAJA_ALCANCE:160, BAJA_LANCE:18, BAJA_EMPUJE:2.1,  // golpe agachado: mucho más lento que la estocada, a cambio de su alcance
   LANCE:9.5,                                    // impulso de la estocada
@@ -345,7 +345,7 @@ const CFG={
   GOLPES:3, GOLPES_TOPE:6, GOLPES_ELIM:1,       // Normal y Esgrima: golpes que aguanta cada vida. Solo Normal: máximo y lo que ganan los demás con cada eliminado
   MAX_COMBATIENTES:5,                           // en Caos y Personalizado caben 8; en los demás modos, estos
   JUG_GOLPES:[3,7,10,14], JUG_RELIQUIAS:[1,1,3,4], JUG_INVUL:10, JUG_PAUSA:[450,100,100,100],   // Juggernaut contra 1, 2, 3 y 4 cazadores: golpes que aguanta cada vida, reliquias con las que aparece, cuadros sin recibir daño tras un golpe (pocos: atacar en equipo sí cuenta) y descanso entre poderes
-  AGUA_GOLPES:5, AGUA_EMPUJE:2.8, AGUA_EXTRA:1, AGUA_ATURDIDO:6,   // Modo Normal (clave agua): golpes hasta el empuje máximo, cuánto multiplica el retroceso, cuánto más por golpe recibido y cuadros de vuelo por golpe
+  AGUA_PASOS:4, AGUA_EMPUJE:2.8, AGUA_EXTRA:1, AGUA_ATURDIDO:6,   // Modo Normal (clave agua): cuánto crece el empuje del primer golpe al último, cuánto multiplica el retroceso, cuánto más por golpe recibido y cuadros de vuelo por golpe
   ESG_CUBRIR:60,                                // modo Esgrima: cuadros menos que se puede sostener la guardia
   ADREN_HP:20, ADREN_X:2,                       // adrenalina: vida a la que se activa en la última vida; cuánto multiplica daño y guardia
   DUELO_ESPADAS:3,                              // duelo final: espadas en el piso
@@ -539,7 +539,7 @@ function leer(dev){
    ===================================================================== */
 const OP={total:4,vidas:3,nivel:1,mapas:{},modo:'agua',fantasma:true,jug:-1};
 const MODOS={ // oculto: el modo sigue en el código, pero no sale en el menú
-  agua:{n:'Normal',d:'Cada golpe empuja muchísimo y cada vez más. Te matan el agua o 5 golpes.'},   // el de siempre al abrir el juego
+  agua:{n:'Normal',d:'Cada golpe empuja muchísimo y cada vez más. Te matan el agua o 3 golpes, y con cada eliminado los demás aguantan uno más, hasta 6.'},   // el de siempre al abrir el juego
   normal:{n:'Batalla',d:'Cada vida aguanta 3 golpes. Hay reliquias, y con cada eliminado los demás ganan un golpe.'},
   caos:{n:'Caos',d:'Hasta 8. Mucha vida, metas de daño, reliquias y golpes múltiples.'},
   jugger:{n:'Juggernaut',d:'Uno aparece con reliquias y más vida; escoge quién o déjalo al azar. Los demás van juntos contra él.'},
@@ -577,7 +577,7 @@ const nuevoR=()=>({...Object.fromEntries(NUMS.map(q=>[q[0],q[5]])),...Object.fro
 const nuevaReg=()=>({...Object.fromEntries(REGN.map(q=>[q[0],q[3]])),...Object.fromEntries(REGK.map(q=>[q[0],q[5]])),dones:TODAS.slice()});
 const R0=nuevoR(),REG0=nuevaReg(),nuevoPers=()=>({reg:nuevaReg(),pj:PJS.map(nuevoR)});
 const RN={...R0,hp:CFG.GOLPES,tope:CFG.GOLPES_TOPE,hpVida:0,hpElim:CFG.GOLPES_ELIM,adrenHP:2,multi:false,m0:false,m1:false,m2:false,m3:false,m4:false};   // Normal: sin golpes múltiples ni metas
-const RA={...RN,hp:CFG.AGUA_GOLPES,tope:CFG.AGUA_GOLPES,hpElim:0};   // Modo Normal (clave agua): la vida mide cuánto falta para que salgas volando de verdad
+const RA={...RN};   // Modo Normal (clave agua): los mismos golpes que Batalla; además la vida mide cuánto falta para que salgas volando de verdad
 const golpesJug=n=>(G.arena.jug||CFG.JUG_GOLPES)[rivalesJug(n)-1];   // un mapa puede traer los suyos para quedar parejo
 const rivalesJug=n=>clamp(n-1,1,CFG.JUG_GOLPES.length),RJ=n=>({...RN,hp:golpesJug(n),tope:golpesJug(n),hpElim:0,adren:false,toma:false});   // el juggernaut; sus cazadores usan RN
 let arenaFija=-1,jugFijo=-1;                                     // en línea, el anfitrión dice quién es
@@ -988,7 +988,7 @@ function pasoDuelo(){
    la misma arena del duelo final, y de ahí ya no se reduce. Todo sale del reloj del anfitrión (G.reloj),
    así que los invitados lo calculan igual sin recibir nada más.
    ===================================================================== */
-const DERR_T=33480,DERR_N=20,DERR_AVISO=180;        // cuadros hasta quedar en la arena del duelo, en cuántas etapas y con cuánto aviso
+const DERR_T=31680,DERR_N=20,DERR_AVISO=180;        // cuadros hasta quedar en la arena del duelo, en cuántas etapas y con cuánto aviso
 const orillas=A=>A.fin||[-A.duelo,A.duelo];          // orillas de la arena del duelo; casi siempre está centrada
 function arenaEn(A,k){ // cómo está el mapa en la etapa k; en la última es la arena del duelo
   if(k<=0)return A; const q=Math.min(1,k/DERR_N),juega=A.plats.filter(p=>!p.no),media=Math.max(...A.plats.map(p=>Math.max(-p.x,p.x+p.w)));
@@ -1183,7 +1183,7 @@ function herir(v,a,dano,dir,x,y){
   if(a&&enCadena)dano*=a.r.poder/100;                 // reliquias y golpes múltiples
   dano=Math.round(dano*v.r.recibe/100);
   const quita=G.golpes?a&&adren(a)?a.r.adrenX/100:1:dano;   // en Normal y Esgrima cuentan los golpes, no el daño
-  const van=hpMax(v)-v.hp;                            // golpes que ya llevaba
+  const van=(hpMax(v)-v.hp)*CFG.AGUA_PASOS/Math.max(1,hpMax(v)-1);   // qué tan lastimado iba: 0 en el primer golpe, AGUA_PASOS en el último, aguante 3 o 6
   v.hp-=quita; v.flash=7; v.inv=v.i===G.jug?CFG.JUG_INVUL:CFG.INVUL_GOLPE; v.est='aturd'; v.aturd=CFG.ATURDIDO; v.dashA=1; v.guardia=false; v.picada=false; v.ext=0;
   const k=(CFG.EMPUJE+clamp((hpMax(v)-v.hp)*(G.golpes?CFG.HP/hpMax(v):1),0,CFG.HP)*CFG.EMPUJE_EXTRA)*(dano<10?.7:1)*(a&&tiene(a,'gigante')?1.8:1)*(tiene(v,'gigante')?.4:1)*(a?a.r.empuje/100:1)*(G.empuje?CFG.AGUA_EMPUJE+van*CFG.AGUA_EXTRA:1);
   v.vx=dir*k; v.vy=-3.8-k*.14; v.suelo=false; v.stop=7; if(G.empuje){v.aturd+=(van+1)*CFG.AGUA_ATURDIDO;}
@@ -1357,7 +1357,6 @@ function pasoPJ(f){
       else if(f.pared&&f.r.pared){const d=f.pared;f.vx=-d*7.5;f.cara=-d;f.saltos=1;f.dashA=1;saltar(f,CFG.SALTO2,'salto');for(let i=0;i<7;i++)part(f.x+d*14,f.y-rnd(0,40),-d*rnd(1,5),rnd(-3,1),'#e6dcbf',rnd(4,8),rnd(12,22),0);f.pared=0;}
       else if(f.saltos&&f.r.doble){f.saltos--;saltar(f,CFG.SALTO2,'salto2');part(f.x,f.y-6,0,0,f.p.l,52,15,0,4);for(let i=0;i<8;i++){const d=i%2?1:-1;part(f.x+d*rnd(4,14),f.y,d*rnd(2,6),rnd(0,2.5),i%3?'#fffdf0':f.p.l,rnd(5,8),rnd(12,20),0);}if(I.x)f.vx=I.x*CFG.CORRER*f.r.vel/100;}
     }
-    if(!I.salto&&f.vy<-6&&!f.suelo&&!f.resorte)f.vy*=.8;                 // salto corto
     if(I.aba&&!f.suelo&&f.vy>0)f.vy+=.45;                     // caída rápida
   }else if(f.est==='atq'){
     const a=iniAtq(f),b=a+CFG.ATQ_ACTIVO;
@@ -1399,13 +1398,13 @@ function pasoPJ(f){
   }
 
   // Último tirón: te faltó poquito para la plataforma fina de arriba
-  if(!f.suelo&&!f.tiron&&f.est==='libre'&&I.salto&&!I.aba&&(!f.saltos||!f.r.doble)&&f.vy>-2&&f.vy<4)for(const p of G.arena.plats){
+  if(!f.suelo&&!f.tiron&&f.est==='libre'&&!I.aba&&(!f.saltos||!f.r.doble)&&f.vy>-2&&f.vy<4)for(const p of G.arena.plats){
     const d=f.y-yEn(p,f.x);if(!p.s&&f.x>p.x&&f.x<p.x+p.w&&d>0&&d<CFG.TIRON){f.vy=-Math.sqrt(1.75*(d+10));f.tiron=1;f.squash=-.18;break;}}
   // Integración y colisiones
   if(G.fan.length)vientoFan(f);
-  if(f.est==='dash')f.vy=-CFG.GRAV*(Math.abs(f.vy)<2.8&&I.salto?CFG.CIMA:1);        // el impulso anula la gravedad
+  if(f.est==='dash')f.vy=-CFG.GRAV*(Math.abs(f.vy)<2.8?CFG.CIMA:1);        // el impulso anula la gravedad
   const cae=f.picada&&f.t>=CFG.ATQ_INICIO;
-  f.vy=Math.min(f.vy+(cae?CFG.PICADA_ACEL:CFG.GRAV*(f.est==='aturd'?1:Math.abs(f.vy)<2.8&&I.salto?CFG.CIMA:f.vy>0?CFG.CAIDA_EXTRA:1)),f.picada?CFG.PICADA_MAX:CFG.CAIDA_MAX);
+  f.vy=Math.min(f.vy+(cae?CFG.PICADA_ACEL:CFG.GRAV*(f.est==='aturd'?1:Math.abs(f.vy)<2.8?CFG.CIMA:f.vy>0?CFG.CAIDA_EXTRA:1)),f.picada?CFG.PICADA_MAX:CFG.CAIDA_MAX);
   if(f.pared&&f.vy>3&&!f.picada)f.vy=3;                        // resbala despacio por la pared
   if(G.arena.cerrada)f.vx=clamp(f.vx,-32,32);                  // más rápido atravesaría los muros
   const y0=f.y,x0=f.x,caia=f.vy; f.x+=f.vx; f.y+=f.vy; const antes=f.suelo; f.suelo=false; f.pared=0;
@@ -1585,6 +1584,10 @@ function pensar(b){
   }else if(mdy>60&&b.suelo&&b.plat&&!b.plat.s&&md<220){o.aba=1;o.salto=b.ant.salto?0:1;return o;}
   else if(b.suelo&&md>330&&!b.cdDash&&!b.ant.dash&&b.cara===o.x&&R()<.012+N.lee*.03&&sueloBajo(b.x+o.x*130,b.y)&&sueloBajo(b.x+o.x*270,b.y))o.dash=1;
   else if(b.suelo&&md>240&&R()<.004)brinca(10);
+  if(Math.abs(b.x-(a.quX||0))>60||!b.suelo){a.quX=b.x;a.quT=G.t;}
+  else if(G.t-a.quT>200&&Math.abs(mdy)>100){ // lleva rato parado en un islote: brinca al piso más cercano
+    let q=null,m=420;for(const p of G.arena.plats)if(!p.no&&p!==b.plat&&p.y>b.y-150){const d=Math.max(p.x-b.x,b.x-p.x-p.w);if(d>0&&d<m){m=d;q=p;}}
+    if(q){const d=q.x>b.x?1:-1,su=b.plat;o.x=d;if(!su||(d>0?su.x+su.w-b.x:b.x-su.x)<45){brinca(16);a.dest=q;b.vx=d*CFG.CORRER;a.quT=G.t;}return o;}}
   return seguro(b,o,a,brinca);
 }
 function seguro(b,o,a,brinca){ // no caminar al vacío; saltar huecos si el objetivo está del otro lado
@@ -2352,7 +2355,9 @@ function pintarSkins(){
 }
 function verMapas(v){if(v){verSkins(false);verModos(false);verPerso(false);}$('#mapas').hidden=!v;$('#bMapa').setAttribute('aria-expanded',v);}
 const nomMapa=i=>i===AZAR?'Aleatorio':ARENAS[i].n;
-function miniAzar(L){ // tiras de los mapas que pueden salir, oscuras, y un signo de interrogación de pixel art
+const AZAR_MINI=3,azarDe={};
+function miniAzar(M){ // tiras de hasta 3 mapas al azar de los que pueden salir en este modo, oscuras, y un signo de interrogación de pixel art
+  const L=azarDe[M]||(azarDe[M]=M.map(m=>[Math.random(),m]).sort((a,b)=>a[0]-b[0]).slice(0,AZAR_MINI).map(q=>q[1]));   // se sortean una vez, para que no cambien a cada rato
   const k=lienzo(400,225),x=k.getContext('2d'),w=400/L.length,P=14; L.forEach((m,i)=>{if(minis[m])x.drawImage(minis[m],200-w/2,0,w,225,i*w,0,w,225);}); x.fillStyle='rgba(11,34,39,.62)';x.fillRect(0,0,400,225);
   const T=['.####.','##..##','....##','...##.','..##..','..##..','......','..##..'],g=(d,c)=>{x.fillStyle=c;T.forEach((l,j)=>[...l].forEach((q,i)=>{if(q==='#')x.fillRect(200-P*3+i*P-d,112-P*4+j*P-d,P+d*2,P+d*2);}));};
   g(7,TINTA);g(0,'#fffdf0'); return k;
@@ -2533,7 +2538,7 @@ function paso(){
   if(G.fin&&G.modo!=='fin'&&++G.fin>95){if(G.demo)iniciar(true);else terminar();}
   for(const k in latch)delete latch[k];
 }
-const RITMO=.93,PASO=1000/(60*RITMO);                // ritmo de todo el juego: 1 = 60 pasos por segundo. Bajarlo da más tiempo para reaccionar sin cambiar saltos, alcances ni distancias
+const RITMO=.88,PASO=1000/(60*RITMO);                // ritmo de todo el juego: 1 = 60 pasos por segundo. Bajarlo da más tiempo para reaccionar sin cambiar saltos, alcances ni distancias
 let quieto=0,ult=0,acu=0,lentos=0,muestras=0;
 function bucle(t){
   requestAnimationFrame(bucle);
