@@ -30,7 +30,7 @@ async def main():
     await B.keyboard.press('j',delay=15); await B.wait_for_timeout(700); print('B pega a A (90):',await pos())
     await A.evaluate("G.F[0].x=G.F[1].x+90;G.F[0].cara=-1;G.F[1].inv=0"); await A.wait_for_timeout(300); await A.keyboard.press('j',delay=30); await A.wait_for_timeout(180); e=await pos(); await A.wait_for_timeout(700); print('A pega a B:',e,await pos())
     x0=(await pos())[0][0]
-    await B.keyboard.press('l',delay=15); await B.wait_for_timeout(600); print('impulso red, host movio',(await pos())[0][0]-x0, await pos())
+    await B.evaluate("TECLAS.k1.dash=['KeyL']"); await B.keyboard.press('l',delay=15); await B.wait_for_timeout(600); print('impulso red, host movio',(await pos())[0][0]-x0, await pos())
     # combate libre medido
     await A.evaluate("G.F[3].dev=null")
     for k in range(14):

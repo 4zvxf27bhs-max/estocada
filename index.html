@@ -251,11 +251,11 @@ body.espia #tactil{display:none!important}
   <div id="linea" hidden>
     <strong>En línea</strong> <span id="lineaTx" aria-live="polite"></span>
     <p class="quienes" hidden></p><div class="sitioChat"></div>
-    <div class="acc" style="margin:9px 0 0"><label id="lineaNick">Tu nombre <input id="nick" maxlength="8" autocomplete="off" spellcheck="false" placeholder="Escríbelo"></label><span id="lineaBt" class="acc" style="margin:0"></span><claude-share></claude-share></div>
+    <div class="acc" style="margin:9px 0 0"><label id="lineaNick">Tu nombre <input id="nick" maxlength="8" autocomplete="off" spellcheck="false"></label><span id="lineaBt" class="acc" style="margin:0"></span><claude-share></claude-share></div>
   </div>
   <p class="nota sinTecl"><b>En el celular:</b> mueve la palanca con el pulgar izquierdo; también sube y baja la hoja. Los botones de la derecha atacan, saltan, cubren, dan impulso y lanzan la espada. Se ve mejor de lado.</p>
   <table class="ctl tecl">
-    <thead><tr><th></th><th>Moverse</th><th>Altura de la hoja</th><th>Saltar</th><th>Atacar</th><th>Cubrirse</th><th>Impulso</th></tr></thead>
+    <thead><tr><th></th><th>Moverse</th><th>Altura de la hoja</th><th>Saltar</th><th>Atacar</th><th>Cubrirse</th></tr></thead>
     <tbody id="mapa"></tbody>
   </table>
   <p class="nota tecl"><span id="mapaMsg" aria-live="polite">Haz clic en una tecla para cambiarla.</span> <button class="lnk" id="mapaRes">Restablecer controles</button></p>
@@ -264,7 +264,7 @@ body.espia #tactil{display:none!important}
     <li><b>Cubrirse justo a tiempo</b> desarma al atacante.</li>
     <li><b>Cubrirse + atacar</b> lanza la espada en línea recta. Repítelo y cae.</li>
     <li><b>Sin espada</b> pegas con el puño. Pasa sobre una clavada y la tomas. Siempre hay 3 en el mapa.</li>
-    <li><b>Impulso:</b> toca dos veces hacia un lado o usa su tecla. También sirve en el aire.</li>
+    <li><b>Impulso:</b> toca dos veces hacia un lado<span class="sinTecl"> o usa su botón</span>. También sirve en el aire.</li>
     <li><b>Saltar otra vez en el aire</b> hace el doble salto. Contra una pared, rebotas.</li>
     <li><b>Abajo + saltar</b> rueda, o baja de una plataforma fina.</li>
     <li><b>Abajo + atacar</b> llega más lejos, pero tarda más en salir.</li>
@@ -294,7 +294,7 @@ body.espia #tactil{display:none!important}
 <section id="pausa" class="pantalla centro" hidden><div class="caja" style="width:auto;text-align:center">
   <h2>PAUSA</h2><p style="margin:10px 0 18px"><span class="tecl">Esc o P para seguir</span></p>
   <p class="quienes" style="margin:0 auto 18px;max-width:44ch" hidden></p>
-  <div id="invita" hidden><label id="lineaNickP">Tu nombre <input id="nickP" maxlength="8" autocomplete="off" spellcheck="false" placeholder="Escríbelo"></label><button class="sec" id="bInvita"></button><p id="invitaTx"></p></div><div class="sitioChat"></div>
+  <div id="invita" hidden><label id="lineaNickP">Tu nombre <input id="nickP" maxlength="8" autocomplete="off" spellcheck="false"></label><button class="sec" id="bInvita"></button><p id="invitaTx"></p></div><div class="sitioChat"></div>
   <div class="acc" style="justify-content:center"><button class="go" id="seguir">Seguir</button><button class="sec" id="cortar" hidden>Terminar la pelea</button><button class="sec" id="salir">Salir al menú</button></div>
 </div></section>
 
@@ -489,12 +489,12 @@ const Snd=(()=>{
    3. ENTRADA  (2 jugadores en teclado + controles)
    ===================================================================== */
 const TECLAS={
-  k1:{izq:['KeyA'],der:['KeyD'],arr:['KeyW'],aba:['KeyS'],salto:['Space'],atq:['Quote','KeyJ'],cub:['Backslash','KeyK'],dash:['KeyL','KeyH']},
-  k2:{izq:['ArrowLeft'],der:['ArrowRight'],arr:['ArrowUp'],aba:['ArrowDown'],salto:['Comma','Numpad1'],atq:['Period','Numpad2'],cub:['Slash','Numpad3'],dash:['KeyN','Numpad0']}};
-const PAD={salto:[0],atq:[2],cub:[1,5,7],lanzar:[3],dash:[4]};
+  k1:{izq:['KeyA'],der:['KeyD'],arr:['KeyW'],aba:['KeyS'],salto:['Space'],atq:['Quote','KeyJ'],cub:['Backslash','KeyK'],dash:[]},
+  k2:{izq:['ArrowLeft'],der:['ArrowRight'],arr:['ArrowUp'],aba:['ArrowDown'],salto:['Comma','Numpad1'],atq:['Period','Numpad2'],cub:['Slash','Numpad3'],dash:[]}};
+const PAD={salto:[0],atq:[2],cub:[1,5,7],lanzar:[3],dash:[]};   // el impulso sale con doble toque; en táctil tiene su botón
 const FABRICA=JSON.stringify({TECLAS,PAD});
 let USADAS;
-function cargarMapa(j){try{const m=JSON.parse(j);for(const [de,a] of [[m.TECLAS.k1,TECLAS.k1],[m.TECLAS.k2,TECLAS.k2],[m.PAD,PAD]])for(const k in a)if(Array.isArray(de[k])&&de[k].length)a[k]=de[k].slice();}catch(e){}
+function cargarMapa(j){try{const m=JSON.parse(j);for(const [de,a] of [[m.TECLAS.k1,TECLAS.k1],[m.TECLAS.k2,TECLAS.k2],[m.PAD,PAD]])for(const k in a)if(k!=='dash'&&Array.isArray(de[k])&&de[k].length)a[k]=de[k].slice();}catch(e){}
   USADAS=new Set(Object.values(TECLAS).flatMap(o=>Object.values(o).flat()));}
 let guardado=null; try{guardado=localStorage.getItem('estocada-controles');}catch(e){}
 cargarMapa(FABRICA); if(guardado)cargarMapa(guardado);
@@ -2272,7 +2272,7 @@ function mapa(msg){
   const tb=$('#mapa'); tb.innerHTML='';
   for(const [d,t] of [['k1','Teclado 1'],['k2','Teclado 2'],['gp','Controles']]){
     const tr=tb.insertRow(); tr.insertCell().textContent=t;
-    for(const as of [['izq','der'],['arr','aba'],['salto'],['atq'],['cub'],['dash']]){
+    for(const as of [['izq','der'],['arr','aba'],['salto'],['atq'],['cub']]){
       const td=tr.insertCell(); if(d==='gp'&&as[1]){td.textContent='Stick o cruceta';continue;}
       for(const a of as){const b=document.createElement('button'),act=oye&&oye.d===d&&oye.a===a;b.className='tecla'+(act?' oye':'');
         b.textContent=act?'…':(d==='gp'?PAD[a].map(i=>NOMB[i]||'Botón '+i):TECLAS[d][a].map(nomTecla)).join(' o ');

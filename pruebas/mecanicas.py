@@ -8,7 +8,7 @@ async def main():
     b=await p.chromium.launch(channel='chrome',args=['--no-sandbox'])
     g=await b.new_page(viewport={'width':1280,'height':720}); g.on('pageerror',lambda e:print('ERR',e))
     await g.goto(AQUI.parent.joinpath('index.html').as_uri()); await g.evaluate("elegirModo('caos')")
-    print('\n'.join(await g.evaluate('''()=>{const o=[];const real=G.modo;G.modo='pausa';humanos=['k1','k2'];OP.total=4;
+    print('\n'.join(await g.evaluate('''()=>{const o=[];const real=G.modo;G.modo='pausa';humanos=['k1','k2'];OP.total=4;TECLAS.k1.dash=['KeyL'];   // el juego ya no trae tecla de impulso
      const K=(c,v)=>{abajo[c]=v}; const run=n=>{for(let i=0;i<n;i++)paso()};
      const set=(d,ax=-50)=>{for(const k in abajo)abajo[k]=false;iniciar(false);G.intro=0;G.armas=[];G.faltan=-9999;G.F.length=2;const [a,b]=G.F;a.x=a.px=ax;b.x=b.px=ax+d;a.cara=1;b.cara=-1;a.y=b.y=0;run(5);return [a,b]};
      const tap=(c,n=2)=>{K(c,true);run(n);K(c,false)};

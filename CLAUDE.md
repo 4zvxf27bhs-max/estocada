@@ -69,7 +69,7 @@ Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y
 
 **Movimiento**
 - Correr, doble salto, salto contra la pared, rodar (abajo + saltar), bajar de plataformas finas.
-- Impulso: doble toque o su tecla; una vez en el aire. Se encadena con salto y ataque. Un golpe acertado se cancela con salto o impulso.
+- Impulso: doble toque (en táctil también su botón; el dueño pidió quitar la tecla); una vez en el aire. Se encadena con salto y ataque. Un golpe acertado se cancela con salto o impulso.
 
 **Ataques**
 - Arriba + atacar sin avanzar, o en el aire: golpe hacia arriba.
