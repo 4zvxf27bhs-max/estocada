@@ -1058,9 +1058,11 @@ const espadasDuelo=()=>Math.min(CFG.DUELO_ESPADAS,G.reg.espadas);
 const ventaja=()=>{const v=f=>f.vidas*hpMax(f)+f.hp;return v(G.F[G.duelo.a])>=v(G.F[G.duelo.b])?0:1;};
 /* Apostar: saltar dos veces abre (o cierra) el modo apostar; cubrirse recorre a los dos y atacar apuesta. Ya puesta, no se cambia.
    Cada quien lo decide en su pantalla; el invitado solo manda su apuesta final (mandarBotones). */
+const sePuedeApostar=(D,f)=>!G.fin&&f.i!==D.a&&f.i!==D.b&&!G.F[D.a].fuera&&!G.F[D.b].fuera;   // ni los del duelo ni cuando ya se decidió
 function leerFuera(f){ // botones de un eliminado: mientras apuesta, su fantasma no los recibe
   const I=leer(f.dev); if(!local(f))return I; const q=f.ap||(f.ap={ab:false,sel:0,ap:-1,t:-99,ant:I,traga:false}),A=q.ant,D=G.duelo; q.ant=I;
-  if(D&&D.ap&&q.ap<0){
+  if(q.ab&&D&&D.ap&&!sePuedeApostar(D,f))q.ab=false;
+  if(D&&D.ap&&q.ap<0&&sePuedeApostar(D,f)){
     if(I.salto&&!A.salto){if(G.t-q.t<22){q.ab=!q.ab;q.t=-99;Snd.ui('boton');}else q.t=G.t;}
     else if(q.ab&&I.cub&&!A.cub){q.sel=1-q.sel;Snd.ui('boton');}
     else if(q.ab&&I.atq&&!A.atq){q.ap=q.sel;q.ab=false;q.traga=true;Snd.ui('boton');}
@@ -2617,7 +2619,7 @@ function hudDueloCrear(){
   D.firma=''; hudDuelo();
 }
 function hudApostar(){ // leyenda para cada eliminado de esta pantalla
-  const D=G.duelo,Y=G.F.filter(f=>f.fuera&&f.dev&&local(f)),s=Y.map(f=>[f.i,f.ap&&f.ap.ab,f.ap&&f.ap.sel,f.ap&&f.ap.ap]).join(); if(s===D.firAp)return; D.firAp=s;
+  const D=G.duelo,Y=G.F.filter(f=>f.fuera&&f.dev&&local(f)&&(sePuedeApostar(D,f)||f.ap&&f.ap.ap>=0)),s=Y.map(f=>[f.i,f.ap&&f.ap.ab,f.ap&&f.ap.sel,f.ap&&f.ap.ap]).join(); if(s===D.firAp)return; D.firAp=s;
   const E=$('#leyAp'); E.innerHTML='';
   for(const f of Y){const q=f.ap||{ap:-1},d=document.createElement('div'),yo=Y.length>1?etiqueta(f)+': ':'',tx=(t,c,e)=>{const k=document.createElement('canvas');k.setAttribute('role','img');k.setAttribute('aria-label',t);ponerTx(k,t,c,e);d.append(k);},v=G.F[[D.a,D.b][q.ap>=0?q.ap:q.sel]];
     if(q.ap>=0)tx(yo+'APOSTASTE POR '+etiqueta(v),v.p.c,2);
