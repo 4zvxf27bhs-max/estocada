@@ -49,7 +49,7 @@ Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y
 **Derrumbe** (automático en todos los mapas, presentes y futuros; no en Práctica ni en las peleas de fondo)
 - El mapa se cae por etapas, de las orillas al centro y de arriba hacia abajo: `DERR_N` etapas en `DERR_T` cuadros (20 en 10 minutos). Parpadea en rojo 3 segundos antes. La última etapa es la arena del duelo, y de ahí ya no se reduce.
 - `arenaEn(A,k)` da el mapa de la etapa `k`. Todo sale del reloj del anfitrión (`G.reloj`), así que el invitado lo calcula solo. El último duelo salta directo a la última etapa.
-- Un mapa nuevo solo necesita `duelo` (la mitad del ancho final), `plats` y `sp`; debe tener piso en x ±200, y 0, que es donde inicia el duelo.
+- Un mapa nuevo solo necesita `duelo` (la mitad del ancho final), `plats` y `sp`; debe tener piso en x ±200, y 0, que es donde inicia el duelo. Si su arena final no está centrada, lleva `fin` (orillas) y `cara` (dónde empiezan los dos).
 
 **Mazmorra** (`cerrada`; cámara fija con todo el mapa a la vista, `camaraFija`)
 - Portales (también cruzan las espadas lanzadas), resortes, elevador, un láser horizontal que se prende por ratos, cajas que se rompen y barriles que explotan en cadena. El dueño quitó la palanca que subía la lava y el láser vertical: no regresarlos.
@@ -67,10 +67,11 @@ Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y
 **Perrito** (`perro`; a petición del dueño, a partir de una imagen de meme; todos los modos)
 - Es el único mapa con pisos inclinados: una plataforma con `c` (orilla de arriba) y, si hace falta, `b` (la de abajo). Nunca leas `p.y` directo para saber dónde está el piso: usa `yEn(p,x)` y `bajoDe(p,x)`. La colisión está en `pisarCurva`, que también predice el invitado.
 - Porro y mano son sólidos; boca y nariz se suben desde abajo y nunca se caen (`fijo`). El perrito es fondo. Lo que se pisa lleva contorno oscuro de pixel art; lo demás no.
-- Son dos imágenes guardadas dentro de `index.html`: `perroP` (atrás, con el pelo rellenado donde iba la mano) y `manoP` (lo que se pisa). El juego arranca cuando ya cargaron. Si cambia el dibujo, hay que volver a medir `c` y `b`.
+- Versión reducida (última etapa y último duelo), a petición del dueño: el porro desaparece y quedan solo la mano completa, la boca y la nariz. En `plats`, `u` marca lo que se cae ahí y `solo` cómo queda la mano.
+- Son tres imágenes guardadas dentro de `index.html`: `perroP` (atrás, con el pelo rellenado donde iba la mano), `manoP` (lo que se pisa) y `soloP` (la mano sin porro, para la última etapa). El juego arranca cuando ya cargaron. Si cambia el dibujo, hay que volver a medir `c` y `b`.
 - El porro está alargado a los dos lados de la foto, a petición del dueño: angosto, en Normal 87 % de las muertes eran por agua; así son 50 %, como en Molino. No angostarlo.
 - El agua está más abajo que en los demás mapas (`agua`): usa `aguaY()`, no `CFG.AGUA`.
-- El Juggernaut lleva aquí sus propios golpes (`jug` en `ARENAS`): así gana 52, 51, 48 y 50 %.
+- El Juggernaut lleva aquí sus propios golpes (`jug` en `ARENAS`): así gana 47, 47, 52 y 50 %.
 - Los bots usan rutas (`conRutas`). Cada piso donde se pueda quedar alguien debe estar en ellas, o se atoran.
 - No se sabe de quién es la foto: antes de vender el juego hay que cambiarla por un dibujo propio.
 
@@ -84,7 +85,8 @@ Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y
 - Tres alturas de espada (arriba, media, abajo). Dos estocadas a la misma altura chocan y rebotan.
 
 **Movimiento**
-- Velocidad de lado (`CORRER`, `AIRE_VEL`): el dueño la bajó 12 %.
+- Velocidad de lado (`CORRER`, `AIRE_VEL`): el dueño la bajó 12 % y luego la subió 5 %.
+- Salto más alto (`SALTO`, `SALTO2`) y último tirón (`TIRON`): si al doble salto le falta poco para una plataforma fina, mantener saltar te sube. El dueño lo pidió porque llegar al hocico del Perrito era muy difícil.
 - Correr, doble salto, salto contra la pared, rodar (abajo + saltar), bajar de plataformas finas.
 - Impulso: doble toque (en táctil también su botón; el dueño pidió quitar la tecla); una vez en el aire. Se encadena con salto y ataque. Un golpe acertado se cancela con salto o impulso.
 
@@ -128,7 +130,8 @@ Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y
 - Uno, humano o bot, aparece con reliquias al azar (nuevas en cada vida) y más golpes por vida, según cuántos lo enfrenten: `JUG_GOLPES` y `JUG_RELIQUIAS`. Se escoge en el menú, solo visible en este modo (`OP.jug`; -1 = al azar). No tiene adrenalina ni toma reliquias del piso. Los cazadores usan `RN`.
 - Los cazadores son un equipo: no se lastiman entre sí y ganan juntos si lo eliminan. Todo ataque o efecto nuevo debe elegir víctimas con `rival(o,a)`.
 - Tras un golpe casi no queda protegido (`JUG_INVUL`), para que atacar en equipo cuente, y sus poderes al atacar descansan (`JUG_PAUSA`).
-- El dueño pidió que entre bots gane el 50 % de las partidas, con 8 puntos de margen, con 2, 3, 4 y 5 combatientes. Se mide con cientos de peleas por caso; si cambias combate, poderes o bots, vuelve a medirlo. Con más rivales pesan más las reliquias que los golpes. Antes, con un balance parecido, a tres personas les resultó invencible.
+- **No volver a medir ni balancear al Juggernaut con cada cambio**, hasta que el dueño lo pida explícitamente.
+- Meta que pidió el dueño: que entre bots gane el 50 % de las partidas, con 8 puntos de margen, con 2, 3, 4 y 5 combatientes. Se mide con cientos de peleas por caso. Con más rivales pesan más las reliquias que los golpes. Antes, con un balance parecido, a tres personas les resultó invencible.
 
 Raw y Esgrima están ocultos por ahora a petición del dueño (`oculto` en `MODOS`). El código sigue; para regresarlos, quita `oculto` y agrega su línea de ayuda.
 
