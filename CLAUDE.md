@@ -1,6 +1,6 @@
 # Estocada
 
-Juego de pelea de plataformas en pixel art para jugar entre amigos: plataformas y caos tipo Smash, esgrima tipo Nidhogg. De 1 a 5 combatientes (4 al abrir), u 8 en Equipos, La bomba y Personalizado (`CON8`, `cupo`); los lugares sin humano los llenan bots. Todo está en `index.html` (HTML + CSS + JS), sin dependencias, a 60 fps y con audio procedural (Web Audio).
+Juego de pelea de plataformas en pixel art para jugar entre amigos: plataformas y caos tipo Smash, esgrima tipo Nidhogg. De 1 a 5 combatientes (4 al abrir), u 8 en Equipos, La bomba y Personalizado (`CON8`, `cupo`); los lugares sin humano los llenan bots. Todo está en `index.html` (HTML + CSS + JS), sin dependencias, a 60 fps y con Web Audio (música hecha con código y efectos grabados).
 
 Responde en español. El código, los comentarios y los textos del juego también van en español.
 
@@ -31,6 +31,12 @@ Todo se dibuja en pixel art (`dibujarPx`), también las peleas de fondo de los m
 - Un skin es una línea en `SKINS`: gorro dibujado con letras (`TELA` y `COL` dan los colores), ropa por partes y espada (`HOJAS`). Lo pinta `vestir`; capas y alas se mueven con la velocidad.
 - Solo el Básico está abierto al principio; los otros 11 se ganan pasando niveles de la Historia (`abierto`, `nivelSkin`), a petición del dueño. Los bots usan cualquiera.
 - Se escoge por control (`misSkins`) y se guarda en el navegador. Los bots llevan uno al azar. En línea el amigo manda el suyo en la clave `k` y el anfitrión reparte todos al empezar (`h.k`).
+
+**Sonidos** (sección 2; grabaciones en `SONIDOS`, sección 13, al final del archivo): 32 efectos en mp3 guardados dentro de `index.html`, de OpenGameArt, todos CC0 (`CREDITOS.md`). El dueño los aprobó.
+- Micro-variación obligatoria, a petición del dueño: todo sonido cambia de tono ±7 % (`VAR_TONO`) y de brillo (`TIMBRE`) cada vez, y nunca repite la misma toma dos veces seguidas. Los que más se oyen (pisada, corte, golpe, puño, choque…) llevan de 3 a 5 tomas; uno nuevo también debe llevarlas.
+- El dueño pidió el golpe menos ruidoso: está en .34. No subirlo.
+- Se tocan con `grabado`; si uno falta o no ha cargado, suena la versión hecha con código (`FX`). Siguen hechos con código: cuenta, tensión, imán, pulso, golpes múltiples y victoria.
+- Para agregar sonidos, solo CC0 o con permiso de venta, y anotarlos en `CREDITOS.md`. La música la busca el dueño.
 
 La simulación corre a pasos fijos, 52.8 por segundo; el dibujo interpola. Son 60 por `RITMO` (0.88): el dueño pidió todo el juego 4 % más lento, luego otro 3 % y otro 5 %, con la misma movilidad. Para hacerlo más lento o más rápido en general se cambia `RITMO`, no `CFG`. Los tiempos de `CFG` están en cuadros.
 
