@@ -57,7 +57,8 @@ Arenas en `ARENAS`: Ruinas (todos los modos), Mazmorra (Batalla, Personalizado y
 - Usa las reglas del modo que diga `modo`. `G.H` es el nivel en juego. Uno o dos humanos en la misma computadora; no va en línea.
 - **Tutorial** (`TUTO`, `tutorial`, `pasoTuto`; letrero `#tuto`): corto y sencillo, a petición del dueño. Diez pasos que se aprenden haciéndolos: moverse, doble salto, pegar, cubrirse, los cinco ataques especiales (una frase de para qué sirve cada uno) y una pelea fácil. Sale solo antes del nivel 1 la primera vez y se repite con el botón "Tutorial"; siempre se puede saltar. Corre sobre la Práctica (`G.tuto`) y muestra las teclas que tenga puestas cada quien, los botones del control o los táctiles. Si cambian los controles, revisa sus textos.
 - El avance (`hechos`) se guarda en el navegador (`HIST_CLAVE`). Borrar los datos del navegador lo pierde.
-- Dificultad medida solo con un bot Normal en lugar de la persona: falta que la prueben personas. Los jefes (7 y 14) son los más difíciles.
+- Dificultad medida solo con un bot Normal en lugar de la persona: falta que la prueben personas. Los jefes son el 7, el 13 y el 14.
+- El último nivel es el Juggernaut (la Bestia, en la Mazmorra), a petición del dueño. Los niveles nuevos van antes de él; si cambia el orden, hay que convertir el avance guardado y subir el número de `HIST_CLAVE`.
 
 ## Reglas actuales
 
